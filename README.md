@@ -953,7 +953,7 @@ Available variables:
 - `OLLAMA_BASE_URL` — Ollama server URL.
 - `OLLAMA_MODEL` — local model used for AI explanations.
 - `OLLAMA_TEMPERATURE` — Ollama generation temperature. Default: `0.1`.
-- `OLLAMA_TIMEOUT_SECONDS` — Ollama request timeout in seconds. Default: `60`.
+- `OLLAMA_TIMEOUT_SECONDS` — Timeout for the Ollama chat model and read timeout for direct Ollama HTTP requests, in seconds. Default: `60`. Direct requests use a separate 5-second connect timeout. The full AI setup check makes multiple requests and can take longer.
 - `J_AIDE_APP_NAME` — backend application name.
 - `J_AIDE_APP_VERSION` — optional backend version override. By default, the version is derived from Maven build metadata.
 - `J_AIDE_CODE_MAX_LENGTH` — maximum allowed source code length for code explain and improve requests. Default: `5000`.
