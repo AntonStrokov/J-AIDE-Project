@@ -1,17 +1,28 @@
 package com.antonstrokov.jaide.plugin.client;
 
-import java.net.URI;
-import java.net.http.HttpRequest;
 import com.intellij.openapi.diagnostic.Logger;
 
 import java.io.IOException;
+import java.net.URI;
 import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
+import java.time.Duration;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 public class JaideBackendTransport {
 	private static final Logger log = Logger.getInstance(JaideBackendTransport.class);
 
-	private final HttpClient httpClient = HttpClient.newHttpClient();
+    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
+    private static final Duration AI_REQUEST_TIMEOUT = Duration.ofSeconds(75);
+    private static final Duration AI_SETUP_TIMEOUT = Duration.ofSeconds(210);
+
+    private final HttpClient httpClient = HttpClient.newBuilder()
+            .connectTimeout(CONNECT_TIMEOUT)
+            .build();
 
 	private static final String CONTENT_TYPE_HEADER = "Content-Type";
 	private static final String APPLICATION_JSON = "application/json";
@@ -19,6 +30,7 @@ public class JaideBackendTransport {
 	public HttpRequest buildJsonPostRequest(String url, String requestBody) {
 		return HttpRequest.newBuilder()
 				.uri(URI.create(url))
+                .timeout(AI_REQUEST_TIMEOUT)
 				.header(CONTENT_TYPE_HEADER, APPLICATION_JSON)
 				.POST(HttpRequest.BodyPublishers.ofString(requestBody))
 				.build();
@@ -27,6 +39,7 @@ public class JaideBackendTransport {
 	public HttpRequest buildGetRequest(String url) {
 		return HttpRequest.newBuilder()
 				.uri(URI.create(url))
+                .timeout(AI_SETUP_TIMEOUT)
 				.GET()
 				.build();
 	}
@@ -36,10 +49,7 @@ public class JaideBackendTransport {
 
 		long startedAt = System.currentTimeMillis();
 
-		HttpResponse<String> response = httpClient.send(
-				request,
-				HttpResponse.BodyHandlers.ofString()
-		);
+        HttpResponse<String> response = sendWithDeadline(request);
 
 		long responseTimeMs = System.currentTimeMillis() - startedAt;
 		int statusCode = response.statusCode();
@@ -62,4 +72,25 @@ public class JaideBackendTransport {
 	private int getLength(String value) {
 		return value == null ? 0 : value.length();
 	}
+
+    private HttpResponse<String> sendWithDeadline(HttpRequest request)
+            throws IOException, InterruptedException {
+        Duration timeout = request.timeout().orElse(AI_SETUP_TIMEOUT);
+        var pending = httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString());
+
+        try {
+            return pending.get(timeout.toNanos(), TimeUnit.NANOSECONDS);
+        } catch (TimeoutException ex) {
+            pending.cancel(true);
+            throw new HttpTimeoutException("Backend response exceeded " + timeout);
+        } catch (InterruptedException ex) {
+            pending.cancel(true);
+            throw ex;
+        } catch (ExecutionException ex) {
+            if (ex.getCause() instanceof IOException ioException) {
+                throw ioException;
+            }
+            throw new IOException("Backend request failed", ex.getCause());
+        }
+    }
 }
