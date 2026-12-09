@@ -959,6 +959,7 @@ Available variables:
 - `J_AIDE_CODE_MAX_LENGTH` — maximum allowed source code length for code explain and improve requests. Default: `5000`.
 - `J_AIDE_ERROR_MAX_LENGTH` — maximum allowed error text length for runtime error explanation requests. Default: `15000`.
 - `J_AIDE_STRUCTURAL_CONTEXT_MAX_LENGTH` — maximum allowed structural context length for Generate Tests requests. Default: `10000`.
+The IntelliJ plugin limits new connections to the J-Aide backend to 5 seconds. Its deadline for receiving the complete response is 75 seconds for AI actions and 210 seconds for Check AI Setup, which can make multiple calls to Ollama. These limits are separate from `OLLAMA_TIMEOUT_SECONDS`, which controls the backend's calls to Ollama. If Check AI Setup times out, the tool window shows an error and offers Retry.
 
 If these variables are not provided, default values from `application.yaml` are used.
 
