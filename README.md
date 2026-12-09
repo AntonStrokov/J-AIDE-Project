@@ -938,6 +938,12 @@ After installing the model or restoring Ollama, click `Retry` in the existing pa
 
 Changing the backend's configured model requires restarting the backend.
 
+## Security Model
+
+When built from the current source, the J-Aide backend binds to `127.0.0.1` by default. The IntelliJ plugin connects locally at `http://localhost:8080`.
+
+The local backend API does not require authentication. Do not expose it to your LAN or the public internet through port forwarding, a reverse proxy, or a tunnel.
+
 ## Environment Configuration
 
 The project includes an `.env.example` file with example environment variables.
