@@ -4,6 +4,7 @@ import com.antonstrokov.jaide.plugin.dto.health.JaideHealthResponse;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.net.http.HttpTimeoutException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -61,4 +62,24 @@ class JaideAiSetupCheckServiceTest {
 		assertEquals(1, errorMessages.size());
 		assertTrue(errorMessages.getFirst().contains("backend is not available"));
 	}
+
+    @Test
+    void shouldReportBackendTimeoutWithoutUpdatingResult() {
+        AtomicInteger resultCount = new AtomicInteger();
+        List<String> errorMessages = new ArrayList<>();
+
+        service.runCheck(
+                () -> {
+                    throw new HttpTimeoutException("request timed out");
+                },
+                ignored -> resultCount.incrementAndGet(),
+                errorMessages::add
+        );
+
+        assertEquals(0, resultCount.get());
+        assertEquals(
+                List.of("J-Aide backend did not respond in time. Please try again."),
+                errorMessages
+        );
+    }
 }

@@ -5,6 +5,7 @@ import com.antonstrokov.jaide.plugin.config.JaideConstants;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
+import java.net.http.HttpTimeoutException;
 
 public class JaideErrorMessageBuilder {
 	private final ObjectMapper objectMapper = new ObjectMapper();
@@ -13,6 +14,10 @@ public class JaideErrorMessageBuilder {
 		if (ex instanceof JaideBackendException backendException) {
 			return buildBackendErrorMessage(backendException);
 		}
+
+        if (ex instanceof HttpTimeoutException) {
+            return "J-Aide backend did not respond in time. Please try again.";
+        }
 
 		String message = ex.getMessage();
 		Throwable cause = ex.getCause();
