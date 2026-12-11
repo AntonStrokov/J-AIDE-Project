@@ -33,6 +33,7 @@ public class AiController {
 	private static final Logger log = LoggerFactory.getLogger(AiController.class);
 	private final AiService aiService;
 	private final AppProperties appProperties;
+    private static final String EMPTY_CODE_MESSAGE = "Code is empty";
 
 	public AiController(AiService aiService, AppProperties appProperties) {
 		this.aiService = aiService;
@@ -43,10 +44,8 @@ public class AiController {
 	public ExplainResponse explain(@RequestBody ExplainRequest request) {
 		long startTime = System.currentTimeMillis();
 
-        String code = request.getCode();
-        if (code == null) {
-            throw new IllegalArgumentException("Code is empty");
-        }
+        String code = requireNonNullText(request.getCode(), EMPTY_CODE_MESSAGE);
+
         log.info("Received explain request, code length={}", code.length());
 
 		logExplainContext(request);
@@ -94,11 +93,13 @@ public class AiController {
 	public ImproveResponse improve(@RequestBody ImproveRequest request) {
 		long startTime = System.currentTimeMillis();
 
-		log.info("Received improve request, code length={}", request.getCode().length());
+        String code = requireNonNullText(request.getCode(), EMPTY_CODE_MESSAGE);
+
+		log.info("Received improve request, code length={}", code.length());
 		logImproveContext(request);
 
 		AiImproveResult result = aiService.improve(
-				request.getCode(),
+				code,
 				request.getMode(),
 				request.getLanguage(),
 				request.getFileName(),
@@ -171,11 +172,13 @@ public class AiController {
 	public TestGenerationResponse generateTests(@RequestBody TestGenerationRequest request) {
 		long startTime = System.currentTimeMillis();
 
-		log.info("Received test generation request, code length={}", request.getCode().length());
+        String code = requireNonNullText(request.getCode(), EMPTY_CODE_MESSAGE);
+
+		log.info("Received test generation request, code length={}", code.length());
 		log.info(
 				"Test generation context: language={}, mode={}, fileName={}, lineStart={}, lineEnd={}, projectName={}, " +
 						"moduleName={}, pluginVersion={}, ideVersion={}",
-				request.getLanguage(),
+                request.getLanguage(),
 				request.getMode(),
 				request.getFileName(),
 				request.getLineStart(),
@@ -187,7 +190,7 @@ public class AiController {
 		);
 
 		AiTestGenerationResult result = aiService.generateTests(
-				request.getCode(),
+				code,
 				request.getStructuralContext(),
 				request.getMode(),
 				request.getLanguage(),
@@ -239,12 +242,14 @@ public class AiController {
 	public ErrorExplainResponse explainError(@RequestBody ErrorExplainRequest request) {
 		long startTime = System.currentTimeMillis();
 
-		log.info("Received error explanation request, errorText length={}", request.getErrorText().length());
+        String errorText = requireNonNullText(request.getErrorText(), "Error text is empty");
+
+		log.info("Received error explanation request, errorText length={}", errorText.length());
 
 		logErrorExplainContext(request);
 
 		AiErrorExplainResult result = aiService.explainError(
-				request.getErrorText(),
+                errorText,
 				request.getMode(),
 				request.getLanguage(),
 				request.getFileName(),
@@ -480,4 +485,11 @@ public class AiController {
 
 		return requestContext;
 	}
+
+    private static String requireNonNullText(String text, String errorMessage) {
+        if (text == null) {
+            throw new IllegalArgumentException(errorMessage);
+        }
+        return text;
+    }
 }

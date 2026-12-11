@@ -12,6 +12,8 @@ import com.antonstrokov.j_aide.core.dto.tests.AiTestGenerationResult;
 import com.antonstrokov.j_aide.core.dto.tests.StructuredTestGenerationResponse;
 import com.antonstrokov.j_aide.core.service.AiService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -287,17 +289,28 @@ class AiControllerTest {
 		assertNull(response.getImprovement().getChangeFacts());
 	}
 
-    @Test
-    void shouldReturnBadRequestWhenExplainCodeIsNull() throws Exception {
+    @ParameterizedTest
+    @CsvSource({
+            "/ai/explain, code",
+            "/ai/improve, code",
+            "/ai/tests, code",
+            "/ai/explain-error, errorText"
+    })
+    void shouldReturnBadRequestWhenRequiredTextIsNull(String endpoint, String field) throws Exception {
         AiService aiService = mock(AiService.class);
         AiController controller = new AiController(aiService, new AppProperties("j-aide", "0.1.3"));
         MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
 
-        mockMvc.perform(post("/ai/explain")
+        mockMvc.perform(post(endpoint)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":null}"))
+                .content("{\"%s\":null}".formatted(field)))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(post(endpoint)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(aiService);
