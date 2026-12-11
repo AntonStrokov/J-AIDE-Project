@@ -1,23 +1,32 @@
 package com.antonstrokov.j_aide.api.controller;
 
+import com.antonstrokov.j_aide.api.dto.improve.ImproveRequest;
+import com.antonstrokov.j_aide.api.dto.improve.ImproveResponse;
 import com.antonstrokov.j_aide.api.dto.tests.TestGenerationRequest;
+import com.antonstrokov.j_aide.api.handler.GlobalExceptionHandler;
 import com.antonstrokov.j_aide.core.config.AppProperties;
+import com.antonstrokov.j_aide.core.dto.improve.AiImproveResult;
+import com.antonstrokov.j_aide.core.dto.improve.StructuredImproveChangeFact;
+import com.antonstrokov.j_aide.core.dto.improve.StructuredImproveResponse;
 import com.antonstrokov.j_aide.core.dto.tests.AiTestGenerationResult;
 import com.antonstrokov.j_aide.core.dto.tests.StructuredTestGenerationResponse;
 import com.antonstrokov.j_aide.core.service.AiService;
 import org.junit.jupiter.api.Test;
-import com.antonstrokov.j_aide.api.dto.improve.ImproveRequest;
-import com.antonstrokov.j_aide.api.dto.improve.ImproveResponse;
-import com.antonstrokov.j_aide.core.dto.improve.AiImproveResult;
-import com.antonstrokov.j_aide.core.dto.improve.StructuredImproveChangeFact;
-import com.antonstrokov.j_aide.core.dto.improve.StructuredImproveResponse;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class AiControllerTest {
 
@@ -277,4 +286,20 @@ class AiControllerTest {
 		assertNotNull(response.getImprovement());
 		assertNull(response.getImprovement().getChangeFacts());
 	}
+
+    @Test
+    void shouldReturnBadRequestWhenExplainCodeIsNull() throws Exception {
+        AiService aiService = mock(AiService.class);
+        AiController controller = new AiController(aiService, new AppProperties("j-aide", "0.1.3"));
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
+
+        mockMvc.perform(post("/ai/explain")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":null}"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(aiService);
+    }
 }

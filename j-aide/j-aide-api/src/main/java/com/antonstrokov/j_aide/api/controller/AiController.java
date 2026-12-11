@@ -43,12 +43,16 @@ public class AiController {
 	public ExplainResponse explain(@RequestBody ExplainRequest request) {
 		long startTime = System.currentTimeMillis();
 
-		log.info("Received explain request, code length={}", request.getCode().length());
+        String code = request.getCode();
+        if (code == null) {
+            throw new IllegalArgumentException("Code is empty");
+        }
+        log.info("Received explain request, code length={}", code.length());
 
 		logExplainContext(request);
 
 		AiExplainResult result = aiService.explain(
-				request.getCode(),
+                code,
 				request.getMode(),
 				request.getLanguage(),
 				request.getFileName(),
