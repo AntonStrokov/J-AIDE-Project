@@ -315,4 +315,20 @@ class AiControllerTest {
 
         verifyNoInteractions(aiService);
     }
+
+    @Test
+    void shouldReturnBadRequestWhenExplainJsonIsMalformed() throws Exception {
+        AiService aiService = mock(AiService.class);
+        AiController controller = new AiController(aiService, new AppProperties("j-aide", "0.1.3"));
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
+
+        mockMvc.perform(post("/ai/explain")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(aiService);
+    }
 }
