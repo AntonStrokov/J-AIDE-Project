@@ -21,12 +21,16 @@ import com.antonstrokov.jaide.plugin.factory.explain.JaideBackendExplainRequestF
 import com.antonstrokov.jaide.plugin.factory.improve.JaideBackendImproveRequestFactory;
 import com.antonstrokov.jaide.plugin.factory.tests.JaideBackendTestGenerationRequestFactory;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.intellij.openapi.Disposable;
+import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.components.Service;
 import com.intellij.openapi.diagnostic.Logger;
 
 import java.io.IOException;
 import java.net.http.HttpRequest;
 
-public class JaideBackendClient {
+@Service(Service.Level.APP)
+public final class JaideBackendClient implements Disposable {
 	private static final Logger log = Logger.getInstance(JaideBackendClient.class);
 
 	private final ObjectMapper objectMapper = new ObjectMapper();
@@ -37,6 +41,15 @@ public class JaideBackendClient {
 			new JaideBackendErrorExplainRequestFactory();
 	private final JaideBackendTestGenerationRequestFactory testGenerationRequestFactory =
 			new JaideBackendTestGenerationRequestFactory();
+
+    public static JaideBackendClient getInstance() {
+        return ApplicationManager.getApplication().getService(JaideBackendClient.class);
+    }
+
+    @Override
+    public void dispose() {
+        backendTransport.shutdownNow();
+    }
 
 	public JaideExplanation explain(JaideExplainRequest request) throws IOException, InterruptedException {
 		String requestBody = buildExplainRequestBody(request);

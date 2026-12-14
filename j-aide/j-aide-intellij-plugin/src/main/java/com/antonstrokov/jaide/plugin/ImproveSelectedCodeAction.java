@@ -28,8 +28,6 @@ import org.jetbrains.annotations.NotNull;
 
 public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
 	private static final Logger log = Logger.getInstance(ImproveSelectedCodeAction.class);
-
-	private final JaideBackendClient backendClient = new JaideBackendClient();
 	private final JaideEditorContextExtractor contextExtractor = new JaideEditorContextExtractor();
 	private final JaideErrorMessageBuilder errorMessageBuilder = new JaideErrorMessageBuilder();
 	private final JaideNotificationService notificationService = new JaideNotificationService();
@@ -71,7 +69,7 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
 
 					log.info("Sending improve request");
 
-					JaideImprovement improvement = backendClient.improve(request);
+					JaideImprovement improvement = JaideBackendClient.getInstance().improve(request);
 
 					log.info("Improve response processed, improvedCodeLength="
 							+ getLength(improvement.improvedCode()));

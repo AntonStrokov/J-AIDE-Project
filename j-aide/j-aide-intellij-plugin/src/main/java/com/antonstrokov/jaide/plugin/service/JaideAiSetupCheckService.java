@@ -19,9 +19,6 @@ public class JaideAiSetupCheckService {
 	private static final Logger log =
 			Logger.getInstance(JaideAiSetupCheckService.class);
 
-	private final JaideBackendClient backendClient =
-			new JaideBackendClient();
-
 	private final JaideErrorMessageBuilder errorMessageBuilder =
 			new JaideErrorMessageBuilder();
 
@@ -55,7 +52,7 @@ public class JaideAiSetupCheckService {
 			@Override
 			public void run(@NotNull ProgressIndicator indicator) {
 				runCheck(
-						backendClient::checkAiHealth,
+                        () -> JaideBackendClient.getInstance().checkAiHealth(),
 						resultConsumer,
 						errorConsumer
 				);

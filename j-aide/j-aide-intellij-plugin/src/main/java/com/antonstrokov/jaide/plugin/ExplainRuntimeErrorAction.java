@@ -23,7 +23,6 @@ import org.jetbrains.annotations.NotNull;
 
 public class ExplainRuntimeErrorAction extends AnAction {
 	private static final Logger log = Logger.getInstance(ExplainRuntimeErrorAction.class);
-	private final JaideBackendClient backendClient = new JaideBackendClient();
 	private final JaideErrorMessageBuilder errorMessageBuilder = new JaideErrorMessageBuilder();
 	private final JaideNotificationService notificationService = new JaideNotificationService();
 	private final JaideToolWindowService toolWindowService = new JaideToolWindowService();
@@ -79,7 +78,7 @@ public class ExplainRuntimeErrorAction extends AnAction {
 
 					log.info("Sending explain runtime error request");
 
-					JaideErrorExplanation errorExplanation = backendClient.explainError(request);
+					JaideErrorExplanation errorExplanation = JaideBackendClient.getInstance().explainError(request);
 
 					log.info("Explain runtime error response processed, updating tool window");
 

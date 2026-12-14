@@ -20,8 +20,6 @@ import org.jetbrains.annotations.NotNull;
 
 public class ExplainSelectedCodeAction extends JaideSelectedCodeAction {
 	private static final Logger log = Logger.getInstance(ExplainSelectedCodeAction.class);
-
-	private final JaideBackendClient backendClient = new JaideBackendClient();
 	private final JaideEditorContextExtractor contextExtractor = new JaideEditorContextExtractor();
 	private final JaideErrorMessageBuilder errorMessageBuilder = new JaideErrorMessageBuilder();
 	private final JaideNotificationService notificationService = new JaideNotificationService();
@@ -56,7 +54,7 @@ public class ExplainSelectedCodeAction extends JaideSelectedCodeAction {
 					log.info("Explain request created, mode=" + request.mode());
 					log.info("Sending explain request");
 
-					JaideExplanation explanation = backendClient.explain(request);
+					JaideExplanation explanation = JaideBackendClient.getInstance().explain(request);
 
 					log.info("Explain response processed, updating tool window");
 

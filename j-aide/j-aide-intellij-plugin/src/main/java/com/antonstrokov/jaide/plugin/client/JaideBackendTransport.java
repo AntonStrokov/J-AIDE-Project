@@ -94,4 +94,8 @@ public class JaideBackendTransport {
             throw new IOException("Backend request failed", ex.getCause());
         }
     }
+
+    void shutdownNow() {
+        httpClient.shutdownNow();
+    }
 }

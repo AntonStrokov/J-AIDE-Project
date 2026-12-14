@@ -27,8 +27,6 @@ import org.jetbrains.annotations.NotNull;
 
 public class GenerateTestsSelectedCodeAction extends JaideSelectedCodeAction {
 	private static final Logger log = Logger.getInstance(GenerateTestsSelectedCodeAction.class);
-
-	private final JaideBackendClient backendClient = new JaideBackendClient();
 	private final JaideEditorContextExtractor contextExtractor = new JaideEditorContextExtractor();
 	private final JaideErrorMessageBuilder errorMessageBuilder = new JaideErrorMessageBuilder();
 	private final JaideNotificationService notificationService = new JaideNotificationService();
@@ -87,7 +85,7 @@ public class GenerateTestsSelectedCodeAction extends JaideSelectedCodeAction {
 							requestFactory.create(context, structuralContext);
 					log.info("Sending test generation request");
 
-					JaideTestGenerationResponse response = backendClient.generateTests(request);
+					JaideTestGenerationResponse response = JaideBackendClient.getInstance().generateTests(request);
 					JaideTestGenerationResult result = response.testResult();
 
 					boolean blankTestCode =
