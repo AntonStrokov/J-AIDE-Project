@@ -13,7 +13,12 @@ public class JaideCopyImprovedCodeService {
 	private final JaideNotificationService notificationService = new JaideNotificationService();
 
 	public void copyLatestImprovedCode(Project project) {
-		JaideLastImprovement latestImprovement = JaideImprovementState.getLatestImprovement();
+
+        if (project == null || project.isDisposed()) {
+            return;
+        }
+
+		JaideLastImprovement latestImprovement = JaideImprovementState.getInstance(project).getLatestImprovement();
 
 		if (latestImprovement == null) {
 			notificationService.showWarning(project, JaideNotificationMessages.NO_IMPROVEMENT_TO_COPY);

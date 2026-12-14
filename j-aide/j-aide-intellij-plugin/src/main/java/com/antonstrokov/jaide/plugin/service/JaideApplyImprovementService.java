@@ -20,19 +20,21 @@ public class JaideApplyImprovementService {
 	public boolean applyLatestImprovement(Project project) {
 		log.info("Apply latest improvement started");
 
-		if (!JaideImprovementState.hasLatestImprovement()) {
-			log.warn("Apply stopped: no latest improvement found");
-			notificationService.showWarning(project, JaideNotificationMessages.NO_IMPROVEMENT_TO_APPLY);
-			return false;
-		}
+        if (project == null) {
+            notificationService.showWarning(null, JaideNotificationMessages.NO_ACTIVE_PROJECT_FOUND);
+            return false;
+        }
+        if (project.isDisposed()) {
+            return false;
+        }
 
-		if (project == null) {
-			log.warn("Apply stopped: project is null");
-			notificationService.showWarning(null, JaideNotificationMessages.NO_ACTIVE_PROJECT_FOUND);
-			return false;
-		}
+        JaideImprovementState state = JaideImprovementState.getInstance(project);
+        JaideLastImprovement improvement = state.getLatestImprovement();
+        if (improvement == null) {
+            notificationService.showWarning(project, JaideNotificationMessages.NO_IMPROVEMENT_TO_APPLY);
+            return false;
+        }
 
-		JaideLastImprovement improvement = JaideImprovementState.getLatestImprovement();
 		Document document = improvement.document();
 
 		log.info("Latest improvement loaded, fileName=" + improvement.fileName()
@@ -83,7 +85,7 @@ public class JaideApplyImprovementService {
 
 		openOriginalFile(project, document);
 
-		JaideImprovementState.clear();
+        state.clear();
 
 		log.info("Latest improvement state cleared");
 

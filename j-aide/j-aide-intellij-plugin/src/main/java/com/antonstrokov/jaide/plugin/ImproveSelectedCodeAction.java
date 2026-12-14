@@ -155,18 +155,24 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
 
 					log.info("Storing latest improvement");
 
-					JaideImprovementState.setLatestImprovement(
-							new JaideLastImprovement(
-									context.selectedCode(),
-									improvement.improvedCode(),
-									context.fileName(),
-									context.projectName(),
-									context.moduleName(),
-									context.selectionStart(),
-									context.selectionEnd(),
-									context.document()
-							)
-					);
+                    var project = e.getProject();
+
+                    if (project == null || project.isDisposed()) {
+                        return;
+                    } else {
+                        JaideImprovementState.getInstance(project).setLatestImprovement(
+                                new JaideLastImprovement(
+                                        context.selectedCode(),
+                                        improvement.improvedCode(),
+                                        context.fileName(),
+                                        context.projectName(),
+                                        context.moduleName(),
+                                        context.selectionStart(),
+                                        context.selectionEnd(),
+                                        context.document()
+                                )
+                        );
+                    }
 
 					log.info("Latest improvement stored, updating tool window");
 

@@ -14,7 +14,12 @@ public class JaideToolWindowActionsService {
 	private final JaideToolWindowService toolWindowService = new JaideToolWindowService();
 
 	public void showLatestImprovementDiff(Project project) {
-		JaideLastImprovement latestImprovement = JaideImprovementState.getLatestImprovement();
+
+        if (project == null || project.isDisposed()) {
+            return;
+        }
+
+		JaideLastImprovement latestImprovement = JaideImprovementState.getInstance(project).getLatestImprovement();
 
 		if (latestImprovement == null) {
 			notificationService.showWarning(project, JaideNotificationMessages.NO_IMPROVEMENT_TO_SHOW_IN_DIFF);

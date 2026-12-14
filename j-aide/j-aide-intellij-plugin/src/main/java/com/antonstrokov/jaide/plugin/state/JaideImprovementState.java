@@ -1,22 +1,31 @@
 package com.antonstrokov.jaide.plugin.state;
 
-public class JaideImprovementState {
+import com.intellij.openapi.Disposable;
+import com.intellij.openapi.components.Service;
+import com.intellij.openapi.project.Project;
 
-	private static JaideLastImprovement latestImprovement;
+@Service(Service.Level.PROJECT)
+public final class JaideImprovementState implements Disposable {
+    private volatile JaideLastImprovement latestImprovement;
 
-	public static JaideLastImprovement getLatestImprovement() {
-		return latestImprovement;
-	}
+    public static JaideImprovementState getInstance(Project project) {
+        return project.getService(JaideImprovementState.class);
+    }
 
-	public static void setLatestImprovement(JaideLastImprovement latestImprovement) {
-		JaideImprovementState.latestImprovement = latestImprovement;
-	}
+    public JaideLastImprovement getLatestImprovement() {
+        return latestImprovement;
+    }
 
-	public static boolean hasLatestImprovement() {
-		return latestImprovement != null;
-	}
+    public void setLatestImprovement(JaideLastImprovement improvement) {
+        latestImprovement = improvement;
+    }
 
-	public static void clear() {
-		latestImprovement = null;
-	}
+    public void clear() {
+        latestImprovement = null;
+    }
+
+    @Override
+    public void dispose() {
+        clear();
+    }
 }
