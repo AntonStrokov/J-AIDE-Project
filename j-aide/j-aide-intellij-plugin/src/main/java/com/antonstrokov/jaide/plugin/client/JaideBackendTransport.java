@@ -59,7 +59,8 @@ public class JaideBackendTransport {
 					+ ", responseTimeMs=" + responseTimeMs
 					+ ", responseBodyLength=" + getLength(response.body()));
 
-			throw new JaideBackendException(statusCode, response.body());
+            String traceId = response.headers().firstValue("X-Trace-Id").orElse(null);
+            throw new JaideBackendException(statusCode, response.body(), traceId);
 		}
 
 		log.info("Backend returned successful response, statusCode=" + statusCode

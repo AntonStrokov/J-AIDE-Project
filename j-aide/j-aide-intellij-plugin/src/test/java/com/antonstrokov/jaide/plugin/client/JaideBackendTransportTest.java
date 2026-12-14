@@ -59,4 +59,32 @@ class JaideBackendTransportTest {
         assertEquals(Duration.ofSeconds(75), aiRequest.timeout().orElseThrow());
         assertEquals(Duration.ofSeconds(210), setupCheck.timeout().orElseThrow());
     }
+
+    @Test
+    @Timeout(10)
+    void shouldPreserveTraceIdFromBackendErrorResponse() throws Exception {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/error", exchange -> {
+            try {
+                exchange.getResponseHeaders().set("X-Trace-Id", "test-trace-id");
+                exchange.sendResponseHeaders(400, -1);
+            } finally {
+                exchange.close();
+            }
+        });
+        server.start();
+
+        try {
+            JaideBackendTransport transport = new JaideBackendTransport();
+            var request = transport.buildGetRequest(
+                    "http://127.0.0.1:" + server.getAddress().getPort() + "/error"
+            );
+
+            var exception = assertThrows(JaideBackendException.class, () -> transport.send(request));
+            assertEquals(400, exception.statusCode());
+            assertEquals("test-trace-id", exception.traceId());
+        } finally {
+            server.stop(0);
+        }
+    }
 }
