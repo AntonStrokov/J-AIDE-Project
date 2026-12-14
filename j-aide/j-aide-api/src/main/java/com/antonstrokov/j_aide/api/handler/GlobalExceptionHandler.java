@@ -26,11 +26,10 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ErrorResponse> handleException(Exception ex) {
+        log.error("Unhandled exception occurred", ex);
 
-		log.error("Unhandled exception occurred", ex);
-
-		return ResponseEntity
-				.internalServerError()
-				.body(new ErrorResponse(ex.getMessage()));
+        return ResponseEntity
+                .internalServerError()
+                .body(new ErrorResponse("An unexpected error occurred. Please try again."));
 	}
 }
