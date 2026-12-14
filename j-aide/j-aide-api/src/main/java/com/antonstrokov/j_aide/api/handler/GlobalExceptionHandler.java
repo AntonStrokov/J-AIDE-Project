@@ -1,8 +1,10 @@
 package com.antonstrokov.j_aide.api.handler;
 
 import com.antonstrokov.j_aide.api.dto.common.ErrorResponse;
+import dev.langchain4j.exception.InternalServerException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -22,6 +24,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleUnreadableRequestBody() {
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse("Invalid or missing request body"));
+    }
+
+    @ExceptionHandler(InternalServerException.class)
+    public ResponseEntity<ErrorResponse> handleOllamaServerError(InternalServerException ex) {
+        log.warn("Ollama returned a server error", ex);
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                .body(new ErrorResponse("Ollama returned a server error. Please try again."));
     }
 
 	@ExceptionHandler(Exception.class)

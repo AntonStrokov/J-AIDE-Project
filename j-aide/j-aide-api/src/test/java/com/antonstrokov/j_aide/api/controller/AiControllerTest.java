@@ -11,6 +11,7 @@ import com.antonstrokov.j_aide.core.dto.improve.StructuredImproveResponse;
 import com.antonstrokov.j_aide.core.dto.tests.AiTestGenerationResult;
 import com.antonstrokov.j_aide.core.dto.tests.StructuredTestGenerationResponse;
 import com.antonstrokov.j_aide.core.service.AiService;
+import dev.langchain4j.exception.InternalServerException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -28,6 +29,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class AiControllerTest {
@@ -330,5 +332,22 @@ class AiControllerTest {
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(aiService);
+    }
+
+    @Test
+    void shouldReturnBadGatewayWhenOllamaReturnsServerError() throws Exception {
+        AiService aiService = mock(AiService.class, invocation -> {
+            throw new InternalServerException("Test provider failure");
+        });
+        AiController controller = new AiController(aiService, new AppProperties("j-aide", "0.1.3"));
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
+
+        mockMvc.perform(post("/ai/explain")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"int sum = 2 + 3;\"}"))
+                .andExpect(status().isBadGateway())
+                .andExpect(jsonPath("$.error").value("Ollama returned a server error. Please try again."));
     }
 }
