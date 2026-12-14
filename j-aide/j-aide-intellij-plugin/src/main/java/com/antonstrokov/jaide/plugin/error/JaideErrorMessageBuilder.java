@@ -11,9 +11,13 @@ public class JaideErrorMessageBuilder {
 	private final ObjectMapper objectMapper = new ObjectMapper();
 
 	public String build(Exception ex) {
-		if (ex instanceof JaideBackendException backendException) {
-			return buildBackendErrorMessage(backendException);
-		}
+        if (ex instanceof JaideBackendException backendException) {
+            String message = buildBackendErrorMessage(backendException);
+            String traceId = backendException.traceId();
+            return traceId == null || traceId.isBlank()
+                    ? message
+                    : message + "\nRequest ID: " + traceId;
+        }
 
         if (ex instanceof HttpTimeoutException) {
             return "J-Aide backend did not respond in time. Please try again.";

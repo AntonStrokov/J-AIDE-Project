@@ -1,0 +1,24 @@
+package com.antonstrokov.jaide.plugin.error;
+
+import com.antonstrokov.jaide.plugin.client.JaideBackendException;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class JaideErrorMessageBuilderTest {
+    private final JaideErrorMessageBuilder builder = new JaideErrorMessageBuilder();
+
+    @Test
+    void shouldShowRequestIdOnSeparateLineWhenPresent() {
+        var exception = new JaideBackendException(400, "{\"error\":\"Code is empty\"}", "test-trace-id");
+
+        assertEquals("J-Aide request failed: Code is empty\nRequest ID: test-trace-id", builder.build(exception));
+    }
+
+    @Test
+    void shouldKeepOriginalMessageWhenRequestIdIsMissing() {
+        var exception = new JaideBackendException(400, "{\"error\":\"Code is empty\"}");
+
+        assertEquals("J-Aide request failed: Code is empty", builder.build(exception));
+    }
+}
