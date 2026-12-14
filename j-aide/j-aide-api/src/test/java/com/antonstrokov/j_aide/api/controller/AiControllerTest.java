@@ -12,6 +12,7 @@ import com.antonstrokov.j_aide.core.dto.tests.AiTestGenerationResult;
 import com.antonstrokov.j_aide.core.dto.tests.StructuredTestGenerationResponse;
 import com.antonstrokov.j_aide.core.service.AiService;
 import dev.langchain4j.exception.InternalServerException;
+import dev.langchain4j.exception.TimeoutException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -349,5 +350,22 @@ class AiControllerTest {
                         .content("{\"code\":\"int sum = 2 + 3;\"}"))
                 .andExpect(status().isBadGateway())
                 .andExpect(jsonPath("$.error").value("Ollama returned a server error. Please try again."));
+    }
+
+    @Test
+    void shouldReturnGatewayTimeoutWhenOllamaTimesOut() throws Exception {
+        AiService aiService = mock(AiService.class, invocation -> {
+            throw new TimeoutException("Test provider timeout");
+        });
+        AiController controller = new AiController(aiService, new AppProperties("j-aide", "0.1.3"));
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
+
+        mockMvc.perform(post("/ai/explain")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"int sum = 2 + 3;\"}"))
+                .andExpect(status().isGatewayTimeout())
+                .andExpect(jsonPath("$.error").value("Ollama did not respond in time. Please try again."));
     }
 }

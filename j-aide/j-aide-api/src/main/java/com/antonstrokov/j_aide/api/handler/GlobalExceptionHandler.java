@@ -2,6 +2,7 @@ package com.antonstrokov.j_aide.api.handler;
 
 import com.antonstrokov.j_aide.api.dto.common.ErrorResponse;
 import dev.langchain4j.exception.InternalServerException;
+import dev.langchain4j.exception.TimeoutException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -31,6 +32,13 @@ public class GlobalExceptionHandler {
         log.warn("Ollama returned a server error", ex);
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
                 .body(new ErrorResponse("Ollama returned a server error. Please try again."));
+    }
+
+    @ExceptionHandler(TimeoutException.class)
+    public ResponseEntity<ErrorResponse> handleOllamaTimeout(TimeoutException ex) {
+        log.warn("Ollama did not respond in time", ex);
+        return ResponseEntity.status(HttpStatus.GATEWAY_TIMEOUT)
+                .body(new ErrorResponse("Ollama did not respond in time. Please try again."));
     }
 
 	@ExceptionHandler(Exception.class)
