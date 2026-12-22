@@ -12,16 +12,16 @@ class AiPromptTemplatesTest {
 
     @Test
     void shouldNotForceJavaSpecificTestInstructionsForKotlin() {
-        PromptTemplate template =
+        final PromptTemplate template =
                 AiPromptTemplates.resolveTestGenerationTemplate("kotlin");
 
-        String structuralContext =
+        final String structuralContext =
                 """
                         package demo
                         class Example
                         fun calculate(): Int""";
 
-        String prompt = template.apply(Map.of(
+        final String prompt = template.apply(Map.of(
                 "code", "fun calculate(): Int = 42",
                 "structuralContext", structuralContext,
                 "language", "kotlin",
@@ -41,16 +41,16 @@ class AiPromptTemplatesTest {
 
     @Test
     void shouldKeepJavaSpecificTestInstructionsForJava() {
-        PromptTemplate template =
+        final PromptTemplate template =
                 AiPromptTemplates.resolveTestGenerationTemplate("java");
 
-        String structuralContext =
+        final String structuralContext =
                 """
                         package demo
                         class Example
                         int calculate()""";
 
-        String prompt = template.apply(Map.of(
+        final String prompt = template.apply(Map.of(
                 "code", "int calculate() { return 42; }",
                 "structuralContext", structuralContext,
                 "language", "java",
@@ -69,16 +69,16 @@ class AiPromptTemplatesTest {
 
     @Test
     void shouldRequireJavaGeneratedTestsToRespectProductionPackageContext() {
-        PromptTemplate template =
+        final PromptTemplate template =
                 AiPromptTemplates.resolveTestGenerationTemplate("java");
 
-        String structuralContext =
+        final String structuralContext =
                 """
                         package com.example
                         class Calculator
                         int add(int a, int b)""";
 
-        String prompt = template.apply(Map.of(
+        final String prompt = template.apply(Map.of(
                 "code", "int add(int a, int b) { return a + b; }",
                 "structuralContext", structuralContext,
                 "language", "java",
@@ -110,10 +110,10 @@ class AiPromptTemplatesTest {
 
     @Test
     void shouldRequireStructuredImproveChangeFacts() {
-        PromptTemplate template =
+        final PromptTemplate template =
                 AiPromptTemplates.resolveImproveTemplate();
 
-        String prompt = template.apply(Map.of(
+        final String prompt = template.apply(Map.of(
                 "code", "class Example { void main() {} }",
                 "language", "java",
                 "fileName", "Example.java",

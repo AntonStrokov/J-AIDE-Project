@@ -59,7 +59,7 @@ class AiProviderHealthServiceTest {
 
     @BeforeEach
     void setUp() {
-        AiProperties properties = new AiProperties(
+        final AiProperties properties = new AiProperties(
                 new AiProperties.Ollama(
                         "http://127.0.0.1:11434",
                         CONFIGURED_MODEL,
@@ -71,7 +71,7 @@ class AiProviderHealthServiceTest {
 
         ollamaClient = mock(OllamaClient.class);
 
-        OllamaVersionResponse versionResponse =
+        final OllamaVersionResponse versionResponse =
                 mock(OllamaVersionResponse.class);
 
         when(versionResponse.version()).thenReturn("test-version");
@@ -85,7 +85,7 @@ class AiProviderHealthServiceTest {
         when(ollamaClient.getModels())
                 .thenReturn(new OllamaTagsResponse(List.of()));
 
-        AiProviderHealthResult result = service.getSetupHealthInfo();
+        final AiProviderHealthResult result = service.getSetupHealthInfo();
 
         assertEquals(READY, result.backendStatus());
         assertEquals(READY, result.providerStatus());
@@ -109,7 +109,7 @@ class AiProviderHealthServiceTest {
     ) {
         when(ollamaClient.getModels()).thenReturn(tagsResponse);
 
-        AiProviderHealthResult result = service.getSetupHealthInfo();
+        final AiProviderHealthResult result = service.getSetupHealthInfo();
 
         assertEquals(READY, result.backendStatus());
         assertEquals(READY, result.providerStatus());
@@ -126,7 +126,7 @@ class AiProviderHealthServiceTest {
 
     @Test
     void shouldDistinguishTrialFailureFromMissingModel() {
-        OllamaModelInfo modelInfo = mock(OllamaModelInfo.class);
+        final OllamaModelInfo modelInfo = mock(OllamaModelInfo.class);
         when(modelInfo.name()).thenReturn(CONFIGURED_MODEL);
 
         when(ollamaClient.getModels())
@@ -134,7 +134,7 @@ class AiProviderHealthServiceTest {
         when(ollamaClient.generate(anyString()))
                 .thenThrow(new RestClientException("Trial generation failed"));
 
-        AiProviderHealthResult result = service.getSetupHealthInfo();
+        final AiProviderHealthResult result = service.getSetupHealthInfo();
 
         assertEquals(READY, result.providerStatus());
         assertEquals(FAILED, result.modelStatus());
@@ -158,8 +158,8 @@ class AiProviderHealthServiceTest {
             boolean versionRequestFails,
             int statusCode
     ) {
-        HttpStatus status = HttpStatus.valueOf(statusCode);
-        RestClientResponseException exception = status.is4xxClientError()
+        final HttpStatus status = HttpStatus.valueOf(statusCode);
+        final RestClientResponseException exception = status.is4xxClientError()
                 ? new HttpClientErrorException(status)
                 : new HttpServerErrorException(status);
 
@@ -169,7 +169,7 @@ class AiProviderHealthServiceTest {
             when(ollamaClient.getModels()).thenThrow(exception);
         }
 
-        AiProviderHealthResult result = service.getSetupHealthInfo();
+        final AiProviderHealthResult result = service.getSetupHealthInfo();
 
         assertEquals(READY, result.backendStatus());
         assertEquals(FAILED, result.providerStatus());
@@ -196,7 +196,7 @@ class AiProviderHealthServiceTest {
                         new ConnectException("Connection refused")
                 ));
 
-        AiProviderHealthResult result = service.getSetupHealthInfo();
+        final AiProviderHealthResult result = service.getSetupHealthInfo();
 
         assertEquals(READY, result.backendStatus());
         assertEquals(FAILED, result.providerStatus());

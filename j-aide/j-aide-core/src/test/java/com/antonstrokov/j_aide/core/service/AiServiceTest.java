@@ -23,14 +23,14 @@ class AiServiceTest {
 
     @Test
     void shouldIncludeStructuralContextInTestGenerationPrompt() {
-        OllamaChatModel model = mock(OllamaChatModel.class);
+        final OllamaChatModel model = mock(OllamaChatModel.class);
 
-        AiProperties aiProperties = new AiProperties(
+        final AiProperties aiProperties = new AiProperties(
                 null,
                 new AiProperties.Limits(10_000, 10_000, 10_000)
         );
 
-        ObjectMapper objectMapper = new ObjectMapper();
+        final ObjectMapper objectMapper = new ObjectMapper();
 
         when(model.chat(anyString())).thenReturn("""
                 {
@@ -43,13 +43,13 @@ class AiServiceTest {
                 }
                 """);
 
-        AiService service = new AiService(
+        final AiService service = new AiService(
                 model,
                 aiProperties,
                 objectMapper
         );
 
-        String structuralContext = """
+        final String structuralContext = """
                 package smoke
                 class StructuralContextSmoke
                 int add(int a, int b)
@@ -69,26 +69,26 @@ class AiServiceTest {
                 "2025.1"
         );
 
-        ArgumentCaptor<String> promptCaptor =
+        final ArgumentCaptor<String> promptCaptor =
                 ArgumentCaptor.forClass(String.class);
 
         verify(model).chat(promptCaptor.capture());
 
-        String prompt = promptCaptor.getValue();
+        final String prompt = promptCaptor.getValue();
 
         assertTrue(prompt.contains(structuralContext));
     }
 
     @Test
     void shouldRejectStructuralContextThatIsTooLong() {
-        OllamaChatModel model = mock(OllamaChatModel.class);
+        final OllamaChatModel model = mock(OllamaChatModel.class);
 
-        AiProperties aiProperties = new AiProperties(
+        final AiProperties aiProperties = new AiProperties(
                 null,
                 new AiProperties.Limits(10_000, 10_000, 10_000)
         );
 
-        ObjectMapper objectMapper = new ObjectMapper();
+        final ObjectMapper objectMapper = new ObjectMapper();
 
         when(model.chat(anyString())).thenReturn("""
                 {
@@ -101,13 +101,13 @@ class AiServiceTest {
                 }
                 """);
 
-        AiService service = new AiService(
+        final AiService service = new AiService(
                 model,
                 aiProperties,
                 objectMapper
         );
 
-        String structuralContext = "x".repeat(10_001);
+        final String structuralContext = "x".repeat(10_001);
 
         assertThrows(
                 IllegalArgumentException.class,
@@ -129,14 +129,14 @@ class AiServiceTest {
 
     @Test
     void shouldParseStructuredImproveChangeFacts() {
-        OllamaChatModel model = mock(OllamaChatModel.class);
+        final OllamaChatModel model = mock(OllamaChatModel.class);
 
-        AiProperties aiProperties = new AiProperties(
+        final AiProperties aiProperties = new AiProperties(
                 null,
                 new AiProperties.Limits(10_000, 10_000, 10_000)
         );
 
-        ObjectMapper objectMapper = new ObjectMapper();
+        final ObjectMapper objectMapper = new ObjectMapper();
 
         when(model.chat(anyString())).thenReturn("""
                 {
@@ -158,13 +158,13 @@ class AiServiceTest {
                 }
                 """);
 
-        AiService service = new AiService(
+        final AiService service = new AiService(
                 model,
                 aiProperties,
                 objectMapper
         );
 
-        AiImproveResult result = service.improve(
+        final AiImproveResult result = service.improve(
                 "class Example { void main() {} }",
                 "FAST",
                 "java",
@@ -184,7 +184,7 @@ class AiServiceTest {
                 result.getImprovement().getChangeFacts().size()
         );
 
-        var changeFact =
+        final var changeFact =
                 result.getImprovement()
                         .getChangeFacts()
                         .getFirst();
@@ -197,14 +197,14 @@ class AiServiceTest {
 
     @Test
     void shouldAllowImproveResponseWithoutChangeFacts() {
-        OllamaChatModel model = mock(OllamaChatModel.class);
+        final OllamaChatModel model = mock(OllamaChatModel.class);
 
-        AiProperties aiProperties = new AiProperties(
+        final AiProperties aiProperties = new AiProperties(
                 null,
                 new AiProperties.Limits(10_000, 10_000, 10_000)
         );
 
-        ObjectMapper objectMapper = new ObjectMapper();
+        final ObjectMapper objectMapper = new ObjectMapper();
 
         when(model.chat(anyString())).thenReturn("""
                 {
@@ -218,13 +218,13 @@ class AiServiceTest {
                 }
                 """);
 
-        AiService service = new AiService(
+        final AiService service = new AiService(
                 model,
                 aiProperties,
                 objectMapper
         );
 
-        AiImproveResult result = service.improve(
+        final AiImproveResult result = service.improve(
                 "class Example {}",
                 "FAST",
                 "java",
@@ -244,14 +244,14 @@ class AiServiceTest {
 
     @Test
     void shouldNormalizeLanguageIndependentlyOfDefaultLocale() {
-        Locale originalLocale = Locale.getDefault();
+        final Locale originalLocale = Locale.getDefault();
 
         try {
             Locale.setDefault(Locale.forLanguageTag("tr-TR"));
 
-            OllamaChatModel model = mock(OllamaChatModel.class);
+            final OllamaChatModel model = mock(OllamaChatModel.class);
 
-            AiProperties aiProperties = new AiProperties(
+            final AiProperties aiProperties = new AiProperties(
                     null,
                     new AiProperties.Limits(10_000, 10_000, 10_000)
             );
@@ -267,7 +267,7 @@ class AiServiceTest {
                     }
                     """);
 
-            AiService service = new AiService(
+            final AiService service = new AiService(
                     model,
                     aiProperties,
                     new ObjectMapper()
@@ -287,7 +287,7 @@ class AiServiceTest {
                     "2025.1"
             );
 
-            ArgumentCaptor<String> promptCaptor =
+            final ArgumentCaptor<String> promptCaptor =
                     ArgumentCaptor.forClass(String.class);
 
             verify(model).chat(promptCaptor.capture());

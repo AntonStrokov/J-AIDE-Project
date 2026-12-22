@@ -81,7 +81,7 @@ public class AiService {
     }
 
     private StructuredExplainResponse parseStructuredResponse(String response) throws Exception {
-        StructuredExplainResponse structured =
+        final StructuredExplainResponse structured =
                 objectMapper.readValue(response, StructuredExplainResponse.class);
 
         validateStructuredResponse(structured);
@@ -90,7 +90,7 @@ public class AiService {
     }
 
     private StructuredImproveResponse parseStructuredImproveResponse(String response) throws Exception {
-        StructuredImproveResponse structured =
+        final StructuredImproveResponse structured =
                 objectMapper.readValue(response, StructuredImproveResponse.class);
 
         validateStructuredImproveResponse(structured);
@@ -99,7 +99,7 @@ public class AiService {
     }
 
     private StructuredTestGenerationResponse parseStructuredTestGenerationResponse(String response) throws Exception {
-        StructuredTestGenerationResponse structured =
+        final StructuredTestGenerationResponse structured =
                 objectMapper.readValue(response, StructuredTestGenerationResponse.class);
 
         validateStructuredTestGenerationResponse(structured);
@@ -109,7 +109,7 @@ public class AiService {
 
     private StructuredErrorExplanationResponse parseStructuredErrorExplanationResponse(String response)
             throws Exception {
-        StructuredErrorExplanationResponse structured =
+        final StructuredErrorExplanationResponse structured =
                 objectMapper.readValue(response, StructuredErrorExplanationResponse.class);
 
         validateStructuredErrorExplanationResponse(structured);
@@ -122,8 +122,8 @@ public class AiService {
                 .replace("```", "")
                 .trim();
 
-        int start = response.indexOf("{\"summary\"");
-        int end = response.lastIndexOf('}');
+        final int start = response.indexOf("{\"summary\"");
+        final int end = response.lastIndexOf('}');
 
         if (start != -1 && end != -1 && start < end) {
             response = response.substring(start, end + 1);
@@ -140,7 +140,7 @@ public class AiService {
     }
 
     private AiExplainResult buildFallbackResult(String rawResponse, String effectiveMode, String effectiveLanguage) {
-        StructuredExplainResponse fallback = new StructuredExplainResponse();
+        final StructuredExplainResponse fallback = new StructuredExplainResponse();
         fallback.setSummary("Не удалось структурировать ответ AI");
         fallback.setDetails(rawResponse);
         fallback.setComplexity("unknown");
@@ -151,7 +151,7 @@ public class AiService {
 
     private AiImproveResult buildImproveFallbackResult(String rawResponse, String effectiveMode,
                                                        String effectiveLanguage) {
-        StructuredImproveResponse fallback = new StructuredImproveResponse();
+        final StructuredImproveResponse fallback = new StructuredImproveResponse();
         fallback.setSummary("Не удалось структурировать ответ AI");
         fallback.setImprovedCode("");
         fallback.setChanges(List.of("Проверь сырой ответ модели в rawJson"));
@@ -166,7 +166,7 @@ public class AiService {
             String effectiveMode,
             String effectiveLanguage
     ) {
-        StructuredTestGenerationResponse fallback = new StructuredTestGenerationResponse();
+        final StructuredTestGenerationResponse fallback = new StructuredTestGenerationResponse();
         fallback.setSummary("Не удалось структурировать ответ AI");
         fallback.setTestCode("");
         fallback.setTestFramework("unknown");
@@ -179,7 +179,7 @@ public class AiService {
 
     private AiErrorExplainResult buildErrorExplainFallbackResult(String rawResponse, String effectiveMode,
                                                                  String effectiveLanguage) {
-        StructuredErrorExplanationResponse fallback = new StructuredErrorExplanationResponse();
+        final StructuredErrorExplanationResponse fallback = new StructuredErrorExplanationResponse();
         fallback.setSummary("Не удалось структурировать ответ AI");
         fallback.setLikelyCause("Ответ AI не удалось распарсить в ожидаемую JSON-структуру");
         fallback.setWhereToLook("Проверь сырой ответ модели в rawJson");
@@ -193,13 +193,13 @@ public class AiService {
 
     private AiExplainResult tryParseResponse(String response, String effectiveMode, String effectiveLanguage)
             throws Exception {
-        StructuredExplainResponse structured = parseStructuredResponse(response);
+        final StructuredExplainResponse structured = parseStructuredResponse(response);
         return new AiExplainResult(structured, null, effectiveMode, effectiveLanguage, false);
     }
 
     private AiImproveResult tryParseImproveResponse(String response, String effectiveMode, String effectiveLanguage)
             throws Exception {
-        StructuredImproveResponse structured = parseStructuredImproveResponse(response);
+        final StructuredImproveResponse structured = parseStructuredImproveResponse(response);
         return new AiImproveResult(structured, null, effectiveMode, effectiveLanguage, false);
     }
 
@@ -208,13 +208,13 @@ public class AiService {
             String effectiveMode,
             String effectiveLanguage
     ) throws Exception {
-        StructuredTestGenerationResponse structured = parseStructuredTestGenerationResponse(response);
+        final StructuredTestGenerationResponse structured = parseStructuredTestGenerationResponse(response);
         return new AiTestGenerationResult(structured, null, effectiveMode, effectiveLanguage, false);
     }
 
     private AiErrorExplainResult tryParseErrorExplanationResponse(String response, String effectiveMode,
                                                                   String effectiveLanguage) throws Exception {
-        StructuredErrorExplanationResponse structured = parseStructuredErrorExplanationResponse(response);
+        final StructuredErrorExplanationResponse structured = parseStructuredErrorExplanationResponse(response);
         return new AiErrorExplainResult(structured, null, effectiveMode, effectiveLanguage, false);
     }
 
@@ -241,12 +241,12 @@ public class AiService {
                 ideVersion
         );
 
-        String effectiveMode = resolveMode(mode);
+        final String effectiveMode = resolveMode(mode);
 
-        SupportedLanguage resolvedLanguage = resolveLanguage(language);
-        String effectiveLanguage = resolvedLanguage.name().toLowerCase(Locale.ROOT);
+        final SupportedLanguage resolvedLanguage = resolveLanguage(language);
+        final String effectiveLanguage = resolvedLanguage.name().toLowerCase(Locale.ROOT);
 
-        String prompt = buildPrompt(
+        final String prompt = buildPrompt(
                 effectiveMode,
                 code,
                 effectiveLanguage,
@@ -257,9 +257,9 @@ public class AiService {
                 moduleName
         );
 
-        String response = askModel(prompt);
+        final String response = askModel(prompt);
 
-        boolean shouldRetry = shouldRetry(effectiveMode);
+        final boolean shouldRetry = shouldRetry(effectiveMode);
 
         return parseWithRetry(
                 response,
@@ -293,12 +293,12 @@ public class AiService {
                 ideVersion
         );
 
-        String effectiveMode = resolveMode(mode);
+        final String effectiveMode = resolveMode(mode);
 
-        SupportedLanguage resolvedLanguage = resolveLanguage(language);
-        String effectiveLanguage = resolvedLanguage.name().toLowerCase(Locale.ROOT);
+        final SupportedLanguage resolvedLanguage = resolveLanguage(language);
+        final String effectiveLanguage = resolvedLanguage.name().toLowerCase(Locale.ROOT);
 
-        String prompt = buildImprovePrompt(
+        final String prompt = buildImprovePrompt(
                 code,
                 effectiveLanguage,
                 fileName,
@@ -308,9 +308,9 @@ public class AiService {
                 moduleName
         );
 
-        String response = askModel(prompt);
+        final String response = askModel(prompt);
 
-        boolean shouldRetry = shouldRetry(effectiveMode);
+        final boolean shouldRetry = shouldRetry(effectiveMode);
 
         return parseImproveWithRetry(
                 response,
@@ -347,12 +347,12 @@ public class AiService {
 
         validateStructuralContext(structuralContext);
 
-        String effectiveMode = resolveMode(mode);
+        final String effectiveMode = resolveMode(mode);
 
-        SupportedLanguage resolvedLanguage = resolveLanguage(language);
-        String effectiveLanguage = resolvedLanguage.name().toLowerCase(Locale.ROOT);
+        final SupportedLanguage resolvedLanguage = resolveLanguage(language);
+        final String effectiveLanguage = resolvedLanguage.name().toLowerCase(Locale.ROOT);
 
-        String prompt = buildTestGenerationPrompt(
+        final String prompt = buildTestGenerationPrompt(
                 code,
                 structuralContext,
                 effectiveLanguage,
@@ -363,9 +363,9 @@ public class AiService {
                 moduleName
         );
 
-        String response = askModel(prompt);
+        final String response = askModel(prompt);
 
-        boolean shouldRetry = shouldRetry(effectiveMode);
+        final boolean shouldRetry = shouldRetry(effectiveMode);
 
         return parseTestGenerationWithRetry(
                 response,
@@ -396,12 +396,12 @@ public class AiService {
         validateOptionalTextField(pluginVersion, "pluginVersion");
         validateOptionalTextField(ideVersion, "ideVersion");
 
-        String effectiveMode = resolveMode(mode);
+        final String effectiveMode = resolveMode(mode);
 
-        SupportedLanguage resolvedLanguage = resolveLanguage(language);
-        String effectiveLanguage = resolvedLanguage.name().toLowerCase(Locale.ROOT);
+        final SupportedLanguage resolvedLanguage = resolveLanguage(language);
+        final String effectiveLanguage = resolvedLanguage.name().toLowerCase(Locale.ROOT);
 
-        String prompt = buildErrorExplainPrompt(
+        final String prompt = buildErrorExplainPrompt(
                 errorText,
                 effectiveLanguage,
                 fileName,
@@ -411,9 +411,9 @@ public class AiService {
                 moduleName
         );
 
-        String response = askModel(prompt);
+        final String response = askModel(prompt);
 
-        boolean shouldRetry = shouldRetry(effectiveMode);
+        final boolean shouldRetry = shouldRetry(effectiveMode);
 
         return parseErrorExplainWithRetry(
                 response,
@@ -464,7 +464,7 @@ public class AiService {
             throw new IllegalArgumentException("Code is empty");
         }
 
-        int maxCodeLength = aiProperties.limits().codeMaxLength();
+        final int maxCodeLength = aiProperties.limits().codeMaxLength();
 
         log.info("Configured maxCodeLength={}", maxCodeLength);
 
@@ -478,7 +478,7 @@ public class AiService {
             throw new IllegalArgumentException("Error text is empty");
         }
 
-        int maxErrorLength = aiProperties.limits().errorMaxLength();
+        final int maxErrorLength = aiProperties.limits().errorMaxLength();
 
         log.info("Configured maxErrorTextLength={}", maxErrorLength);
 
@@ -492,7 +492,7 @@ public class AiService {
             return;
         }
 
-        int maxStructuralContextLength =
+        final int maxStructuralContextLength =
                 aiProperties.limits().structuralContextMaxLength();
 
         log.info(
@@ -531,7 +531,7 @@ public class AiService {
     }
 
     private String askModel(String prompt) {
-        String response = model.chat(prompt);
+        final String response = model.chat(prompt);
         return normalizeJsonCandidate(response);
     }
 
@@ -545,7 +545,7 @@ public class AiService {
             String projectName,
             String moduleName
     ) {
-        PromptTemplate template = AiPromptTemplates.resolveTemplate(effectiveMode);
+        final PromptTemplate template = AiPromptTemplates.resolveTemplate(effectiveMode);
 
         return template.apply(Map.of(
                 "code", code,
@@ -567,7 +567,7 @@ public class AiService {
             String projectName,
             String moduleName
     ) {
-        PromptTemplate template = AiPromptTemplates.resolveImproveTemplate();
+        final PromptTemplate template = AiPromptTemplates.resolveImproveTemplate();
 
         return template.apply(Map.of(
                 "code", code,
@@ -590,7 +590,7 @@ public class AiService {
             String projectName,
             String moduleName
     ) {
-        PromptTemplate template =
+        final PromptTemplate template =
                 AiPromptTemplates.resolveTestGenerationTemplate(effectiveLanguage);
 
         return template.apply(Map.of(
@@ -614,7 +614,7 @@ public class AiService {
             String projectName,
             String moduleName
     ) {
-        PromptTemplate template = AiPromptTemplates.resolveErrorExplainTemplate();
+        final PromptTemplate template = AiPromptTemplates.resolveErrorExplainTemplate();
 
         return template.apply(Map.of(
                 "errorText", errorText,
@@ -657,11 +657,11 @@ public class AiService {
             String retryResponse = null;
 
             try {
-                String retryPrompt = buildRetryPrompt(prompt);
+                final String retryPrompt = buildRetryPrompt(prompt);
 
                 retryResponse = askModel(retryPrompt);
 
-                AiExplainResult retryResult = tryParseResponse(retryResponse, effectiveMode, effectiveLanguage);
+                final AiExplainResult retryResult = tryParseResponse(retryResponse, effectiveMode, effectiveLanguage);
                 retryResult.setRetried(true);
 
                 log.info("Retry succeeded and returned valid structured response");
@@ -702,11 +702,11 @@ public class AiService {
             String retryResponse = null;
 
             try {
-                String retryPrompt = buildRetryPrompt(prompt);
+                final String retryPrompt = buildRetryPrompt(prompt);
 
                 retryResponse = askModel(retryPrompt);
 
-                AiImproveResult retryResult = tryParseImproveResponse(
+                final AiImproveResult retryResult = tryParseImproveResponse(
                         retryResponse,
                         effectiveMode,
                         effectiveLanguage
@@ -751,11 +751,11 @@ public class AiService {
             String retryResponse = null;
 
             try {
-                String retryPrompt = buildRetryPrompt(prompt);
+                final String retryPrompt = buildRetryPrompt(prompt);
 
                 retryResponse = askModel(retryPrompt);
 
-                AiTestGenerationResult retryResult = tryParseTestGenerationResponse(
+                final AiTestGenerationResult retryResult = tryParseTestGenerationResponse(
                         retryResponse,
                         effectiveMode,
                         effectiveLanguage
@@ -801,11 +801,11 @@ public class AiService {
             String retryResponse = null;
 
             try {
-                String retryPrompt = buildRetryPrompt(prompt);
+                final String retryPrompt = buildRetryPrompt(prompt);
 
                 retryResponse = askModel(retryPrompt);
 
-                AiErrorExplainResult retryResult = tryParseErrorExplanationResponse(
+                final AiErrorExplainResult retryResult = tryParseErrorExplanationResponse(
                         retryResponse,
                         effectiveMode,
                         effectiveLanguage

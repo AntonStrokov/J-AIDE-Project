@@ -21,7 +21,7 @@ public class OllamaClient {
     public OllamaClient(AiProperties aiProperties) {
         this.aiProperties = aiProperties;
 
-        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+        final SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(CONNECT_TIMEOUT);
         requestFactory.setReadTimeout(Duration.ofSeconds(aiProperties.ollama().timeoutSeconds()));
 
@@ -53,7 +53,7 @@ public class OllamaClient {
     }
 
     public OllamaGenerateResponse generate(String prompt) {
-        OllamaGenerateRequest request = new OllamaGenerateRequest(
+        final OllamaGenerateRequest request = new OllamaGenerateRequest(
                 aiProperties.ollama().model(),
                 prompt,
                 false

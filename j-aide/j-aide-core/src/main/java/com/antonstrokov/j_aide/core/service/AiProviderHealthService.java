@@ -39,14 +39,14 @@ public class AiProviderHealthService {
     }
 
     private AiProviderHealthResult checkHealth(boolean runTrialGeneration) {
-        long startedAt = System.currentTimeMillis();
-        String configuredModel = aiProperties.ollama().model();
+        final long startedAt = System.currentTimeMillis();
+        final String configuredModel = aiProperties.ollama().model();
 
         try {
-            var versionResponse = ollamaClient.getVersion();
-            OllamaTagsResponse tagsResponse = ollamaClient.getModels();
+            final var versionResponse = ollamaClient.getVersion();
+            final OllamaTagsResponse tagsResponse = ollamaClient.getModels();
 
-            String providerVersion = versionResponse == null
+            final String providerVersion = versionResponse == null
                     ? null
                     : versionResponse.version();
 
@@ -63,14 +63,14 @@ public class AiProviderHealthService {
                 );
             }
 
-            boolean configuredModelAvailable =
+            final boolean configuredModelAvailable =
                     isConfiguredModelAvailable(tagsResponse);
 
-            boolean configuredModelReady = configuredModelAvailable
+            final boolean configuredModelReady = configuredModelAvailable
                     && (!runTrialGeneration || isConfiguredModelReady());
 
-            String message;
-            AiProviderHealthDiagnosticCode diagnosticCode;
+            final String message;
+            final AiProviderHealthDiagnosticCode diagnosticCode;
 
             if (!configuredModelAvailable) {
                 message = "Configured AI model is not available: "
@@ -100,7 +100,7 @@ public class AiProviderHealthService {
                     configuredModel
             );
         } catch (RestClientResponseException ex) {
-            int statusCode = ex.getStatusCode().value();
+            final int statusCode = ex.getStatusCode().value();
 
             log.warn(
                     "Ollama provider health check failed: baseUrl={}, httpStatus={}",
@@ -147,7 +147,7 @@ public class AiProviderHealthService {
             return false;
         }
 
-        String configuredModel = aiProperties.ollama().model();
+        final String configuredModel = aiProperties.ollama().model();
 
         return tagsResponse.models().stream()
                 .anyMatch(modelInfo -> modelInfo != null
@@ -164,7 +164,7 @@ public class AiProviderHealthService {
 
     private boolean isConfiguredModelReady() {
         try {
-            OllamaGenerateResponse response =
+            final OllamaGenerateResponse response =
                     ollamaClient.generate(MODEL_TRIAL_PROMPT);
 
             return isSuccessfulTrialResponse(response);
