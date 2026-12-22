@@ -6,9 +6,9 @@ import lombok.Data;
 @Data
 @AllArgsConstructor
 public class AiErrorExplainResult {
-	private StructuredErrorExplanationResponse errorExplanation;
-	private String rawJson;
-	private String mode;
-	private String language;
-	private Boolean retried;
+    private StructuredErrorExplanationResponse errorExplanation;
+    private String rawJson;
+    private String mode;
+    private String language;
+    private Boolean retried;
 }
