@@ -53,6 +53,7 @@ fun readRootMavenVersion(): String {
 plugins {
     id("java")
     id("org.jetbrains.intellij.platform") version "2.16.0"
+    id("checkstyle")
 }
 
 group = "com.antonstrokov.jaide"
@@ -81,6 +82,12 @@ dependencies {
         testFramework(TestFrameworkType.Platform)
         testFramework(TestFrameworkType.Plugin.Java)
     }
+}
+
+checkstyle {
+    toolVersion = "10.26.1"
+    configFile = file("../config/checkstyle/checkstyle.xml")
+    isIgnoreFailures = true
 }
 
 val verifyReleaseVersionAlignment by tasks.registering {
