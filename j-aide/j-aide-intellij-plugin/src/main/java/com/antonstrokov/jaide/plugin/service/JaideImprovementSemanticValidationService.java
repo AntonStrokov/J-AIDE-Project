@@ -38,7 +38,7 @@ public class JaideImprovementSemanticValidationService {
                 continue;
             }
 
-            JaideChangeVerificationResult result =
+            final JaideChangeVerificationResult result =
                     verifyJavaMethodRename(
                             project,
                             originalCode,
@@ -82,13 +82,13 @@ public class JaideImprovementSemanticValidationService {
         }
 
         return ReadAction.compute(() -> {
-            PsiJavaFile originalFile = createJavaFile(
+            final PsiJavaFile originalFile = createJavaFile(
                     project,
                     "Original.java",
                     originalCode
             );
 
-            PsiJavaFile improvedFile = createJavaFile(
+            final PsiJavaFile improvedFile = createJavaFile(
                     project,
                     "Improved.java",
                     improvedCode
@@ -101,15 +101,15 @@ public class JaideImprovementSemanticValidationService {
                 return JaideChangeVerificationResult.NOT_VERIFIABLE;
             }
 
-            PsiClass[] originalClasses = originalFile.getClasses();
-            PsiClass[] improvedClasses = improvedFile.getClasses();
+            final PsiClass[] originalClasses = originalFile.getClasses();
+            final PsiClass[] improvedClasses = improvedFile.getClasses();
 
             if (originalClasses.length != 1 || improvedClasses.length != 1) {
                 return JaideChangeVerificationResult.NOT_VERIFIABLE;
             }
 
-            PsiClass originalClass = originalClasses[0];
-            PsiClass improvedClass = improvedClasses[0];
+            final PsiClass originalClass = originalClasses[0];
+            final PsiClass improvedClass = improvedClasses[0];
 
             if (!Objects.equals(
                     originalClass.getName(),
@@ -118,13 +118,13 @@ public class JaideImprovementSemanticValidationService {
                 return JaideChangeVerificationResult.NOT_VERIFIABLE;
             }
 
-            PsiMethod[] originalBefore =
+            final PsiMethod[] originalBefore =
                     originalClass.findMethodsByName(before, false);
-            PsiMethod[] originalAfter =
+            final PsiMethod[] originalAfter =
                     originalClass.findMethodsByName(after, false);
-            PsiMethod[] improvedBefore =
+            final PsiMethod[] improvedBefore =
                     improvedClass.findMethodsByName(before, false);
-            PsiMethod[] improvedAfter =
+            final PsiMethod[] improvedAfter =
                     improvedClass.findMethodsByName(after, false);
 
             if (originalBefore.length == 1
@@ -157,7 +157,7 @@ public class JaideImprovementSemanticValidationService {
             String fileName,
             String code
     ) {
-        PsiFile psiFile = PsiFileFactory.getInstance(project)
+        final PsiFile psiFile = PsiFileFactory.getInstance(project)
                 .createFileFromText(
                         fileName,
                         JavaFileType.INSTANCE,
@@ -194,9 +194,9 @@ public class JaideImprovementSemanticValidationService {
             return false;
         }
 
-        PsiParameter[] originalParameters =
+        final PsiParameter[] originalParameters =
                 originalMethod.getParameterList().getParameters();
-        PsiParameter[] improvedParameters =
+        final PsiParameter[] improvedParameters =
                 improvedMethod.getParameterList().getParameters();
 
         if (originalParameters.length != improvedParameters.length) {

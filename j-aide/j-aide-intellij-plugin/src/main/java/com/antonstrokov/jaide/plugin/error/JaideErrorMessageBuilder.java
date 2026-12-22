@@ -12,8 +12,8 @@ public class JaideErrorMessageBuilder {
 
     public String build(Exception ex) {
         if (ex instanceof JaideBackendException backendException) {
-            String message = buildBackendErrorMessage(backendException);
-            String traceId = backendException.traceId();
+            final String message = buildBackendErrorMessage(backendException);
+            final String traceId = backendException.traceId();
             return traceId == null || traceId.isBlank()
                     ? message
                     : message + "\nRequest ID: " + traceId;
@@ -23,9 +23,9 @@ public class JaideErrorMessageBuilder {
             return "J-Aide backend did not respond in time. Please try again.";
         }
 
-        String message = ex.getMessage();
-        Throwable cause = ex.getCause();
-        String causeMessage = cause == null ? null : cause.getMessage();
+        final String message = ex.getMessage();
+        final Throwable cause = ex.getCause();
+        final String causeMessage = cause == null ? null : cause.getMessage();
 
         if (containsConnectionRefused(message) || containsConnectionRefused(causeMessage)) {
             return "J-Aide backend is not available. Please start the backend on "
@@ -41,7 +41,7 @@ public class JaideErrorMessageBuilder {
     }
 
     private String buildBackendErrorMessage(JaideBackendException ex) {
-        String backendError = extractBackendError(ex.responseBody());
+        final String backendError = extractBackendError(ex.responseBody());
 
         if (backendError != null && !backendError.isBlank()) {
             return "J-Aide request failed: " + backendError;
@@ -56,7 +56,7 @@ public class JaideErrorMessageBuilder {
         }
 
         try {
-            JaideBackendErrorResponse errorResponse = objectMapper.readValue(
+            final JaideBackendErrorResponse errorResponse = objectMapper.readValue(
                     responseBody,
                     JaideBackendErrorResponse.class
             );

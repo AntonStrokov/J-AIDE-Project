@@ -5,8 +5,8 @@ import java.util.List;
 public class JaideImprovementValidationService {
 
     public boolean isNoOpImprovement(String originalCode, String improvedCode) {
-        String normalizedOriginalCode = normalizeCode(originalCode);
-        String normalizedImprovedCode = normalizeCode(improvedCode);
+        final String normalizedOriginalCode = normalizeCode(originalCode);
+        final String normalizedImprovedCode = normalizeCode(improvedCode);
 
         return !normalizedOriginalCode.isBlank()
                 && normalizedOriginalCode.equals(normalizedImprovedCode);

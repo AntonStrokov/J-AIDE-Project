@@ -47,19 +47,19 @@ public class JaideBackendTransport {
     public String send(HttpRequest request) throws IOException, InterruptedException {
         log.info("Sending HTTP request to " + request.uri());
 
-        long startedAt = System.currentTimeMillis();
+        final long startedAt = System.currentTimeMillis();
 
-        HttpResponse<String> response = sendWithDeadline(request);
+        final HttpResponse<String> response = sendWithDeadline(request);
 
-        long responseTimeMs = System.currentTimeMillis() - startedAt;
-        int statusCode = response.statusCode();
+        final long responseTimeMs = System.currentTimeMillis() - startedAt;
+        final int statusCode = response.statusCode();
 
         if (statusCode < 200 || statusCode >= 300) {
             log.warn("Backend returned error response, statusCode=" + statusCode
                     + ", responseTimeMs=" + responseTimeMs
                     + ", responseBodyLength=" + getLength(response.body()));
 
-            String traceId = response.headers().firstValue("X-Trace-Id").orElse(null);
+            final String traceId = response.headers().firstValue("X-Trace-Id").orElse(null);
             throw new JaideBackendException(statusCode, response.body(), traceId);
         }
 
@@ -76,8 +76,8 @@ public class JaideBackendTransport {
 
     private HttpResponse<String> sendWithDeadline(HttpRequest request)
             throws IOException, InterruptedException {
-        Duration timeout = request.timeout().orElse(AI_SETUP_TIMEOUT);
-        var pending = httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString());
+        final Duration timeout = request.timeout().orElse(AI_SETUP_TIMEOUT);
+        final var pending = httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString());
 
         try {
             return pending.get(timeout.toNanos(), TimeUnit.NANOSECONDS);

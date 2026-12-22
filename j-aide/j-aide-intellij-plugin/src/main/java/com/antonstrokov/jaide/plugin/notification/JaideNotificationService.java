@@ -31,7 +31,7 @@ public class JaideNotificationService {
     }
 
     private void showExpiring(Project project, String message, NotificationType type, int expireDelayMillis) {
-        Notification notification = createNotification(message, type);
+        final Notification notification = createNotification(message, type);
         notification.notify(project);
 
         AppExecutorUtil.getAppScheduledExecutorService().schedule(

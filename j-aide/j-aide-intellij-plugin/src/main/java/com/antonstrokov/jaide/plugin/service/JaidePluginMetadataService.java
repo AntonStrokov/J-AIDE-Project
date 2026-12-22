@@ -12,14 +12,14 @@ public final class JaidePluginMetadataService {
     private static final String UNKNOWN_VERSION = "unknown";
 
     public String getPluginVersion() {
-        IdeaPluginDescriptor pluginDescriptor =
+        final IdeaPluginDescriptor pluginDescriptor =
                 PluginManagerCore.getPlugin(JAIDE_PLUGIN_ID);
 
         if (pluginDescriptor == null) {
             return UNKNOWN_VERSION;
         }
 
-        String version = pluginDescriptor.getVersion();
+        final String version = pluginDescriptor.getVersion();
 
         if (version == null || version.isBlank()) {
             return UNKNOWN_VERSION;

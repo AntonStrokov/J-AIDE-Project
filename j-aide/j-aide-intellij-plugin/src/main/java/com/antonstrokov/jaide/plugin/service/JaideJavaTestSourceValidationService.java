@@ -23,7 +23,7 @@ public class JaideJavaTestSourceValidationService {
         }
 
         return ReadAction.compute(() -> {
-            PsiFile psiFile = PsiFileFactory.getInstance(project)
+            final PsiFile psiFile = PsiFileFactory.getInstance(project)
                     .createFileFromText(
                             "GeneratedTest.java",
                             JavaFileType.INSTANCE,
@@ -46,7 +46,7 @@ public class JaideJavaTestSourceValidationService {
         }
 
         return ReadAction.compute(() -> {
-            PsiFile psiFile = PsiFileFactory.getInstance(project)
+            final PsiFile psiFile = PsiFileFactory.getInstance(project)
                     .createFileFromText(
                             "GeneratedTest.java",
                             JavaFileType.INSTANCE,
@@ -71,21 +71,21 @@ public class JaideJavaTestSourceValidationService {
             return false;
         }
 
-        PsiDocumentManager psiDocumentManager =
+        final PsiDocumentManager psiDocumentManager =
                 PsiDocumentManager.getInstance(project);
 
         return psiDocumentManager.commitAndRunReadAction(() -> {
-            PsiFile sourceFile =
+            final PsiFile sourceFile =
                     psiDocumentManager.getPsiFile(sourceDocument);
 
             if (sourceFile == null) {
                 return false;
             }
 
-            PsiElement elementAtSelection =
+            final PsiElement elementAtSelection =
                     sourceFile.findElementAt(selectionStart);
 
-            PsiClass sourceClass =
+            final PsiClass sourceClass =
                     PsiTreeUtil.getParentOfType(
                             elementAtSelection,
                             PsiClass.class
@@ -95,7 +95,7 @@ public class JaideJavaTestSourceValidationService {
                 return false;
             }
 
-            PsiFile generatedFile =
+            final PsiFile generatedFile =
                     PsiFileFactory.getInstance(project)
                             .createFileFromText(
                                     "GeneratedTest.java",
@@ -113,7 +113,7 @@ public class JaideJavaTestSourceValidationService {
                             )
                     )
                     .anyMatch(reference -> {
-                        PsiElement resolved =
+                        final PsiElement resolved =
                                 reference.resolve();
 
                         return resolved == null

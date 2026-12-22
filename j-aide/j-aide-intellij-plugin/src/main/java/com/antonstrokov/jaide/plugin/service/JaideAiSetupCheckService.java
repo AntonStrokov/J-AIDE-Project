@@ -65,7 +65,7 @@ public class JaideAiSetupCheckService {
             Consumer<JaideHealthResponse> resultConsumer,
             Consumer<String> errorConsumer
     ) {
-        JaideHealthResponse response;
+        final JaideHealthResponse response;
 
         try {
             response = healthCall.call();
@@ -76,7 +76,7 @@ public class JaideAiSetupCheckService {
                     exception
             );
 
-            String errorMessage = errorMessageBuilder.build(exception);
+            final String errorMessage = errorMessageBuilder.build(exception);
             errorConsumer.accept(errorMessage);
             return;
         }

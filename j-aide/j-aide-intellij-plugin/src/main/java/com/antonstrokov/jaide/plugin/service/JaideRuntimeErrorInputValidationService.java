@@ -77,7 +77,7 @@ public class JaideRuntimeErrorInputValidationService {
         }
 
         // Scan only the first 32 KB to avoid expensive validation on very large logs.
-        String textToCheck =
+        final String textToCheck =
                 text.length() > JaideConstants.MAX_RUNTIME_ERROR_VALIDATION_TEXT_LENGTH
                         ? text.substring(
                         0,

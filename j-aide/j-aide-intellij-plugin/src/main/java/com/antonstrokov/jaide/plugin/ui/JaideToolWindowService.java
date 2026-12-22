@@ -14,7 +14,7 @@ public class JaideToolWindowService {
         }
 
         ApplicationManager.getApplication().invokeLater(() -> {
-            ToolWindow toolWindow = ToolWindowManager
+            final ToolWindow toolWindow = ToolWindowManager
                     .getInstance(project)
                     .getToolWindow(JaideConstants.TOOL_WINDOW_ID);
 
@@ -30,7 +30,7 @@ public class JaideToolWindowService {
         }
 
         ApplicationManager.getApplication().invokeLater(() -> {
-            ToolWindow toolWindow = ToolWindowManager
+            final ToolWindow toolWindow = ToolWindowManager
                     .getInstance(project)
                     .getToolWindow(JaideConstants.TOOL_WINDOW_ID);
 

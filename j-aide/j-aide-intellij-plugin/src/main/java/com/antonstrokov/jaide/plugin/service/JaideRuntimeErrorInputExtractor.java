@@ -19,14 +19,14 @@ public class JaideRuntimeErrorInputExtractor {
     private final JaideEditorContextExtractor contextExtractor = new JaideEditorContextExtractor();
 
     public JaideRuntimeErrorInput extract(AnActionEvent event) {
-        JaideEditorContext context = contextExtractor.extract(event);
+        final JaideEditorContext context = contextExtractor.extract(event);
 
         if (context != null) {
             log.info("Runtime error input extracted from editor selection, fileName=" + context.fileName()
                     + ", textLength=" + context.selectedCode().length()
                     + ", lineStart=" + context.lineStart()
                     + ", lineEnd=" + context.lineEnd());
-            JaideRuntimeErrorInputSource source =
+            final JaideRuntimeErrorInputSource source =
                     event.getData(CommonDataKeys.PSI_FILE) == null
                             ? JaideRuntimeErrorInputSource.CONSOLE_SELECTION
                             : JaideRuntimeErrorInputSource.EDITOR_SELECTION;
@@ -43,14 +43,14 @@ public class JaideRuntimeErrorInputExtractor {
             );
         }
 
-        String clipboardText = getClipboardText();
+        final String clipboardText = getClipboardText();
 
         if (clipboardText == null || clipboardText.isBlank()) {
             log.warn("Runtime error input was not found: no editor selection and clipboard is empty");
             return null;
         }
 
-        Project project = event.getProject();
+        final Project project = event.getProject();
 
         log.info("Runtime error input extracted from clipboard, textLength=" + clipboardText.length());
 
@@ -68,7 +68,7 @@ public class JaideRuntimeErrorInputExtractor {
 
     private String getClipboardText() {
         try {
-            Object clipboardContent = CopyPasteManager.getInstance().getContents(DataFlavor.stringFlavor);
+            final Object clipboardContent = CopyPasteManager.getInstance().getContents(DataFlavor.stringFlavor);
 
             if (clipboardContent instanceof String text) {
                 return text;

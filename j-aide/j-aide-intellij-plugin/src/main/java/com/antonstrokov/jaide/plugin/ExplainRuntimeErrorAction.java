@@ -35,7 +35,7 @@ public class ExplainRuntimeErrorAction extends AnAction {
     public void actionPerformed(@NotNull AnActionEvent e) {
         log.info("Explain runtime error action started");
 
-        JaideRuntimeErrorInput errorInput = inputExtractor.extract(e);
+        final JaideRuntimeErrorInput errorInput = inputExtractor.extract(e);
 
         if (errorInput == null) {
             log.warn("Explain runtime error action stopped: no selected error text and clipboard is empty");
@@ -46,7 +46,7 @@ public class ExplainRuntimeErrorAction extends AnAction {
             return;
         }
 
-        boolean requiresTextValidation =
+        final boolean requiresTextValidation =
                 errorInput.source() != JaideRuntimeErrorInputSource.CONSOLE_SELECTION;
 
         if (requiresTextValidation
@@ -74,11 +74,12 @@ public class ExplainRuntimeErrorAction extends AnAction {
                 try {
                     log.info("Creating explain runtime error request");
 
-                    JaideErrorExplainRequest request = requestFactory.create(errorInput);
+                    final JaideErrorExplainRequest request = requestFactory.create(errorInput);
 
                     log.info("Sending explain runtime error request");
 
-                    JaideErrorExplanation errorExplanation = JaideBackendClient.getInstance().explainError(request);
+                    final JaideErrorExplanation errorExplanation =
+                            JaideBackendClient.getInstance().explainError(request);
 
                     log.info("Explain runtime error response processed, updating tool window");
 

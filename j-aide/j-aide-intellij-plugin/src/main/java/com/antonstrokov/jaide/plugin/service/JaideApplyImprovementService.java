@@ -28,14 +28,14 @@ public class JaideApplyImprovementService {
             return false;
         }
 
-        JaideImprovementState state = JaideImprovementState.getInstance(project);
-        JaideLastImprovement improvement = state.getLatestImprovement();
+        final JaideImprovementState state = JaideImprovementState.getInstance(project);
+        final JaideLastImprovement improvement = state.getLatestImprovement();
         if (improvement == null) {
             notificationService.showWarning(project, JaideNotificationMessages.NO_IMPROVEMENT_TO_APPLY);
             return false;
         }
 
-        Document document = improvement.document();
+        final Document document = improvement.document();
 
         log.info("Latest improvement loaded, fileName=" + improvement.fileName()
                 + ", projectName=" + improvement.projectName()
@@ -100,9 +100,9 @@ public class JaideApplyImprovementService {
     }
 
     private boolean isValidSelectionRange(Document document, JaideLastImprovement improvement) {
-        int selectionStart = improvement.selectionStart();
-        int selectionEnd = improvement.selectionEnd();
-        int documentLength = document.getTextLength();
+        final int selectionStart = improvement.selectionStart();
+        final int selectionEnd = improvement.selectionEnd();
+        final int documentLength = document.getTextLength();
 
         return selectionStart >= 0
                 && selectionEnd >= selectionStart
@@ -110,7 +110,7 @@ public class JaideApplyImprovementService {
     }
 
     private boolean isOriginalCodeStillPresent(Document document, JaideLastImprovement improvement) {
-        String currentText = document.getText().substring(
+        final String currentText = document.getText().substring(
                 improvement.selectionStart(),
                 improvement.selectionEnd()
         );
@@ -119,7 +119,7 @@ public class JaideApplyImprovementService {
     }
 
     private void openOriginalFile(Project project, Document document) {
-        VirtualFile virtualFile = FileDocumentManager.getInstance().getFile(document);
+        final VirtualFile virtualFile = FileDocumentManager.getInstance().getFile(document);
 
         if (virtualFile == null) {
             return;

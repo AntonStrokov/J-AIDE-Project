@@ -20,7 +20,7 @@ public class JaideEmptyStatePanel extends JPanel {
 
         this.startWithCodeAction = startWithCodeAction;
 
-        JPanel contentPanel = new JPanel();
+        final JPanel contentPanel = new JPanel();
         contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
         contentPanel.setBackground(JBColor.PanelBackground);
         contentPanel.setBorder(JBUI.Borders.empty(JaidePreviewLayout.CONTENT_PADDING));
@@ -78,7 +78,7 @@ public class JaideEmptyStatePanel extends JPanel {
     }
 
     private JComponent createStartWithCodeButton() {
-        JButton button = JaideActionButtonFactory.create(
+        final JButton button = JaideActionButtonFactory.create(
                 JaideUiLabels.START_WITH_CODE_BUTTON
         );
 
@@ -86,7 +86,7 @@ public class JaideEmptyStatePanel extends JPanel {
                 startWithCodeAction.run()
         );
 
-        JPanel buttonPanel =
+        final JPanel buttonPanel =
                 new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
 
         buttonPanel.setOpaque(false);
@@ -100,7 +100,7 @@ public class JaideEmptyStatePanel extends JPanel {
     }
 
     private JBLabel createTitleLabel() {
-        JBLabel label = new JBLabel(
+        final JBLabel label = new JBLabel(
                 JaideUiLabels.EMPTY_STATE_TITLE
         );
         label.setFont(label.getFont().deriveFont(Font.BOLD, label.getFont().getSize() + 6f));
@@ -111,7 +111,7 @@ public class JaideEmptyStatePanel extends JPanel {
     }
 
     private JBLabel createSectionTitleLabel(String text) {
-        JBLabel label = new JBLabel(text.toUpperCase());
+        final JBLabel label = new JBLabel(text.toUpperCase());
         label.setFont(label.getFont().deriveFont(Font.BOLD, label.getFont().getSize() + 2f));
         label.setForeground(JaideUiColors.PREVIEW_SECTION_TITLE_FOREGROUND);
         label.setAlignmentX(LEFT_ALIGNMENT);
@@ -120,10 +120,10 @@ public class JaideEmptyStatePanel extends JPanel {
     }
 
     private JComponent createBodyLabel(String text) {
-        JTextArea textArea = new JTextArea(text) {
+        final JTextArea textArea = new JTextArea(text) {
             @Override
             public Dimension getMaximumSize() {
-                Dimension preferredSize = getPreferredSize();
+                final Dimension preferredSize = getPreferredSize();
 
                 return new Dimension(
                         Integer.MAX_VALUE,
@@ -143,7 +143,7 @@ public class JaideEmptyStatePanel extends JPanel {
     }
 
     private JBLabel createActionLabel(String text) {
-        JBLabel label = new JBLabel("• " + text);
+        final JBLabel label = new JBLabel("• " + text);
         label.setFont(label.getFont().deriveFont(Font.BOLD));
         label.setForeground(JaideUiColors.PREVIEW_SECTION_TITLE_FOREGROUND);
         label.setAlignmentX(LEFT_ALIGNMENT);

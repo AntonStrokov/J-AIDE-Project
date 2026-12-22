@@ -9,7 +9,7 @@ public class JaideBackendErrorExplainRequestFactory {
             new JaideLanguageResolver();
 
     public JaideErrorExplainRequest create(JaideErrorExplainRequest request) {
-        String language = languageResolver.resolve(request.fileName());
+        final String language = languageResolver.resolve(request.fileName());
 
         return new JaideErrorExplainRequest(
                 request.errorText(),

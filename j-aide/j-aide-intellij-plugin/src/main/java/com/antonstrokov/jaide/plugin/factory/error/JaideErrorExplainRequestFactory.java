@@ -13,7 +13,7 @@ public class JaideErrorExplainRequestFactory {
             new JaidePluginMetadataService();
 
     public JaideErrorExplainRequest create(JaideRuntimeErrorInput input) {
-        boolean consoleSelection =
+        final boolean consoleSelection =
                 input.source() == JaideRuntimeErrorInputSource.CONSOLE_SELECTION;
 
         return new JaideErrorExplainRequest(

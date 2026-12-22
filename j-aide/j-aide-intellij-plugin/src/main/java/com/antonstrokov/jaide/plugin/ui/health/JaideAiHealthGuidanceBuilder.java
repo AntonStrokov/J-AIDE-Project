@@ -34,7 +34,7 @@ public final class JaideAiHealthGuidanceBuilder {
             return null;
         }
 
-        String configuredModel = response.configuredModel();
+        final String configuredModel = response.configuredModel();
 
         if (configuredModel == null || configuredModel.isBlank()) {
             return JaideUiLabels.AI_MODEL_NOT_FOUND_WITHOUT_NAME_GUIDANCE;

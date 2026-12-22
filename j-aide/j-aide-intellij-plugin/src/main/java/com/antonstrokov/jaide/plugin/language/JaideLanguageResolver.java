@@ -5,12 +5,12 @@ import java.util.Locale;
 public class JaideLanguageResolver {
 
     public String resolve(String fileName) {
-        String language = mapKnownLanguage(resolveExtension(fileName));
+        final String language = mapKnownLanguage(resolveExtension(fileName));
         return language == null ? "plain_text" : language;
     }
 
     public String resolve(String psiLanguageId, String fileName) {
-        String language = mapKnownLanguage(psiLanguageId);
+        final String language = mapKnownLanguage(psiLanguageId);
         return language == null ? resolve(fileName) : language;
     }
 
@@ -34,7 +34,7 @@ public class JaideLanguageResolver {
             return "";
         }
 
-        int dotIndex = fileName.lastIndexOf('.');
+        final int dotIndex = fileName.lastIndexOf('.');
 
         if (dotIndex == -1 || dotIndex == fileName.length() - 1) {
             return "";

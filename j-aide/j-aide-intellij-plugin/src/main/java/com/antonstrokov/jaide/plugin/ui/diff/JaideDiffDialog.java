@@ -36,7 +36,7 @@ public class JaideDiffDialog extends DialogWrapper {
 
     @Override
     protected @Nullable JComponent createCenterPanel() {
-        DiffRequestPanel diffRequestPanel = DiffManager.getInstance().createRequestPanel(
+        final DiffRequestPanel diffRequestPanel = DiffManager.getInstance().createRequestPanel(
                 project,
                 getDisposable(),
                 getWindow()
@@ -44,7 +44,7 @@ public class JaideDiffDialog extends DialogWrapper {
 
         diffRequestPanel.setRequest(diffRequest);
 
-        JPanel panel = new JPanel(new BorderLayout());
+        final JPanel panel = new JPanel(new BorderLayout());
         panel.add(diffRequestPanel.getComponent(), BorderLayout.CENTER);
         panel.setPreferredSize(new Dimension(1100, 700));
 
@@ -53,11 +53,11 @@ public class JaideDiffDialog extends DialogWrapper {
 
     @Override
     protected @Nullable JComponent createSouthPanel() {
-        JButton applyButton = JaideActionButtonFactory.create(
+        final JButton applyButton = JaideActionButtonFactory.create(
                 JaideUiLabels.APPLY_IMPROVEMENT_BUTTON
         );
         applyButton.addActionListener(event -> {
-            boolean applied =
+            final boolean applied =
                     applyImprovementService.applyLatestImprovement(project);
 
             if (applied) {
@@ -65,12 +65,12 @@ public class JaideDiffDialog extends DialogWrapper {
             }
         });
 
-        JButton closeButton = JaideActionButtonFactory.create(
+        final JButton closeButton = JaideActionButtonFactory.create(
                 JaideUiLabels.CLOSE_BUTTON
         );
         closeButton.addActionListener(event -> close(CANCEL_EXIT_CODE));
 
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        final JPanel panel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         panel.add(applyButton);
         panel.add(closeButton);
 

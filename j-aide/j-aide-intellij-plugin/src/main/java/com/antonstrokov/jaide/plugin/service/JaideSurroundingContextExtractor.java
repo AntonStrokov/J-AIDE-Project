@@ -20,9 +20,9 @@ public class JaideSurroundingContextExtractor {
             throw new IllegalArgumentException("Invalid selection range");
         }
 
-        int availableBefore = selectionStart;
-        int availableAfter = documentText.length() - selectionEnd;
-        int targetLength = Math.min(
+        final int availableBefore = selectionStart;
+        final int availableAfter = documentText.length() - selectionEnd;
+        final int targetLength = Math.min(
                 maxLength,
                 availableBefore + availableAfter
         );
@@ -40,7 +40,7 @@ public class JaideSurroundingContextExtractor {
         int remaining = targetLength - beforeLength - afterLength;
 
         if (remaining > 0) {
-            int extraBefore = Math.min(
+            final int extraBefore = Math.min(
                     availableBefore - beforeLength,
                     remaining
             );
@@ -55,12 +55,12 @@ public class JaideSurroundingContextExtractor {
             );
         }
 
-        String before = documentText.substring(
+        final String before = documentText.substring(
                 selectionStart - beforeLength,
                 selectionStart
         );
 
-        String after = documentText.substring(
+        final String after = documentText.substring(
                 selectionEnd,
                 selectionEnd + afterLength
         );

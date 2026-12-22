@@ -17,7 +17,7 @@ public class JaideCopyGeneratedTestCodeService {
             return;
         }
 
-        JaideLastGeneratedTest latestGeneratedTest =
+        final JaideLastGeneratedTest latestGeneratedTest =
                 JaideTestGenerationState.getInstance(project).getLatestGeneratedTest();
 
         if (latestGeneratedTest == null) {

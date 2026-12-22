@@ -58,7 +58,7 @@ public class JaideExplanationPreviewPanel extends JPanel {
     }
 
     private JTextArea createTextArea(String text) {
-        JTextArea textArea = new JTextArea(text);
+        final JTextArea textArea = new JTextArea(text);
         textArea.setEditable(false);
         textArea.setLineWrap(true);
         textArea.setWrapStyleWord(true);
@@ -77,7 +77,7 @@ public class JaideExplanationPreviewPanel extends JPanel {
     }
 
     private void addTitle() {
-        JBLabel label = new JBLabel(JaideUiLabels.EXPLANATION_TITLE.toUpperCase());
+        final JBLabel label = new JBLabel(JaideUiLabels.EXPLANATION_TITLE.toUpperCase());
         label.setFont(label.getFont().deriveFont(
                 Font.BOLD,
                 label.getFont().getSize() + JaidePreviewLayout.TITLE_FONT_SIZE_DELTA));
@@ -94,9 +94,9 @@ public class JaideExplanationPreviewPanel extends JPanel {
     }
 
     private void addTextSection(String title, String value) {
-        JBLabel titleLabel = createSectionTitleLabel(title);
+        final JBLabel titleLabel = createSectionTitleLabel(title);
 
-        JTextArea valueArea = createTextArea(normalizeSectionValue(value));
+        final JTextArea valueArea = createTextArea(normalizeSectionValue(value));
         valueArea.setBorder(JBUI.Borders.emptyTop(JaidePreviewLayout.SECTION_VALUE_TOP_PADDING));
 
         contentPanel.add(titleLabel);
@@ -105,7 +105,7 @@ public class JaideExplanationPreviewPanel extends JPanel {
     }
 
     private JBLabel createSectionTitleLabel(String title) {
-        JBLabel titleLabel = new JBLabel(title.toUpperCase());
+        final JBLabel titleLabel = new JBLabel(title.toUpperCase());
         titleLabel.setFont(titleLabel.getFont().deriveFont(
                 Font.BOLD,
                 titleLabel.getFont().getSize() + JaidePreviewLayout.SECTION_TITLE_FONT_SIZE_DELTA));

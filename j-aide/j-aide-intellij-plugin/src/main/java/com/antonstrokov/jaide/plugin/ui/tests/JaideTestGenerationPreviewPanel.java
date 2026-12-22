@@ -56,7 +56,7 @@ public class JaideTestGenerationPreviewPanel extends JPanel {
     }
 
     private void addTitle() {
-        JBLabel label = new JBLabel(JaideUiLabels.TEST_GENERATION_PREVIEW_TITLE.toUpperCase());
+        final JBLabel label = new JBLabel(JaideUiLabels.TEST_GENERATION_PREVIEW_TITLE.toUpperCase());
         label.setFont(label.getFont().deriveFont(
                 Font.BOLD,
                 label.getFont().getSize() + JaidePreviewLayout.TITLE_FONT_SIZE_DELTA));
@@ -73,7 +73,7 @@ public class JaideTestGenerationPreviewPanel extends JPanel {
     }
 
     private JBLabel createSectionTitleLabel(String title) {
-        JBLabel titleLabel = new JBLabel(title.toUpperCase());
+        final JBLabel titleLabel = new JBLabel(title.toUpperCase());
         titleLabel.setFont(titleLabel.getFont().deriveFont(
                 Font.BOLD,
                 titleLabel.getFont().getSize() + JaidePreviewLayout.SECTION_TITLE_FONT_SIZE_DELTA));
@@ -95,9 +95,9 @@ public class JaideTestGenerationPreviewPanel extends JPanel {
             return;
         }
 
-        JBLabel titleLabel = createSectionTitleLabel(title);
+        final JBLabel titleLabel = createSectionTitleLabel(title);
 
-        JTextArea valueArea = createTextArea(value);
+        final JTextArea valueArea = createTextArea(value);
         valueArea.setBorder(JBUI.Borders.emptyTop(JaidePreviewLayout.SECTION_VALUE_TOP_PADDING));
 
         contentPanel.add(titleLabel);
@@ -106,7 +106,7 @@ public class JaideTestGenerationPreviewPanel extends JPanel {
     }
 
     private JTextArea createTextArea(String text) {
-        JTextArea textArea = new JTextArea(text);
+        final JTextArea textArea = new JTextArea(text);
         textArea.setEditable(false);
         textArea.setLineWrap(true);
         textArea.setWrapStyleWord(true);
@@ -129,10 +129,10 @@ public class JaideTestGenerationPreviewPanel extends JPanel {
             return;
         }
 
-        JBLabel titleLabel = createSectionTitleLabel(JaideUiLabels.GENERATED_TEST_CODE_SECTION);
-        EditorTextField codeField = createCodeField(code);
+        final JBLabel titleLabel = createSectionTitleLabel(JaideUiLabels.GENERATED_TEST_CODE_SECTION);
+        final EditorTextField codeField = createCodeField(code);
 
-        JBScrollPane codeScrollPane = new JBScrollPane(codeField);
+        final JBScrollPane codeScrollPane = new JBScrollPane(codeField);
         codeScrollPane.setAlignmentX(LEFT_ALIGNMENT);
         codeScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         codeScrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
@@ -155,9 +155,9 @@ public class JaideTestGenerationPreviewPanel extends JPanel {
     }
 
     private EditorTextField createCodeField(String code) {
-        FileType javaFileType = FileTypeManager.getInstance().getFileTypeByExtension("java");
+        final FileType javaFileType = FileTypeManager.getInstance().getFileTypeByExtension("java");
 
-        EditorTextField codeField = new EditorTextField(
+        final EditorTextField codeField = new EditorTextField(
                 EditorFactory.getInstance().createDocument(code),
                 project,
                 javaFileType,
@@ -186,8 +186,8 @@ public class JaideTestGenerationPreviewPanel extends JPanel {
     }
 
     private int calculateCodeContentWidth(String code) {
-        int maxLineLength = getMaxLineLength(code);
-        int editorFontSize = EditorColorsManager.getInstance()
+        final int maxLineLength = getMaxLineLength(code);
+        final int editorFontSize = EditorColorsManager.getInstance()
                 .getGlobalScheme()
                 .getEditorFontSize();
 
@@ -199,11 +199,11 @@ public class JaideTestGenerationPreviewPanel extends JPanel {
     }
 
     private int calculateCodeContentHeight(String code) {
-        int lineCount = code == null || code.isBlank()
+        final int lineCount = code == null || code.isBlank()
                 ? JaidePreviewLayout.DEFAULT_LINE_COUNT
                 : code.split("\\R", -1).length;
 
-        int lineHeight = EditorColorsManager.getInstance()
+        final int lineHeight = EditorColorsManager.getInstance()
                 .getGlobalScheme()
                 .getEditorFontSize() + JaidePreviewLayout.CODE_LINE_HEIGHT_PADDING;
 
@@ -229,7 +229,7 @@ public class JaideTestGenerationPreviewPanel extends JPanel {
             return JaideUiLabels.NOT_PROVIDED_BY_MODEL;
         }
 
-        StringBuilder builder = new StringBuilder();
+        final StringBuilder builder = new StringBuilder();
 
         for (String value : values) {
             if (value != null && !value.isBlank()) {

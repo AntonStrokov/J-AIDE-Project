@@ -9,7 +9,7 @@ public class JaideBackendImproveRequestFactory {
     private final JaidePluginMetadataService pluginMetadataService = new JaidePluginMetadataService();
 
     public JaideBackendImproveRequest create(JaideImproveRequest request) {
-        String language = request.sourceLanguage();
+        final String language = request.sourceLanguage();
 
         return new JaideBackendImproveRequest(
                 request.code(),

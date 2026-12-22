@@ -18,10 +18,10 @@ public final class JaideActionButtonFactory {
     }
 
     public static JButton create(String text) {
-        JButton button = new JButton(text) {
+        final JButton button = new JButton(text) {
             @Override
             public Dimension getPreferredSize() {
-                Dimension preferredSize = super.getPreferredSize();
+                final Dimension preferredSize = super.getPreferredSize();
 
                 return new Dimension(
                         preferredSize.width,
@@ -33,13 +33,13 @@ public final class JaideActionButtonFactory {
             }
         };
 
-        Border accentBorder = BorderFactory.createLineBorder(
+        final Border accentBorder = BorderFactory.createLineBorder(
                 JaideUiColors.TOOL_WINDOW_BUTTON_ACCENT,
                 JBUI.scale(BUTTON_BORDER_THICKNESS),
                 true
         );
 
-        Border paddingBorder = JBUI.Borders.empty(
+        final Border paddingBorder = JBUI.Borders.empty(
                 BUTTON_VERTICAL_MARGIN,
                 BUTTON_HORIZONTAL_MARGIN
         );

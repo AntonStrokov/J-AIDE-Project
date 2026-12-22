@@ -131,7 +131,7 @@ public final class JaideAiHealthPreviewPanel extends JPanel {
             return;
         }
 
-        JButton retryButton = JaideActionButtonFactory.create(
+        final JButton retryButton = JaideActionButtonFactory.create(
                 JaideUiLabels.RETRY_BUTTON
         );
         retryButton.setAlignmentX(LEFT_ALIGNMENT);
@@ -148,7 +148,7 @@ public final class JaideAiHealthPreviewPanel extends JPanel {
     }
 
     private void addTitle(String title) {
-        JBLabel label = new JBLabel(title.toUpperCase());
+        final JBLabel label = new JBLabel(title.toUpperCase());
         label.setFont(label.getFont().deriveFont(
                 Font.BOLD,
                 label.getFont().getSize()
@@ -171,8 +171,8 @@ public final class JaideAiHealthPreviewPanel extends JPanel {
             return;
         }
 
-        JBLabel titleLabel = createSectionTitleLabel(title);
-        JTextArea valueArea = createTextArea(value);
+        final JBLabel titleLabel = createSectionTitleLabel(title);
+        final JTextArea valueArea = createTextArea(value);
 
         valueArea.setBorder(JBUI.Borders.emptyTop(
                 JaidePreviewLayout.SECTION_VALUE_TOP_PADDING
@@ -189,8 +189,8 @@ public final class JaideAiHealthPreviewPanel extends JPanel {
             String title,
             JaideHealthStatus status
     ) {
-        JBLabel titleLabel = createSectionTitleLabel(title);
-        JTextArea valueArea = createTextArea(formatStatus(status));
+        final JBLabel titleLabel = createSectionTitleLabel(title);
+        final JTextArea valueArea = createTextArea(formatStatus(status));
         valueArea.setForeground(resolveStatusColor(status));
 
         valueArea.setBorder(JBUI.Borders.emptyTop(
@@ -205,7 +205,7 @@ public final class JaideAiHealthPreviewPanel extends JPanel {
     }
 
     private JBLabel createSectionTitleLabel(String title) {
-        JBLabel titleLabel = new JBLabel(title.toUpperCase());
+        final JBLabel titleLabel = new JBLabel(title.toUpperCase());
         titleLabel.setFont(titleLabel.getFont().deriveFont(
                 Font.BOLD,
                 titleLabel.getFont().getSize()
@@ -226,7 +226,7 @@ public final class JaideAiHealthPreviewPanel extends JPanel {
     }
 
     private JTextArea createTextArea(String text) {
-        JTextArea textArea = new JTextArea(text);
+        final JTextArea textArea = new JTextArea(text);
         textArea.setEditable(false);
         textArea.setLineWrap(true);
         textArea.setWrapStyleWord(true);
@@ -239,7 +239,7 @@ public final class JaideAiHealthPreviewPanel extends JPanel {
         textArea.setForeground(JBColor.foreground());
         textArea.setBorder(JBUI.Borders.empty());
         textArea.setAlignmentX(LEFT_ALIGNMENT);
-        Dimension preferredSize = textArea.getPreferredSize();
+        final Dimension preferredSize = textArea.getPreferredSize();
 
         textArea.setMaximumSize(new Dimension(
                 Integer.MAX_VALUE,

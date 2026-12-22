@@ -43,7 +43,7 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
     public void actionPerformed(@NotNull AnActionEvent e) {
         log.info("Improve selected code action started");
 
-        JaideEditorContext context = contextExtractor.extract(e);
+        final JaideEditorContext context = contextExtractor.extract(e);
 
         if (context == null) {
             log.warn("Improve action stopped: no selected code");
@@ -51,7 +51,7 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
             return;
         }
 
-        boolean javaSource =
+        final boolean javaSource =
                 e.getData(CommonDataKeys.PSI_FILE) instanceof PsiJavaFile;
 
         log.info("Improve context extracted, fileName=" + context.fileName()
@@ -65,7 +65,7 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
                 try {
                     log.info("Creating improve request");
 
-                    JaideImproveRequest request = requestFactory.create(context);
+                    final JaideImproveRequest request = requestFactory.create(context);
 
                     log.info("Sending improve request");
 
@@ -85,7 +85,7 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
                         return;
                     }
 
-                    String alignedCode = indentationService.alignWithSelection(
+                    final String alignedCode = indentationService.alignWithSelection(
                             context.selectedCode(),
                             improvement.improvedCode()
                     );
@@ -140,7 +140,7 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
                         return;
                     }
 
-                    JaideChangeVerificationResult verificationResult =
+                    final JaideChangeVerificationResult verificationResult =
                             javaSource
                                     ? semanticValidationService.verifyJavaChangeFacts(
                                     e.getProject(),
@@ -157,7 +157,7 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
 
                     log.info("Storing latest improvement");
 
-                    var project = e.getProject();
+                    final var project = e.getProject();
 
                     if (project == null || project.isDisposed()) {
                         return;

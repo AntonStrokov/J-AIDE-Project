@@ -18,7 +18,8 @@ public class JaideCopyImprovedCodeService {
             return;
         }
 
-        JaideLastImprovement latestImprovement = JaideImprovementState.getInstance(project).getLatestImprovement();
+        final JaideLastImprovement latestImprovement =
+                JaideImprovementState.getInstance(project).getLatestImprovement();
 
         if (latestImprovement == null) {
             notificationService.showWarning(project, JaideNotificationMessages.NO_IMPROVEMENT_TO_COPY);

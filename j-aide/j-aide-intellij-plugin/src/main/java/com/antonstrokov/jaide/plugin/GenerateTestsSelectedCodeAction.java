@@ -46,7 +46,7 @@ public class GenerateTestsSelectedCodeAction extends JaideSelectedCodeAction {
     public void actionPerformed(@NotNull AnActionEvent e) {
         log.info("Generate tests selected code action started");
 
-        JaideEditorContext context = contextExtractor.extract(e);
+        final JaideEditorContext context = contextExtractor.extract(e);
 
         if (context == null) {
             log.warn("Generate tests action stopped: no selected code");
@@ -70,7 +70,7 @@ public class GenerateTestsSelectedCodeAction extends JaideSelectedCodeAction {
                 try {
                     log.info("Extracting structural context");
 
-                    String structuralContext = structuralContextExtractor.extract(
+                    final String structuralContext = structuralContextExtractor.extract(
                             e.getProject(),
                             context.document(),
                             context.selectionStart(),
@@ -82,14 +82,15 @@ public class GenerateTestsSelectedCodeAction extends JaideSelectedCodeAction {
 
                     log.info("Creating test generation request");
 
-                    JaideTestGenerationRequest request =
+                    final JaideTestGenerationRequest request =
                             requestFactory.create(context, structuralContext);
                     log.info("Sending test generation request");
 
-                    JaideTestGenerationResponse response = JaideBackendClient.getInstance().generateTests(request);
-                    JaideTestGenerationResult result = response.testResult();
+                    final JaideTestGenerationResponse response =
+                            JaideBackendClient.getInstance().generateTests(request);
+                    final JaideTestGenerationResult result = response.testResult();
 
-                    boolean blankTestCode =
+                    final boolean blankTestCode =
                             result == null || validationService.isBlankTestCode(result.testCode());
 
                     if (!response.success() || blankTestCode) {
@@ -168,7 +169,7 @@ public class GenerateTestsSelectedCodeAction extends JaideSelectedCodeAction {
                         return;
                     }
 
-                    Project project = e.getProject();
+                    final Project project = e.getProject();
                     if (project == null || project.isDisposed()) {
                         return;
                     }

@@ -36,7 +36,7 @@ public final class JaideWrapLayout extends FlowLayout {
             boolean usePreferredSize
     ) {
         synchronized (target.getTreeLock()) {
-            Insets insets = target.getInsets();
+            final Insets insets = target.getInsets();
 
             int targetWidth = target.getWidth();
 
@@ -48,15 +48,15 @@ public final class JaideWrapLayout extends FlowLayout {
                 targetWidth = Integer.MAX_VALUE;
             }
 
-            int horizontalInsets =
+            final int horizontalInsets =
                     insets.left
                             + insets.right
                             + getHgap() * 2;
 
-            int availableRowWidth =
+            final int availableRowWidth =
                     targetWidth - horizontalInsets;
 
-            Dimension layoutSize = new Dimension();
+            final Dimension layoutSize = new Dimension();
 
             int rowWidth = 0;
             int rowHeight = 0;
@@ -66,11 +66,11 @@ public final class JaideWrapLayout extends FlowLayout {
                     continue;
                 }
 
-                Dimension componentSize = usePreferredSize
+                final Dimension componentSize = usePreferredSize
                         ? component.getPreferredSize()
                         : component.getMinimumSize();
 
-                boolean requiresNewRow =
+                final boolean requiresNewRow =
                         rowWidth > 0
                                 && rowWidth
                                 + getHgap()

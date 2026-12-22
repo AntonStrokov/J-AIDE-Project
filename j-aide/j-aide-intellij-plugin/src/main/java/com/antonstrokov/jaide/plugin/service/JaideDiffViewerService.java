@@ -46,12 +46,12 @@ public class JaideDiffViewerService {
         ApplicationManager.getApplication().invokeLater(() -> {
             log.info("Creating improve diff request on EDT");
 
-            DiffContentFactory contentFactory = DiffContentFactory.getInstance();
+            final DiffContentFactory contentFactory = DiffContentFactory.getInstance();
 
-            DiffContent originalContent = contentFactory.create(project, originalCode);
-            DiffContent improvedContent = contentFactory.create(project, improvedCode);
+            final DiffContent originalContent = contentFactory.create(project, originalCode);
+            final DiffContent improvedContent = contentFactory.create(project, improvedCode);
 
-            SimpleDiffRequest request = new SimpleDiffRequest(
+            final SimpleDiffRequest request = new SimpleDiffRequest(
                     buildTitle(fileName),
                     originalContent,
                     improvedContent,
@@ -61,7 +61,7 @@ public class JaideDiffViewerService {
 
             log.info("Opening improve diff dialog, title=" + buildTitle(fileName));
 
-            JaideDiffDialog dialog = new JaideDiffDialog(
+            final JaideDiffDialog dialog = new JaideDiffDialog(
                     project,
                     request,
                     applyImprovementService

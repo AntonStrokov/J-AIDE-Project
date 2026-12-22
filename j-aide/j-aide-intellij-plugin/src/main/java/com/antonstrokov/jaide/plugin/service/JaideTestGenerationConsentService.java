@@ -23,7 +23,7 @@ public class JaideTestGenerationConsentService {
     }
 
     public boolean confirm(Project project) {
-        PropertiesComponent properties =
+        final PropertiesComponent properties =
                 PropertiesComponent.getInstance(project);
 
         if ("true".equals(properties.getValue(CONSENT_KEY))) {
@@ -43,7 +43,7 @@ public class JaideTestGenerationConsentService {
     }
 
     private static boolean askUser(Project project) {
-        String message =
+        final String message =
                 "Selected code, package/class names and method signature "
                         + "(possibly outside selection), project/module/file names, "
                         + "and line numbers go to "

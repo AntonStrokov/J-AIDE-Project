@@ -133,17 +133,17 @@ public class JaideToolWindowFactory implements ToolWindowFactory {
     @Override
     public void createToolWindowContent(@NotNull Project project, @NotNull ToolWindow toolWindow) {
 
-        JaideToolWindowController controller =
+        final JaideToolWindowController controller =
                 project.getService(JaideToolWindowController.class);
 
-        JPanel panel = new JPanel(new BorderLayout());
+        final JPanel panel = new JPanel(new BorderLayout());
         panel.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        JaideExplainModeSelectorPanel explainModeSelectorPanel =
+        final JaideExplainModeSelectorPanel explainModeSelectorPanel =
                 new JaideExplainModeSelectorPanel();
         explainModeSelectorPanel.setVisible(false);
-        JPanel headerPanel = new JPanel(new BorderLayout());
+        final JPanel headerPanel = new JPanel(new BorderLayout());
 
-        JButton checkAiSetupButton =
+        final JButton checkAiSetupButton =
                 JaideActionButtonFactory.create(
                         JaideUiLabels.CHECK_AI_SETUP_BUTTON
                 );
@@ -152,7 +152,7 @@ public class JaideToolWindowFactory implements ToolWindowFactory {
                 event -> aiSetupCheckService.check(project)
         );
 
-        JButton revokeTestApprovalButton =
+        final JButton revokeTestApprovalButton =
                 JaideActionButtonFactory.create(
                         JaideUiLabels.REVOKE_TEST_GENERATION_APPROVAL_BUTTON
                 );
@@ -165,7 +165,7 @@ public class JaideToolWindowFactory implements ToolWindowFactory {
             );
         });
 
-        JPanel headerButtonPanel =
+        final JPanel headerButtonPanel =
                 new JPanel(new JaideWrapLayout(FlowLayout.CENTER, 8, 6));
 
         headerButtonPanel.add(checkAiSetupButton);
@@ -176,7 +176,7 @@ public class JaideToolWindowFactory implements ToolWindowFactory {
 
         panel.add(headerPanel, BorderLayout.NORTH);
 
-        JPanel actionsPanel = new JPanel(
+        final JPanel actionsPanel = new JPanel(
                 new JaideWrapLayout(
                         FlowLayout.LEFT,
                         8,
@@ -186,7 +186,7 @@ public class JaideToolWindowFactory implements ToolWindowFactory {
         actionsPanel.setVisible(false);
 
 
-        JButton showDiffButton =
+        final JButton showDiffButton =
                 JaideActionButtonFactory.create(
                         JaideUiLabels.SHOW_DIFF_BUTTON
                 );
@@ -194,7 +194,7 @@ public class JaideToolWindowFactory implements ToolWindowFactory {
                 event -> toolWindowActionsService.showLatestImprovementDiff(project)
         );
 
-        JButton applyButton =
+        final JButton applyButton =
                 JaideActionButtonFactory.create(
                         JaideUiLabels.APPLY_BUTTON
                 );
@@ -202,7 +202,7 @@ public class JaideToolWindowFactory implements ToolWindowFactory {
                 event -> toolWindowActionsService.applyLatestImprovement(project)
         );
 
-        JButton copyCodeButton =
+        final JButton copyCodeButton =
                 JaideActionButtonFactory.create(
                         JaideUiLabels.COPY_IMPROVED_CODE_BUTTON
                 );
@@ -215,7 +215,7 @@ public class JaideToolWindowFactory implements ToolWindowFactory {
             copyImprovedCodeService.copyLatestImprovedCode(project);
         });
 
-        JButton backToCodeButton =
+        final JButton backToCodeButton =
                 JaideActionButtonFactory.create(
                         JaideUiLabels.BACK_TO_CODE_BUTTON
                 );
@@ -239,22 +239,22 @@ public class JaideToolWindowFactory implements ToolWindowFactory {
 
         panel.add(actionsPanel, BorderLayout.SOUTH);
 
-        JPanel previewContainer = new JPanel(new BorderLayout());
+        final JPanel previewContainer = new JPanel(new BorderLayout());
 
-        JaideEmptyStatePanel emptyStatePanel =
+        final JaideEmptyStatePanel emptyStatePanel =
                 new JaideEmptyStatePanel(
                         () -> toolWindowActionsService.backToCode(project)
                 );
 
-        JaideImprovePreviewPanel improvePreviewPanel =
+        final JaideImprovePreviewPanel improvePreviewPanel =
                 new JaideImprovePreviewPanel(project, "");
-        JaideExplanationPreviewPanel explanationPreviewPanel =
+        final JaideExplanationPreviewPanel explanationPreviewPanel =
                 new JaideExplanationPreviewPanel("");
-        JaideErrorExplanationPreviewPanel errorExplanationPreviewPanel =
+        final JaideErrorExplanationPreviewPanel errorExplanationPreviewPanel =
                 new JaideErrorExplanationPreviewPanel();
-        JaideTestGenerationPreviewPanel testGenerationPreviewPanel =
+        final JaideTestGenerationPreviewPanel testGenerationPreviewPanel =
                 new JaideTestGenerationPreviewPanel(project);
-        JaideAiHealthPreviewPanel aiHealthPreviewPanel =
+        final JaideAiHealthPreviewPanel aiHealthPreviewPanel =
                 new JaideAiHealthPreviewPanel();
 
         previewContainer.add(emptyStatePanel, BorderLayout.CENTER);
@@ -270,7 +270,7 @@ public class JaideToolWindowFactory implements ToolWindowFactory {
 
         panel.add(previewContainer, BorderLayout.CENTER);
 
-        Content content = ContentFactory.getInstance().createContent(panel, "", false);
+        final Content content = ContentFactory.getInstance().createContent(panel, "", false);
         toolWindow.getContentManager().addContent(content);
 
         autoHideService.register(project, toolWindow);

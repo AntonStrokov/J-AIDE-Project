@@ -52,13 +52,13 @@ public final class JaideBackendClient implements Disposable {
     }
 
     public JaideExplanation explain(JaideExplainRequest request) throws IOException, InterruptedException {
-        String requestBody = buildExplainRequestBody(request);
+        final String requestBody = buildExplainRequestBody(request);
 
         log.info("Sending explain request to backend, requestBodyLength=" + requestBody.length());
 
-        HttpRequest httpRequest = buildExplainHttpRequest(requestBody);
+        final HttpRequest httpRequest = buildExplainHttpRequest(requestBody);
 
-        String responseBody = send(httpRequest);
+        final String responseBody = send(httpRequest);
 
         log.info("Explain response received, responseBodyLength=" + responseBody.length());
 
@@ -66,13 +66,13 @@ public final class JaideBackendClient implements Disposable {
     }
 
     public JaideImprovement improve(JaideImproveRequest request) throws IOException, InterruptedException {
-        String requestBody = buildImproveRequestBody(request);
+        final String requestBody = buildImproveRequestBody(request);
 
         log.info("Sending improve request to backend, requestBodyLength=" + requestBody.length());
 
-        HttpRequest httpRequest = buildImproveHttpRequest(requestBody);
+        final HttpRequest httpRequest = buildImproveHttpRequest(requestBody);
 
-        String responseBody = send(httpRequest);
+        final String responseBody = send(httpRequest);
 
         log.info("Improve response received, responseBodyLength=" + responseBody.length());
 
@@ -81,13 +81,13 @@ public final class JaideBackendClient implements Disposable {
 
     public JaideTestGenerationResponse generateTests(JaideTestGenerationRequest request)
             throws IOException, InterruptedException {
-        String requestBody = buildTestGenerationRequestBody(request);
+        final String requestBody = buildTestGenerationRequestBody(request);
 
         log.info("Sending test generation request to backend, requestBodyLength=" + requestBody.length());
 
-        HttpRequest httpRequest = buildTestGenerationHttpRequest(requestBody);
+        final HttpRequest httpRequest = buildTestGenerationHttpRequest(requestBody);
 
-        String responseBody = send(httpRequest);
+        final String responseBody = send(httpRequest);
 
         log.info("Test generation response received, responseBodyLength=" + responseBody.length());
 
@@ -96,13 +96,13 @@ public final class JaideBackendClient implements Disposable {
 
     public JaideErrorExplanation explainError(JaideErrorExplainRequest request)
             throws IOException, InterruptedException {
-        String requestBody = buildErrorExplainRequestBody(request);
+        final String requestBody = buildErrorExplainRequestBody(request);
 
         log.info("Sending explain error request to backend, requestBodyLength=" + requestBody.length());
 
-        HttpRequest httpRequest = buildErrorExplainHttpRequest(requestBody);
+        final HttpRequest httpRequest = buildErrorExplainHttpRequest(requestBody);
 
-        String responseBody = send(httpRequest);
+        final String responseBody = send(httpRequest);
 
         log.info("Explain error response received, responseBodyLength=" + responseBody.length());
 
@@ -111,12 +111,12 @@ public final class JaideBackendClient implements Disposable {
 
     public JaideHealthResponse checkAiHealth()
             throws IOException, InterruptedException {
-        HttpRequest httpRequest =
+        final HttpRequest httpRequest =
                 backendTransport.buildGetRequest(
                         JaideConstants.AI_HEALTH_URL + "?diagnostics=true"
                 );
 
-        String responseBody = send(httpRequest);
+        final String responseBody = send(httpRequest);
 
         log.info("AI health response received, responseBodyLength="
                 + responseBody.length());
@@ -128,25 +128,25 @@ public final class JaideBackendClient implements Disposable {
     }
 
     private String buildExplainRequestBody(JaideExplainRequest request) throws IOException {
-        JaideBackendExplainRequest backendRequest = backendRequestFactory.create(request);
+        final JaideBackendExplainRequest backendRequest = backendRequestFactory.create(request);
 
         return objectMapper.writeValueAsString(backendRequest);
     }
 
     private String buildImproveRequestBody(JaideImproveRequest request) throws IOException {
-        JaideBackendImproveRequest backendRequest = improveRequestFactory.create(request);
+        final JaideBackendImproveRequest backendRequest = improveRequestFactory.create(request);
 
         return objectMapper.writeValueAsString(backendRequest);
     }
 
     private String buildTestGenerationRequestBody(JaideTestGenerationRequest request) throws IOException {
-        JaideBackendTestGenerationRequest backendRequest = testGenerationRequestFactory.create(request);
+        final JaideBackendTestGenerationRequest backendRequest = testGenerationRequestFactory.create(request);
 
         return objectMapper.writeValueAsString(backendRequest);
     }
 
     private String buildErrorExplainRequestBody(JaideErrorExplainRequest request) throws IOException {
-        JaideErrorExplainRequest backendRequest = errorExplainRequestFactory.create(request);
+        final JaideErrorExplainRequest backendRequest = errorExplainRequestFactory.create(request);
 
         return objectMapper.writeValueAsString(backendRequest);
     }
@@ -176,7 +176,7 @@ public final class JaideBackendClient implements Disposable {
     }
 
     private JaideExplanation parseExplanation(String responseBody) throws IOException {
-        JaideExplainResponse explainResponse = objectMapper.readValue(
+        final JaideExplainResponse explainResponse = objectMapper.readValue(
                 responseBody,
                 JaideExplainResponse.class
         );
@@ -199,7 +199,7 @@ public final class JaideBackendClient implements Disposable {
     }
 
     private JaideImprovement parseImprovement(String responseBody) throws IOException {
-        JaideImproveResponse improveResponse = objectMapper.readValue(
+        final JaideImproveResponse improveResponse = objectMapper.readValue(
                 responseBody,
                 JaideImproveResponse.class
         );
@@ -224,7 +224,7 @@ public final class JaideBackendClient implements Disposable {
     }
 
     private JaideErrorExplanation parseErrorExplanation(String responseBody) throws IOException {
-        JaideErrorExplainResponse errorExplainResponse = objectMapper.readValue(
+        final JaideErrorExplainResponse errorExplainResponse = objectMapper.readValue(
                 responseBody,
                 JaideErrorExplainResponse.class
         );

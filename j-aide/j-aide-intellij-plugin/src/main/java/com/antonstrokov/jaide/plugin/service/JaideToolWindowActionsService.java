@@ -19,7 +19,8 @@ public class JaideToolWindowActionsService {
             return;
         }
 
-        JaideLastImprovement latestImprovement = JaideImprovementState.getInstance(project).getLatestImprovement();
+        final JaideLastImprovement latestImprovement =
+                JaideImprovementState.getInstance(project).getLatestImprovement();
 
         if (latestImprovement == null) {
             notificationService.showWarning(project, JaideNotificationMessages.NO_IMPROVEMENT_TO_SHOW_IN_DIFF);
@@ -42,7 +43,7 @@ public class JaideToolWindowActionsService {
     }
 
     public void applyLatestImprovement(Project project) {
-        boolean applied =
+        final boolean applied =
                 applyImprovementService.applyLatestImprovement(project);
 
         if (applied) {

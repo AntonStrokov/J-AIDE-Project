@@ -30,7 +30,7 @@ public class ExplainSelectedCodeAction extends JaideSelectedCodeAction {
     public void actionPerformed(@NotNull AnActionEvent e) {
         log.info("Explain selected code action started");
 
-        JaideEditorContext context = contextExtractor.extract(e);
+        final JaideEditorContext context = contextExtractor.extract(e);
 
         if (context == null) {
             log.warn("Explain action stopped: no selected code");
@@ -49,12 +49,12 @@ public class ExplainSelectedCodeAction extends JaideSelectedCodeAction {
                 try {
                     log.info("Creating explain request");
 
-                    JaideExplainRequest request = requestFactory.create(context);
+                    final JaideExplainRequest request = requestFactory.create(context);
 
                     log.info("Explain request created, mode=" + request.mode());
                     log.info("Sending explain request");
 
-                    JaideExplanation explanation = JaideBackendClient.getInstance().explain(request);
+                    final JaideExplanation explanation = JaideBackendClient.getInstance().explain(request);
 
                     log.info("Explain response processed, updating tool window");
 

@@ -18,7 +18,7 @@ public class JaideStructuralContextExtractor {
             int selectionStart,
             int selectionEnd
     ) {
-        PsiDocumentManager psiDocumentManager =
+        final PsiDocumentManager psiDocumentManager =
                 PsiDocumentManager.getInstance(project);
 
         return psiDocumentManager.commitAndRunReadAction(() ->
@@ -43,7 +43,7 @@ public class JaideStructuralContextExtractor {
             return "";
         }
 
-        int lookupOffset = findFirstNonWhitespaceOffset(
+        final int lookupOffset = findFirstNonWhitespaceOffset(
                 document,
                 selectionStart,
                 selectionEnd
@@ -53,33 +53,33 @@ public class JaideStructuralContextExtractor {
             return "";
         }
 
-        PsiDocumentManager psiDocumentManager =
+        final PsiDocumentManager psiDocumentManager =
                 PsiDocumentManager.getInstance(project);
 
-        PsiFile psiFile = psiDocumentManager.getPsiFile(document);
+        final PsiFile psiFile = psiDocumentManager.getPsiFile(document);
 
         if (psiFile == null) {
             return "";
         }
 
-        UFile uFile = UastContextKt.toUElement(
+        final UFile uFile = UastContextKt.toUElement(
                 psiFile,
                 UFile.class
         );
 
-        PsiElement elementAtSelectionStart =
+        final PsiElement elementAtSelectionStart =
                 psiFile.findElementAt(lookupOffset);
 
         if (uFile == null || elementAtSelectionStart == null) {
             return "";
         }
 
-        UMethod uMethod = UastContextKt.getUastParentOfType(
+        final UMethod uMethod = UastContextKt.getUastParentOfType(
                 elementAtSelectionStart,
                 UMethod.class
         );
 
-        UClass uClass;
+        final UClass uClass;
         if (uMethod != null) {
             uClass = findEnclosingClass(uMethod);
         } else {
@@ -101,7 +101,7 @@ public class JaideStructuralContextExtractor {
             int selectionStart,
             int selectionEnd
     ) {
-        CharSequence chars = document.getCharsSequence();
+        final CharSequence chars = document.getCharsSequence();
 
         for (int offset = selectionStart; offset < selectionEnd; offset++) {
             if (!Character.isWhitespace(chars.charAt(offset))) {
@@ -117,12 +117,12 @@ public class JaideStructuralContextExtractor {
             UClass uClass,
             UMethod uMethod
     ) {
-        String packageName = uFile.getPackageName();
-        String packageLine = packageName.isBlank()
+        final String packageName = uFile.getPackageName();
+        final String packageLine = packageName.isBlank()
                 ? ""
                 : "package " + packageName + "\n";
 
-        String classContext = packageLine
+        final String classContext = packageLine
                 + resolveClassKind(uClass)
                 + " "
                 + uClass.getName();
@@ -131,12 +131,12 @@ public class JaideStructuralContextExtractor {
             return classContext;
         }
 
-        String parameters = uMethod.getUastParameters()
+        final String parameters = uMethod.getUastParameters()
                 .stream()
                 .map(this::formatParameter)
                 .collect(Collectors.joining(", "));
 
-        String returnType = uMethod.getReturnType() == null
+        final String returnType = uMethod.getReturnType() == null
                 ? ""
                 : uMethod.getReturnType().getPresentableText() + " ";
 
@@ -156,7 +156,7 @@ public class JaideStructuralContextExtractor {
     }
 
     private String resolveClassKind(UClass uClass) {
-        PsiClass javaPsi = uClass.getJavaPsi();
+        final PsiClass javaPsi = uClass.getJavaPsi();
 
         if (javaPsi.isAnnotationType()) {
             return "@interface";

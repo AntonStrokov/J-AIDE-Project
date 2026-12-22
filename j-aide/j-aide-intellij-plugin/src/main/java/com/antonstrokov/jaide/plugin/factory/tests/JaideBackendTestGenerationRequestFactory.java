@@ -10,7 +10,7 @@ public class JaideBackendTestGenerationRequestFactory {
             new JaidePluginMetadataService();
 
     public JaideBackendTestGenerationRequest create(JaideTestGenerationRequest request) {
-        String language = request.sourceLanguage();
+        final String language = request.sourceLanguage();
 
         return new JaideBackendTestGenerationRequest(
                 request.code(),

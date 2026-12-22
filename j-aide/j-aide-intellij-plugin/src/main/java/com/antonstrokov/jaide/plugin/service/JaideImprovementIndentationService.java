@@ -7,8 +7,8 @@ public class JaideImprovementIndentationService {
             return improvedCode;
         }
 
-        String originalIndent = commonIndent(originalCode);
-        String improvedIndent = commonIndent(improvedCode);
+        final String originalIndent = commonIndent(originalCode);
+        final String improvedIndent = commonIndent(improvedCode);
 
         if (originalIndent.isEmpty()
                 || !originalIndent.startsWith(improvedIndent)
@@ -16,7 +16,7 @@ public class JaideImprovementIndentationService {
             return improvedCode;
         }
 
-        String missingIndent = originalIndent.substring(improvedIndent.length());
+        final String missingIndent = originalIndent.substring(improvedIndent.length());
 
         return improvedCode.replaceAll(
                 "(?m)^(?=[ \\t]*\\S)",
@@ -40,7 +40,7 @@ public class JaideImprovementIndentationService {
                 indentEnd++;
             }
 
-            String indent = line.substring(0, indentEnd);
+            final String indent = line.substring(0, indentEnd);
 
             if (common == null) {
                 common = indent;

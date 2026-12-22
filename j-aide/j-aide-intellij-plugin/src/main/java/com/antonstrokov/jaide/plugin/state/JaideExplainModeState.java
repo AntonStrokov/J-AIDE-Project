@@ -10,7 +10,7 @@ public final class JaideExplainModeState {
     }
 
     public static JaideExplainMode getCurrentMode() {
-        String modeName = PropertiesComponent.getInstance().getValue(EXPLAIN_MODE_KEY);
+        final String modeName = PropertiesComponent.getInstance().getValue(EXPLAIN_MODE_KEY);
 
         if (modeName == null || modeName.isBlank()) {
             return JaideExplainMode.SMART;
@@ -24,7 +24,7 @@ public final class JaideExplainModeState {
     }
 
     public static void setCurrentMode(JaideExplainMode mode) {
-        JaideExplainMode modeToStore = mode == null
+        final JaideExplainMode modeToStore = mode == null
                 ? JaideExplainMode.SMART
                 : mode;
 

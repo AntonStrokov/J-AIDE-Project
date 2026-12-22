@@ -16,7 +16,7 @@ public class JaideToolWindowAutoHideService {
             return;
         }
 
-        MessageBusConnection connection = project.getMessageBus().connect(toolWindow.getDisposable());
+        final MessageBusConnection connection = project.getMessageBus().connect(toolWindow.getDisposable());
 
         connection.subscribe(FileEditorManagerListener.FILE_EDITOR_MANAGER, new FileEditorManagerListener() {
             @Override
