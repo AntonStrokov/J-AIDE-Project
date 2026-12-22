@@ -38,7 +38,7 @@ class HealthControllerTest {
     void setUp() {
         aiProviderHealthService = mock(AiProviderHealthService.class);
 
-        AiProviderHealthResult result = new AiProviderHealthResult(
+        final AiProviderHealthResult result = new AiProviderHealthResult(
                 AiProviderHealthStatus.READY,
                 AiProviderHealthStatus.READY,
                 AiProviderHealthStatus.FAILED,
@@ -52,7 +52,7 @@ class HealthControllerTest {
         when(aiProviderHealthService.getHealthInfo()).thenReturn(result);
         when(aiProviderHealthService.getSetupHealthInfo()).thenReturn(result);
 
-        AiProperties properties = new AiProperties(
+        final AiProperties properties = new AiProperties(
                 new AiProperties.Ollama(
                         "http://127.0.0.1:11434",
                         MODEL,
@@ -62,7 +62,7 @@ class HealthControllerTest {
                 new AiProperties.Limits(2000, 15000, 2000)
         );
 
-        HealthController controller = new HealthController(
+        final HealthController controller = new HealthController(
                 mock(HealthService.class),
                 mock(AppProperties.class),
                 properties,
@@ -74,7 +74,7 @@ class HealthControllerTest {
 
     @Test
     void shouldKeepLegacyAiHealthResponseByDefault() throws Exception {
-        String json = mockMvc.perform(get("/ai/health"))
+        final String json = mockMvc.perform(get("/ai/health"))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()
@@ -88,7 +88,7 @@ class HealthControllerTest {
 
     @Test
     void shouldIncludeDiagnosticsWhenExplicitlyRequested() throws Exception {
-        String json = mockMvc.perform(
+        final String json = mockMvc.perform(
                         get("/ai/health").param("diagnostics", "true")
                 )
                 .andExpect(status().isOk())
@@ -96,7 +96,7 @@ class HealthControllerTest {
                 .getResponse()
                 .getContentAsString();
 
-        JsonNode response = objectMapper.readTree(json);
+        final JsonNode response = objectMapper.readTree(json);
 
         assertEquals(8, response.size());
         assertEquals("READY", response.path("backendStatus").asText());
@@ -113,13 +113,13 @@ class HealthControllerTest {
 
     @Test
     void shouldKeepLegacyHealthFieldsInBackendInfo() throws Exception {
-        String json = mockMvc.perform(get("/backend-info"))
+        final String json = mockMvc.perform(get("/backend-info"))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
 
-        JsonNode health = objectMapper.readTree(json).path("health");
+        final JsonNode health = objectMapper.readTree(json).path("health");
 
         assertLegacyHealthResponse(health.toString());
 
@@ -131,7 +131,7 @@ class HealthControllerTest {
             throws JsonProcessingException {
         assertEquals(6, objectMapper.readTree(json).size());
 
-        LegacyHealthResponse expected = new LegacyHealthResponse(
+        final LegacyHealthResponse expected = new LegacyHealthResponse(
                 BackendHealthStatus.READY,
                 BackendHealthStatus.READY,
                 BackendHealthStatus.FAILED,

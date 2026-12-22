@@ -37,25 +37,25 @@ class AiControllerTest {
 
     @Test
     void shouldPassStructuralContextToAiService() {
-        AiService aiService = mock(AiService.class);
+        final AiService aiService = mock(AiService.class);
 
-        AppProperties appProperties = new AppProperties(
+        final AppProperties appProperties = new AppProperties(
                 "j-aide",
                 "0.1.1"
         );
 
-        AiController controller = new AiController(
+        final AiController controller = new AiController(
                 aiService,
                 appProperties
         );
 
-        String structuralContext = """
+        final String structuralContext = """
                 package smoke
                 class StructuralContextSmoke
                 int add(int a, int b)
                 """;
 
-        TestGenerationRequest request = new TestGenerationRequest();
+        final TestGenerationRequest request = new TestGenerationRequest();
         request.setCode("public int add(int a, int b) { return a + b; }");
         request.setStructuralContext(structuralContext);
         request.setSurroundingContext("");
@@ -69,7 +69,7 @@ class AiControllerTest {
         request.setPluginVersion("0.1.1");
         request.setIdeVersion("2025.1");
 
-        StructuredTestGenerationResponse structuredResponse =
+        final StructuredTestGenerationResponse structuredResponse =
                 new StructuredTestGenerationResponse();
 
         structuredResponse.setSummary("Generated tests");
@@ -79,7 +79,7 @@ class AiControllerTest {
         structuredResponse.setRiskHint("none");
         structuredResponse.setConfidence("high");
 
-        AiTestGenerationResult aiResult = new AiTestGenerationResult(
+        final AiTestGenerationResult aiResult = new AiTestGenerationResult(
                 structuredResponse,
                 null,
                 "FAST",
@@ -120,19 +120,19 @@ class AiControllerTest {
 
     @Test
     void shouldMapStructuredImproveChangeFactsToApiResponse() {
-        AiService aiService = mock(AiService.class);
+        final AiService aiService = mock(AiService.class);
 
-        AppProperties appProperties = new AppProperties(
+        final AppProperties appProperties = new AppProperties(
                 "j-aide",
                 "0.1.2"
         );
 
-        AiController controller = new AiController(
+        final AiController controller = new AiController(
                 aiService,
                 appProperties
         );
 
-        ImproveRequest request = new ImproveRequest();
+        final ImproveRequest request = new ImproveRequest();
         request.setCode("""
                 class Example {
                         void main() {
@@ -149,14 +149,14 @@ class AiControllerTest {
         request.setPluginVersion("0.1.2");
         request.setIdeVersion("2025.1");
 
-        StructuredImproveChangeFact changeFact =
+        final StructuredImproveChangeFact changeFact =
                 new StructuredImproveChangeFact();
         changeFact.setOperation("rename");
         changeFact.setSymbolKind("method");
         changeFact.setBefore("main");
         changeFact.setAfter("executeProgram");
 
-        StructuredImproveResponse structuredResponse =
+        final StructuredImproveResponse structuredResponse =
                 new StructuredImproveResponse();
         structuredResponse.setSummary("Improved method name");
         structuredResponse.setImprovedCode("""
@@ -172,7 +172,7 @@ class AiControllerTest {
         structuredResponse.setRiskHint("low");
         structuredResponse.setConfidence("high");
 
-        AiImproveResult aiResult = new AiImproveResult(
+        final AiImproveResult aiResult = new AiImproveResult(
                 structuredResponse,
                 null,
                 "FAST",
@@ -193,7 +193,7 @@ class AiControllerTest {
                 request.getIdeVersion()
         )).thenReturn(aiResult);
 
-        ImproveResponse response = controller.improve(request);
+        final ImproveResponse response = controller.improve(request);
 
         assertNotNull(response.getImprovement());
         assertNotNull(response.getImprovement().getChangeFacts());
@@ -233,19 +233,19 @@ class AiControllerTest {
 
     @Test
     void shouldPreserveAbsentImproveChangeFacts() {
-        AiService aiService = mock(AiService.class);
+        final AiService aiService = mock(AiService.class);
 
-        AppProperties appProperties = new AppProperties(
+        final AppProperties appProperties = new AppProperties(
                 "j-aide",
                 "0.1.2"
         );
 
-        AiController controller = new AiController(
+        final AiController controller = new AiController(
                 aiService,
                 appProperties
         );
 
-        ImproveRequest request = new ImproveRequest();
+        final ImproveRequest request = new ImproveRequest();
         request.setCode("class Example {}");
         request.setMode("FAST");
         request.setLanguage("java");
@@ -257,7 +257,7 @@ class AiControllerTest {
         request.setPluginVersion("0.1.2");
         request.setIdeVersion("2025.1");
 
-        StructuredImproveResponse structuredResponse =
+        final StructuredImproveResponse structuredResponse =
                 new StructuredImproveResponse();
         structuredResponse.setSummary("No structural changes");
         structuredResponse.setImprovedCode("class Example {}");
@@ -265,7 +265,7 @@ class AiControllerTest {
         structuredResponse.setRiskHint("none");
         structuredResponse.setConfidence("high");
 
-        AiImproveResult aiResult = new AiImproveResult(
+        final AiImproveResult aiResult = new AiImproveResult(
                 structuredResponse,
                 null,
                 "FAST",
@@ -286,7 +286,7 @@ class AiControllerTest {
                 request.getIdeVersion()
         )).thenReturn(aiResult);
 
-        ImproveResponse response = controller.improve(request);
+        final ImproveResponse response = controller.improve(request);
 
         assertNotNull(response.getImprovement());
         assertNull(response.getImprovement().getChangeFacts());
@@ -300,9 +300,9 @@ class AiControllerTest {
             "/ai/explain-error, errorText"
     })
     void shouldReturnBadRequestWhenRequiredTextIsNull(String endpoint, String field) throws Exception {
-        AiService aiService = mock(AiService.class);
-        AiController controller = new AiController(aiService, new AppProperties("j-aide", "0.1.3"));
-        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller)
+        final AiService aiService = mock(AiService.class);
+        final AiController controller = new AiController(aiService, new AppProperties("j-aide", "0.1.3"));
+        final MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
 
@@ -321,9 +321,9 @@ class AiControllerTest {
 
     @Test
     void shouldReturnBadRequestWhenExplainJsonIsMalformed() throws Exception {
-        AiService aiService = mock(AiService.class);
-        AiController controller = new AiController(aiService, new AppProperties("j-aide", "0.1.3"));
-        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller)
+        final AiService aiService = mock(AiService.class);
+        final AiController controller = new AiController(aiService, new AppProperties("j-aide", "0.1.3"));
+        final MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
 
@@ -337,11 +337,11 @@ class AiControllerTest {
 
     @Test
     void shouldReturnBadGatewayWhenOllamaReturnsServerError() throws Exception {
-        AiService aiService = mock(AiService.class, invocation -> {
+        final AiService aiService = mock(AiService.class, invocation -> {
             throw new InternalServerException("Test provider failure");
         });
-        AiController controller = new AiController(aiService, new AppProperties("j-aide", "0.1.3"));
-        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller)
+        final AiController controller = new AiController(aiService, new AppProperties("j-aide", "0.1.3"));
+        final MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
 
@@ -354,11 +354,11 @@ class AiControllerTest {
 
     @Test
     void shouldReturnGatewayTimeoutWhenOllamaTimesOut() throws Exception {
-        AiService aiService = mock(AiService.class, invocation -> {
+        final AiService aiService = mock(AiService.class, invocation -> {
             throw new TimeoutException("Test provider timeout");
         });
-        AiController controller = new AiController(aiService, new AppProperties("j-aide", "0.1.3"));
-        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller)
+        final AiController controller = new AiController(aiService, new AppProperties("j-aide", "0.1.3"));
+        final MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
 

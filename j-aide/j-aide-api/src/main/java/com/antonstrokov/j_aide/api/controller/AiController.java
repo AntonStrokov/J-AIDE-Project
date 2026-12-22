@@ -42,15 +42,15 @@ public class AiController {
 
     @PostMapping("/ai/explain")
     public ExplainResponse explain(@RequestBody ExplainRequest request) {
-        long startTime = System.currentTimeMillis();
+        final long startTime = System.currentTimeMillis();
 
-        String code = requireNonNullText(request.getCode(), EMPTY_CODE_MESSAGE);
+        final String code = requireNonNullText(request.getCode(), EMPTY_CODE_MESSAGE);
 
         log.info("Received explain request, code length={}", code.length());
 
         logExplainContext(request);
 
-        AiExplainResult result = aiService.explain(
+        final AiExplainResult result = aiService.explain(
                 code,
                 request.getMode(),
                 request.getLanguage(),
@@ -63,19 +63,19 @@ public class AiController {
                 request.getIdeVersion()
         );
 
-        long responseTimeMs = calculateResponseTimeMs(startTime);
+        final long responseTimeMs = calculateResponseTimeMs(startTime);
 
-        String traceId = getTraceId();
+        final String traceId = getTraceId();
 
-        boolean success = isSuccess(result);
+        final boolean success = isSuccess(result);
 
-        boolean supportedLanguage = isSupportedLanguage(result);
+        final boolean supportedLanguage = isSupportedLanguage(result);
 
         logExplainResult(result, success, responseTimeMs);
 
-        String backendVersion = getBackendVersion();
+        final String backendVersion = getBackendVersion();
 
-        String lineRange = buildLineRange(request);
+        final String lineRange = buildLineRange(request);
 
         return buildExplainResponse(
                 request,
@@ -91,14 +91,14 @@ public class AiController {
 
     @PostMapping("/ai/improve")
     public ImproveResponse improve(@RequestBody ImproveRequest request) {
-        long startTime = System.currentTimeMillis();
+        final long startTime = System.currentTimeMillis();
 
-        String code = requireNonNullText(request.getCode(), EMPTY_CODE_MESSAGE);
+        final String code = requireNonNullText(request.getCode(), EMPTY_CODE_MESSAGE);
 
         log.info("Received improve request, code length={}", code.length());
         logImproveContext(request);
 
-        AiImproveResult result = aiService.improve(
+        final AiImproveResult result = aiService.improve(
                 code,
                 request.getMode(),
                 request.getLanguage(),
@@ -111,13 +111,13 @@ public class AiController {
                 request.getIdeVersion()
         );
 
-        long responseTimeMs = calculateResponseTimeMs(startTime);
+        final long responseTimeMs = calculateResponseTimeMs(startTime);
 
-        boolean success = result.getRawJson() == null;
+        final boolean success = result.getRawJson() == null;
 
         logImproveResult(result, success, responseTimeMs);
 
-        ImproveResult improvement = new ImproveResult();
+        final ImproveResult improvement = new ImproveResult();
         improvement.setSummary(result.getImprovement().getSummary());
         improvement.setImprovedCode(result.getImprovement().getImprovedCode());
         improvement.setChanges(result.getImprovement().getChanges());
@@ -128,7 +128,7 @@ public class AiController {
                             .getChangeFacts()
                             .stream()
                             .map(changeFact -> {
-                                ImproveChangeFact mapped =
+                                final ImproveChangeFact mapped =
                                         new ImproveChangeFact();
 
                                 mapped.setOperation(
@@ -153,13 +153,13 @@ public class AiController {
         improvement.setRiskHint(result.getImprovement().getRiskHint());
         improvement.setConfidence(result.getImprovement().getConfidence());
 
-        ImproveMetadata metadata = new ImproveMetadata();
+        final ImproveMetadata metadata = new ImproveMetadata();
         metadata.setTraceId(getTraceId());
         metadata.setBackendVersion(getBackendVersion());
         metadata.setResponseTimeMs(responseTimeMs);
         metadata.setRetried(result.getRetried());
 
-        ImproveResponse response = new ImproveResponse();
+        final ImproveResponse response = new ImproveResponse();
         response.setImprovement(improvement);
         response.setRawJson(result.getRawJson());
         response.setSuccess(success);
@@ -170,9 +170,9 @@ public class AiController {
 
     @PostMapping("/ai/tests")
     public TestGenerationResponse generateTests(@RequestBody TestGenerationRequest request) {
-        long startTime = System.currentTimeMillis();
+        final long startTime = System.currentTimeMillis();
 
-        String code = requireNonNullText(request.getCode(), EMPTY_CODE_MESSAGE);
+        final String code = requireNonNullText(request.getCode(), EMPTY_CODE_MESSAGE);
 
         log.info("Received test generation request, code length={}", code.length());
         log.info(
@@ -190,7 +190,7 @@ public class AiController {
                 request.getIdeVersion()
         );
 
-        AiTestGenerationResult result = aiService.generateTests(
+        final AiTestGenerationResult result = aiService.generateTests(
                 code,
                 request.getStructuralContext(),
                 request.getMode(),
@@ -204,9 +204,9 @@ public class AiController {
                 request.getIdeVersion()
         );
 
-        long responseTimeMs = calculateResponseTimeMs(startTime);
+        final long responseTimeMs = calculateResponseTimeMs(startTime);
 
-        boolean success = result.getRawJson() == null;
+        final boolean success = result.getRawJson() == null;
 
         log.info(
                 "Test generation result: framework={}, confidence={}, success={}, responseTimeMs={}",
@@ -216,7 +216,7 @@ public class AiController {
                 responseTimeMs
         );
 
-        TestGenerationResult testResult = new TestGenerationResult();
+        final TestGenerationResult testResult = new TestGenerationResult();
         testResult.setSummary(result.getTestResult().getSummary());
         testResult.setTestCode(result.getTestResult().getTestCode());
         testResult.setTestFramework(result.getTestResult().getTestFramework());
@@ -224,13 +224,13 @@ public class AiController {
         testResult.setRiskHint(result.getTestResult().getRiskHint());
         testResult.setConfidence(result.getTestResult().getConfidence());
 
-        TestGenerationMetadata metadata = new TestGenerationMetadata();
+        final TestGenerationMetadata metadata = new TestGenerationMetadata();
         metadata.setTraceId(getTraceId());
         metadata.setBackendVersion(getBackendVersion());
         metadata.setResponseTimeMs(responseTimeMs);
         metadata.setRetried(result.getRetried());
 
-        TestGenerationResponse response = new TestGenerationResponse();
+        final TestGenerationResponse response = new TestGenerationResponse();
         response.setTestResult(testResult);
         response.setRawJson(result.getRawJson());
         response.setSuccess(success);
@@ -241,15 +241,15 @@ public class AiController {
 
     @PostMapping("/ai/explain-error")
     public ErrorExplainResponse explainError(@RequestBody ErrorExplainRequest request) {
-        long startTime = System.currentTimeMillis();
+        final long startTime = System.currentTimeMillis();
 
-        String errorText = requireNonNullText(request.getErrorText(), "Error text is empty");
+        final String errorText = requireNonNullText(request.getErrorText(), "Error text is empty");
 
         log.info("Received error explanation request, errorText length={}", errorText.length());
 
         logErrorExplainContext(request);
 
-        AiErrorExplainResult result = aiService.explainError(
+        final AiErrorExplainResult result = aiService.explainError(
                 errorText,
                 request.getMode(),
                 request.getLanguage(),
@@ -262,13 +262,13 @@ public class AiController {
                 request.getIdeVersion()
         );
 
-        long responseTimeMs = calculateResponseTimeMs(startTime);
+        final long responseTimeMs = calculateResponseTimeMs(startTime);
 
-        boolean success = result.getRawJson() == null;
+        final boolean success = result.getRawJson() == null;
 
         logErrorExplainResult(result, success, responseTimeMs);
 
-        ErrorExplanation errorExplanation = new ErrorExplanation();
+        final ErrorExplanation errorExplanation = new ErrorExplanation();
         errorExplanation.setSummary(result.getErrorExplanation().getSummary());
         errorExplanation.setLikelyCause(result.getErrorExplanation().getLikelyCause());
         errorExplanation.setWhereToLook(result.getErrorExplanation().getWhereToLook());
@@ -276,13 +276,13 @@ public class AiController {
         errorExplanation.setRiskHint(result.getErrorExplanation().getRiskHint());
         errorExplanation.setConfidence(result.getErrorExplanation().getConfidence());
 
-        ErrorExplainMetadata metadata = new ErrorExplainMetadata();
+        final ErrorExplainMetadata metadata = new ErrorExplainMetadata();
         metadata.setTraceId(getTraceId());
         metadata.setBackendVersion(getBackendVersion());
         metadata.setResponseTimeMs(responseTimeMs);
         metadata.setRetried(result.getRetried());
 
-        ErrorExplainResponse response = new ErrorExplainResponse();
+        final ErrorExplainResponse response = new ErrorExplainResponse();
         response.setErrorExplanation(errorExplanation);
         response.setRawJson(result.getRawJson());
         response.setSuccess(success);
@@ -301,13 +301,13 @@ public class AiController {
             String lineRange,
             long responseTimeMs
     ) {
-        ExplainResponse response = new ExplainResponse();
+        final ExplainResponse response = new ExplainResponse();
 
         response.setExplanation(result.getExplanation());
         response.setRawJson(result.getRawJson());
         response.setSuccess(success);
 
-        ExplainMetadata metadata = buildMetadata(
+        final ExplainMetadata metadata = buildMetadata(
                 traceId,
                 backendVersion,
                 responseTimeMs,
@@ -316,17 +316,17 @@ public class AiController {
 
         response.setMetadata(metadata);
 
-        ExplainEffectiveContext effectiveContext = buildEffectiveContext(
+        final ExplainEffectiveContext effectiveContext = buildEffectiveContext(
                 result,
                 supportedLanguage
         );
 
         response.setEffectiveContext(effectiveContext);
 
-        ExplainFileContext fileContext = buildFileContext(request, lineRange);
+        final ExplainFileContext fileContext = buildFileContext(request, lineRange);
         response.setFileContext(fileContext);
 
-        ExplainRequestContext requestContext = buildRequestContext(request);
+        final ExplainRequestContext requestContext = buildRequestContext(request);
         response.setRequestContext(requestContext);
 
         return response;
@@ -442,7 +442,7 @@ public class AiController {
             long responseTimeMs,
             Boolean retried
     ) {
-        ExplainMetadata metadata = new ExplainMetadata();
+        final ExplainMetadata metadata = new ExplainMetadata();
         metadata.setTraceId(traceId);
         metadata.setBackendVersion(backendVersion);
         metadata.setResponseTimeMs(responseTimeMs);
@@ -455,7 +455,7 @@ public class AiController {
             AiExplainResult result,
             boolean supportedLanguage
     ) {
-        ExplainEffectiveContext effectiveContext = new ExplainEffectiveContext();
+        final ExplainEffectiveContext effectiveContext = new ExplainEffectiveContext();
         effectiveContext.setMode(result.getMode());
         effectiveContext.setLanguage(result.getLanguage());
         effectiveContext.setSupportedLanguage(supportedLanguage);
@@ -467,7 +467,7 @@ public class AiController {
             ExplainRequest request,
             String lineRange
     ) {
-        ExplainFileContext fileContext = new ExplainFileContext();
+        final ExplainFileContext fileContext = new ExplainFileContext();
         fileContext.setFileName(request.getFileName());
         fileContext.setLineRange(lineRange);
         fileContext.setProjectName(request.getProjectName());
@@ -477,7 +477,7 @@ public class AiController {
     }
 
     private ExplainRequestContext buildRequestContext(ExplainRequest request) {
-        ExplainRequestContext requestContext = new ExplainRequestContext();
+        final ExplainRequestContext requestContext = new ExplainRequestContext();
         requestContext.setRequestLanguage(request.getLanguage());
         requestContext.setRequestMode(request.getMode());
         requestContext.setRequestFileName(request.getFileName());

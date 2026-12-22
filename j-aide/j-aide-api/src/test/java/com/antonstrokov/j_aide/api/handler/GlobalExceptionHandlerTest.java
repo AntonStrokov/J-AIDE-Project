@@ -11,13 +11,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 class GlobalExceptionHandlerTest {
     @Test
     void shouldReturnGenericMessageForUnexpectedException() {
-        GlobalExceptionHandler handler = new GlobalExceptionHandler();
-        ResponseEntity<ErrorResponse> response = handler.handleException(
+        final GlobalExceptionHandler handler = new GlobalExceptionHandler();
+        final ResponseEntity<ErrorResponse> response = handler.handleException(
                 new IllegalStateException("Test exception")
         );
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-        ErrorResponse body = response.getBody();
+        final ErrorResponse body = response.getBody();
         assertNotNull(body);
         assertEquals("An unexpected error occurred. Please try again.", body.getError());
     }

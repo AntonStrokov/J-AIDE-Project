@@ -47,27 +47,27 @@ public class HealthController {
 
     @GetMapping("/backend-info")
     public BackendInfoResponse backendInfo() {
-        BackendInfoResponse response = new BackendInfoResponse();
+        final BackendInfoResponse response = new BackendInfoResponse();
 
-        BackendMetadata metadata = buildBackendMetadata();
+        final BackendMetadata metadata = buildBackendMetadata();
         response.setMetadata(metadata);
 
-        BackendDefaults defaults = buildBackendDefaults();
+        final BackendDefaults defaults = buildBackendDefaults();
         response.setDefaults(defaults);
 
-        BackendLlmInfo llmInfo = buildBackendLlmInfo();
+        final BackendLlmInfo llmInfo = buildBackendLlmInfo();
         response.setLlmInfo(llmInfo);
 
-        BackendEndpoints endpoints = buildBackendEndpoints();
+        final BackendEndpoints endpoints = buildBackendEndpoints();
         response.setEndpoints(endpoints);
 
-        BackendCapabilities capabilities = buildBackendCapabilities();
+        final BackendCapabilities capabilities = buildBackendCapabilities();
         response.setCapabilities(capabilities);
 
-        AiProviderHealthResult healthResult =
+        final AiProviderHealthResult healthResult =
                 aiProviderHealthService.getHealthInfo();
 
-        BackendHealthInfo health = buildBackendHealthInfo(healthResult, false);
+        final BackendHealthInfo health = buildBackendHealthInfo(healthResult, false);
         response.setHealth(health);
 
         return response;
@@ -78,14 +78,14 @@ public class HealthController {
             @RequestParam(name = "diagnostics", defaultValue = "false")
             boolean includeDiagnostics
     ) {
-        AiProviderHealthResult healthResult =
+        final AiProviderHealthResult healthResult =
                 aiProviderHealthService.getSetupHealthInfo();
 
         return buildBackendHealthInfo(healthResult, includeDiagnostics);
     }
 
     private BackendMetadata buildBackendMetadata() {
-        BackendMetadata metadata = new BackendMetadata();
+        final BackendMetadata metadata = new BackendMetadata();
         metadata.setBackendName(appProperties.name());
         metadata.setBackendVersion(appProperties.version());
         metadata.setStatus("UP");
@@ -94,7 +94,7 @@ public class HealthController {
     }
 
     private BackendDefaults buildBackendDefaults() {
-        BackendDefaults defaults = new BackendDefaults();
+        final BackendDefaults defaults = new BackendDefaults();
         defaults.setDefaultMode(ExplainMode.SMART.name());
         defaults.setDefaultLanguage(SupportedLanguage.JAVA.name());
 
@@ -102,7 +102,7 @@ public class HealthController {
     }
 
     private BackendLlmInfo buildBackendLlmInfo() {
-        BackendLlmInfo llmInfo = new BackendLlmInfo();
+        final BackendLlmInfo llmInfo = new BackendLlmInfo();
         llmInfo.setLlmProvider("OLLAMA");
         llmInfo.setLlmModel(aiProperties.ollama().model());
 
@@ -110,7 +110,7 @@ public class HealthController {
     }
 
     private BackendEndpoints buildBackendEndpoints() {
-        BackendEndpoints endpoints = new BackendEndpoints();
+        final BackendEndpoints endpoints = new BackendEndpoints();
         endpoints.setExplainEndpoint("/ai/explain");
         endpoints.setImproveEndpoint("/ai/improve");
 
@@ -118,7 +118,7 @@ public class HealthController {
     }
 
     private BackendCapabilities buildBackendCapabilities() {
-        BackendCapabilities capabilities = new BackendCapabilities();
+        final BackendCapabilities capabilities = new BackendCapabilities();
 
         capabilities.setSupportedModes(Arrays.stream(ExplainMode.values())
                 .map(Enum::name)
@@ -139,7 +139,7 @@ public class HealthController {
             AiProviderHealthResult healthResult,
             boolean includeDiagnostics
     ) {
-        BackendHealthInfo health = new BackendHealthInfo();
+        final BackendHealthInfo health = new BackendHealthInfo();
 
         health.setBackendStatus(
                 BackendHealthStatus.valueOf(healthResult.backendStatus().name())
