@@ -9,24 +9,24 @@ public class JaideImprovementSemanticValidationServiceTest
         extends BasePlatformTestCase {
 
     public void testShouldConfirmRealJavaMethodRename() {
-        JaideImprovementSemanticValidationService service =
+        final JaideImprovementSemanticValidationService service =
                 new JaideImprovementSemanticValidationService();
 
-        String originalCode = """
+        final String originalCode = """
                 class Example {
                     void main() {
                     }
                 }
                 """;
 
-        String improvedCode = """
+        final String improvedCode = """
                 class Example {
                     void executeProgram() {
                     }
                 }
                 """;
 
-        JaideChangeVerificationResult result =
+        final JaideChangeVerificationResult result =
                 service.verifyJavaMethodRename(
                         getProject(),
                         originalCode,
@@ -42,10 +42,10 @@ public class JaideImprovementSemanticValidationServiceTest
     }
 
     public void testShouldRejectClaimedRenameWhenOriginalMethodStillExists() {
-        JaideImprovementSemanticValidationService service =
+        final JaideImprovementSemanticValidationService service =
                 new JaideImprovementSemanticValidationService();
 
-        String originalCode = """
+        final String originalCode = """
                 class Example {
                     void main() {
                         System.out.println("Hello");
@@ -53,7 +53,7 @@ public class JaideImprovementSemanticValidationServiceTest
                 }
                 """;
 
-        String improvedCode = """
+        final String improvedCode = """
                 class Example {
                     void main() {
                         System.out.println("Hello, world!");
@@ -61,7 +61,7 @@ public class JaideImprovementSemanticValidationServiceTest
                 }
                 """;
 
-        JaideChangeVerificationResult result =
+        final JaideChangeVerificationResult result =
                 service.verifyJavaMethodRename(
                         getProject(),
                         originalCode,
@@ -77,10 +77,10 @@ public class JaideImprovementSemanticValidationServiceTest
     }
 
     public void testShouldNotVerifyAmbiguousOverloadedMethodRename() {
-        JaideImprovementSemanticValidationService service =
+        final JaideImprovementSemanticValidationService service =
                 new JaideImprovementSemanticValidationService();
 
-        String originalCode = """
+        final String originalCode = """
                 class Example {
                     void main() {
                     }
@@ -90,7 +90,7 @@ public class JaideImprovementSemanticValidationServiceTest
                 }
                 """;
 
-        String improvedCode = """
+        final String improvedCode = """
                 class Example {
                     void executeProgram() {
                     }
@@ -100,7 +100,7 @@ public class JaideImprovementSemanticValidationServiceTest
                 }
                 """;
 
-        JaideChangeVerificationResult result =
+        final JaideChangeVerificationResult result =
                 service.verifyJavaMethodRename(
                         getProject(),
                         originalCode,
@@ -116,24 +116,24 @@ public class JaideImprovementSemanticValidationServiceTest
     }
 
     public void testShouldVerifySingleStructuredJavaMethodRenameFact() {
-        JaideImprovementSemanticValidationService service =
+        final JaideImprovementSemanticValidationService service =
                 new JaideImprovementSemanticValidationService();
 
-        String originalCode = """
+        final String originalCode = """
                 class Example {
                     void main() {
                     }
                 }
                 """;
 
-        String improvedCode = """
+        final String improvedCode = """
                 class Example {
                     void executeProgram() {
                     }
                 }
                 """;
 
-        JaideChangeVerificationResult result =
+        final JaideChangeVerificationResult result =
                 service.verifyJavaChangeFacts(
                         getProject(),
                         originalCode,
@@ -155,10 +155,10 @@ public class JaideImprovementSemanticValidationServiceTest
     }
 
     public void testShouldVerifyMultipleConsistentStructuredJavaMethodRenameFacts() {
-        JaideImprovementSemanticValidationService service =
+        final JaideImprovementSemanticValidationService service =
                 new JaideImprovementSemanticValidationService();
 
-        String originalCode = """
+        final String originalCode = """
                 class Example {
                     void main() {
                     }
@@ -169,7 +169,7 @@ public class JaideImprovementSemanticValidationServiceTest
                 }
                 """;
 
-        String improvedCode = """
+        final String improvedCode = """
                 class Example {
                     void executeProgram() {
                     }
@@ -180,7 +180,7 @@ public class JaideImprovementSemanticValidationServiceTest
                 }
                 """;
 
-        JaideChangeVerificationResult result =
+        final JaideChangeVerificationResult result =
                 service.verifyJavaChangeFacts(
                         getProject(),
                         originalCode,
@@ -208,10 +208,10 @@ public class JaideImprovementSemanticValidationServiceTest
     }
 
     public void testShouldReturnInconsistentWhenAnyStructuredFactIsInconsistent() {
-        JaideImprovementSemanticValidationService service =
+        final JaideImprovementSemanticValidationService service =
                 new JaideImprovementSemanticValidationService();
 
-        String originalCode = """
+        final String originalCode = """
                 class Example {
                     void main() {
                     }
@@ -222,7 +222,7 @@ public class JaideImprovementSemanticValidationServiceTest
                 }
                 """;
 
-        String improvedCode = """
+        final String improvedCode = """
                 class Example {
                     void executeProgram() {
                     }
@@ -233,7 +233,7 @@ public class JaideImprovementSemanticValidationServiceTest
                 }
                 """;
 
-        JaideChangeVerificationResult result =
+        final JaideChangeVerificationResult result =
                 service.verifyJavaChangeFacts(
                         getProject(),
                         originalCode,
@@ -261,24 +261,24 @@ public class JaideImprovementSemanticValidationServiceTest
     }
 
     public void testShouldNotVerifyUnsupportedStructuredChangeFact() {
-        JaideImprovementSemanticValidationService service =
+        final JaideImprovementSemanticValidationService service =
                 new JaideImprovementSemanticValidationService();
 
-        String originalCode = """
+        final String originalCode = """
                 class Example {
                     void main() {
                     }
                 }
                 """;
 
-        String improvedCode = """
+        final String improvedCode = """
                 class Example {
                     void executeProgram() {
                     }
                 }
                 """;
 
-        JaideChangeVerificationResult result =
+        final JaideChangeVerificationResult result =
                 service.verifyJavaChangeFacts(
                         getProject(),
                         originalCode,
@@ -300,17 +300,17 @@ public class JaideImprovementSemanticValidationServiceTest
     }
 
     public void testShouldNotVerifyMissingStructuredChangeFacts() {
-        JaideImprovementSemanticValidationService service =
+        final JaideImprovementSemanticValidationService service =
                 new JaideImprovementSemanticValidationService();
 
-        String originalCode = """
+        final String originalCode = """
                 class Example {
                     void main() {
                     }
                 }
                 """;
 
-        String improvedCode = """
+        final String improvedCode = """
                 class Example {
                     void executeProgram() {
                     }

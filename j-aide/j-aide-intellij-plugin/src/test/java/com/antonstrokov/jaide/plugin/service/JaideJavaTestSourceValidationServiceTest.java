@@ -16,10 +16,10 @@ class JaideJavaTestSourceValidationServiceTest
 
     @Test
     void shouldDetectJavaSyntaxError() {
-        JaideJavaTestSourceValidationService validationService =
+        final JaideJavaTestSourceValidationService validationService =
                 new JaideJavaTestSourceValidationService();
 
-        String testCode = """
+        final String testCode = """
                 class CalculatorTest {
                     void shouldAdd() {
                         int result =
@@ -37,10 +37,10 @@ class JaideJavaTestSourceValidationServiceTest
 
     @Test
     void shouldAcceptSyntacticallyValidJavaSource() {
-        JaideJavaTestSourceValidationService validationService =
+        final JaideJavaTestSourceValidationService validationService =
                 new JaideJavaTestSourceValidationService();
 
-        String testCode = """
+        final String testCode = """
                 class CalculatorTest {
                     void shouldAdd() {
                         int result = 2 + 2;
@@ -58,10 +58,10 @@ class JaideJavaTestSourceValidationServiceTest
 
     @Test
     void shouldRejectJavaSourceWithoutTopLevelTypeDeclaration() {
-        JaideJavaTestSourceValidationService validationService =
+        final JaideJavaTestSourceValidationService validationService =
                 new JaideJavaTestSourceValidationService();
 
-        String testCode = """
+        final String testCode = """
                 package com.example;
 
                 import org.junit.jupiter.api.Test;
@@ -77,10 +77,10 @@ class JaideJavaTestSourceValidationServiceTest
 
     @Test
     void shouldDetectTopLevelTypeDeclaration() {
-        JaideJavaTestSourceValidationService validationService =
+        final JaideJavaTestSourceValidationService validationService =
                 new JaideJavaTestSourceValidationService();
 
-        String testCode = """
+        final String testCode = """
                 import org.junit.jupiter.api.Test;
 
                 class CalculatorTest {

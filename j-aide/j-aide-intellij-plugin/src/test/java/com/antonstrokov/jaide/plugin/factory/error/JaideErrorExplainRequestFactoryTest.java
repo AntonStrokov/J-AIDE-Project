@@ -15,7 +15,7 @@ class JaideErrorExplainRequestFactoryTest {
 
     @Test
     void shouldPreserveSourceMetadataForEditorSelection() {
-        JaideRuntimeErrorInput input = new JaideRuntimeErrorInput(
+        final JaideRuntimeErrorInput input = new JaideRuntimeErrorInput(
                 "java.lang.NullPointerException",
                 "Example.java",
                 10,
@@ -26,7 +26,7 @@ class JaideErrorExplainRequestFactoryTest {
                 JaideRuntimeErrorInputSource.EDITOR_SELECTION
         );
 
-        JaideErrorExplainRequest request = factory.create(input);
+        final JaideErrorExplainRequest request = factory.create(input);
 
         assertEquals("Example.java", request.fileName());
         assertEquals(10, request.lineStart());
@@ -36,7 +36,7 @@ class JaideErrorExplainRequestFactoryTest {
 
     @Test
     void shouldOmitSourceMetadataForConsoleSelection() {
-        JaideRuntimeErrorInput input = new JaideRuntimeErrorInput(
+        final JaideRuntimeErrorInput input = new JaideRuntimeErrorInput(
                 "java.lang.NullPointerException",
                 null,
                 1,
@@ -47,7 +47,7 @@ class JaideErrorExplainRequestFactoryTest {
                 JaideRuntimeErrorInputSource.CONSOLE_SELECTION
         );
 
-        JaideErrorExplainRequest request = factory.create(input);
+        final JaideErrorExplainRequest request = factory.create(input);
 
         assertNull(request.fileName());
         assertNull(request.lineStart());

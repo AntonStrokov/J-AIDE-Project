@@ -10,8 +10,8 @@ class JaideImprovementValidationServiceTest {
 
     @Test
     void shouldTreatDifferentLineEndingsAsNoOpImprovement() {
-        String originalCode = "class Example {\r\n    void run() {}\r\n}";
-        String improvedCode = "class Example {\n    void run() {}\n}";
+        final String originalCode = "class Example {\r\n    void run() {}\r\n}";
+        final String improvedCode = "class Example {\n    void run() {}\n}";
 
         assertTrue(validationService.isNoOpImprovement(originalCode, improvedCode));
     }

@@ -21,16 +21,16 @@ class JaideAiSetupCheckServiceTest {
 
     @Test
     void shouldNotReportResultConsumerFailureAsBackendFailure() {
-        JaideHealthResponse response = new JaideHealthResponse(
+        final JaideHealthResponse response = new JaideHealthResponse(
                 null, null, null,
                 null, 0L, "Test response",
                 null, null
         );
-        IllegalStateException uiFailure =
+        final IllegalStateException uiFailure =
                 new IllegalStateException("Preview update failed");
-        AtomicInteger backendErrorCount = new AtomicInteger();
+        final AtomicInteger backendErrorCount = new AtomicInteger();
 
-        IllegalStateException thrown = assertThrows(
+        final IllegalStateException thrown = assertThrows(
                 IllegalStateException.class,
                 () -> service.runCheck(
                         () -> response,
@@ -47,8 +47,8 @@ class JaideAiSetupCheckServiceTest {
 
     @Test
     void shouldReportBackendFailureWithoutUpdatingResult() {
-        AtomicInteger resultCount = new AtomicInteger();
-        List<String> errorMessages = new ArrayList<>();
+        final AtomicInteger resultCount = new AtomicInteger();
+        final List<String> errorMessages = new ArrayList<>();
 
         service.runCheck(
                 () -> {
@@ -65,8 +65,8 @@ class JaideAiSetupCheckServiceTest {
 
     @Test
     void shouldReportBackendTimeoutWithoutUpdatingResult() {
-        AtomicInteger resultCount = new AtomicInteger();
-        List<String> errorMessages = new ArrayList<>();
+        final AtomicInteger resultCount = new AtomicInteger();
+        final List<String> errorMessages = new ArrayList<>();
 
         service.runCheck(
                 () -> {

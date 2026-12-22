@@ -14,7 +14,7 @@ class JaideBackendTestGenerationRequestFactoryTest {
 
     @Test
     void shouldUseResolvedKotlinLanguage() {
-        JaideTestGenerationRequest request = new JaideTestGenerationRequest(
+        final JaideTestGenerationRequest request = new JaideTestGenerationRequest(
                 "fun calculate(): Int = 42",
                 "",
                 "",
@@ -28,14 +28,14 @@ class JaideBackendTestGenerationRequestFactoryTest {
                 "2026.2"
         );
 
-        JaideBackendTestGenerationRequest backendRequest = factory.create(request);
+        final JaideBackendTestGenerationRequest backendRequest = factory.create(request);
 
         assertEquals("kotlin", backendRequest.language());
     }
 
     @Test
     void shouldUseResolvedJavaLanguage() {
-        JaideTestGenerationRequest request = new JaideTestGenerationRequest(
+        final JaideTestGenerationRequest request = new JaideTestGenerationRequest(
                 "class Example {}",
                 "",
                 "",
@@ -49,20 +49,20 @@ class JaideBackendTestGenerationRequestFactoryTest {
                 "2026.2"
         );
 
-        JaideBackendTestGenerationRequest backendRequest = factory.create(request);
+        final JaideBackendTestGenerationRequest backendRequest = factory.create(request);
 
         assertEquals("java", backendRequest.language());
     }
 
     @Test
     void shouldPassSurroundingContextToBackendRequest() {
-        String surroundingContext = """
+        final String surroundingContext = """
                 class Calculator {
                     <SELECTED_CODE>
                 }
                 """;
 
-        JaideTestGenerationRequest request = new JaideTestGenerationRequest(
+        final JaideTestGenerationRequest request = new JaideTestGenerationRequest(
                 "fun add(a: Int, b: Int): Int = a + b",
                 "",
                 surroundingContext,
@@ -76,20 +76,20 @@ class JaideBackendTestGenerationRequestFactoryTest {
                 "2026.2"
         );
 
-        JaideBackendTestGenerationRequest backendRequest = factory.create(request);
+        final JaideBackendTestGenerationRequest backendRequest = factory.create(request);
 
         assertEquals(surroundingContext, backendRequest.surroundingContext());
     }
 
     @Test
     void shouldPassStructuralContextToBackendRequest() {
-        String structuralContext = """
+        final String structuralContext = """
                 package com.example
                 import com.example.api.CustomPayload
                 class Calculator
                 """;
 
-        JaideTestGenerationRequest request = new JaideTestGenerationRequest(
+        final JaideTestGenerationRequest request = new JaideTestGenerationRequest(
                 "fun add(a: Int, b: Int): Int = a + b",
                 structuralContext,
                 "",
@@ -103,7 +103,7 @@ class JaideBackendTestGenerationRequestFactoryTest {
                 "2026.2"
         );
 
-        JaideBackendTestGenerationRequest backendRequest = factory.create(request);
+        final JaideBackendTestGenerationRequest backendRequest = factory.create(request);
 
         assertEquals(structuralContext, backendRequest.structuralContext());
     }

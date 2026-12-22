@@ -10,14 +10,14 @@ class JaideErrorMessageBuilderTest {
 
     @Test
     void shouldShowRequestIdOnSeparateLineWhenPresent() {
-        var exception = new JaideBackendException(400, "{\"error\":\"Code is empty\"}", "test-trace-id");
+        final var exception = new JaideBackendException(400, "{\"error\":\"Code is empty\"}", "test-trace-id");
 
         assertEquals("J-Aide request failed: Code is empty\nRequest ID: test-trace-id", builder.build(exception));
     }
 
     @Test
     void shouldKeepOriginalMessageWhenRequestIdIsMissing() {
-        var exception = new JaideBackendException(400, "{\"error\":\"Code is empty\"}");
+        final var exception = new JaideBackendException(400, "{\"error\":\"Code is empty\"}");
 
         assertEquals("J-Aide request failed: Code is empty", builder.build(exception));
     }

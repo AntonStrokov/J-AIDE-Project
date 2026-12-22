@@ -13,7 +13,7 @@ class JaideTestGenerationRequestFactoryTest {
 
     @Test
     void shouldUseProvidedStructuralContext() {
-        JaideEditorContext context = new JaideEditorContext(
+        final JaideEditorContext context = new JaideEditorContext(
                 "fun add(a: Int, b: Int): Int = a + b",
                 "Calculator.kt",
                 "kotlin",
@@ -27,12 +27,12 @@ class JaideTestGenerationRequestFactoryTest {
                 null
         );
 
-        String structuralContext = """
+        final String structuralContext = """
                 package com.example
                 class Calculator
                 """;
 
-        JaideTestGenerationRequest request =
+        final JaideTestGenerationRequest request =
                 factory.create(context, structuralContext);
 
         assertEquals(structuralContext, request.structuralContext());

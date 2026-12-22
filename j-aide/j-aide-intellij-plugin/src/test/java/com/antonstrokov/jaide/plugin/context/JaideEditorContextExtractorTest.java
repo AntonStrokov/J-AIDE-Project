@@ -34,22 +34,22 @@ class JaideEditorContextExtractorTest
     @Test
     void shouldExcludeNextLineWhenSelectionEndsAtItsStart() {
         EdtTestUtil.runInEdtAndWait(() -> {
-            PsiFile psiFile = getFixture().configureByText(
+            final PsiFile psiFile = getFixture().configureByText(
                     "Example.java",
                     SOURCE
             );
-            Editor editor = getFixture().getEditor();
-            Document document = editor.getDocument();
+            final Editor editor = getFixture().getEditor();
+            final Document document = editor.getDocument();
 
-            int selectionStart = document.getLineStartOffset(1);
-            int selectionEnd = document.getLineStartOffset(2);
+            final int selectionStart = document.getLineStartOffset(1);
+            final int selectionEnd = document.getLineStartOffset(2);
 
             editor.getSelectionModel().setSelection(
                     selectionStart,
                     selectionEnd
             );
 
-            JaideEditorContext context = extractContext(editor, psiFile);
+            final JaideEditorContext context = extractContext(editor, psiFile);
 
             assertNotNull(context);
             assertEquals("    int value = 1;\n", context.selectedCode());
@@ -64,22 +64,22 @@ class JaideEditorContextExtractorTest
     @Test
     void shouldKeepEndLineWhenSelectionEndsBeforeLineBreak() {
         EdtTestUtil.runInEdtAndWait(() -> {
-            PsiFile psiFile = getFixture().configureByText(
+            final PsiFile psiFile = getFixture().configureByText(
                     "Example.java",
                     SOURCE
             );
-            Editor editor = getFixture().getEditor();
-            Document document = editor.getDocument();
+            final Editor editor = getFixture().getEditor();
+            final Document document = editor.getDocument();
 
-            int selectionStart = document.getLineStartOffset(1);
-            int selectionEnd = document.getLineEndOffset(1);
+            final int selectionStart = document.getLineStartOffset(1);
+            final int selectionEnd = document.getLineEndOffset(1);
 
             editor.getSelectionModel().setSelection(
                     selectionStart,
                     selectionEnd
             );
 
-            JaideEditorContext context = extractContext(editor, psiFile);
+            final JaideEditorContext context = extractContext(editor, psiFile);
 
             assertNotNull(context);
             assertEquals("    int value = 1;", context.selectedCode());
@@ -91,22 +91,22 @@ class JaideEditorContextExtractorTest
     @Test
     void shouldIncludeNextLineWhenItsFirstCharacterIsSelected() {
         EdtTestUtil.runInEdtAndWait(() -> {
-            PsiFile psiFile = getFixture().configureByText(
+            final PsiFile psiFile = getFixture().configureByText(
                     "Example.java",
                     SOURCE
             );
-            Editor editor = getFixture().getEditor();
-            Document document = editor.getDocument();
+            final Editor editor = getFixture().getEditor();
+            final Document document = editor.getDocument();
 
-            int selectionStart = document.getLineStartOffset(1);
-            int selectionEnd = document.getLineStartOffset(2) + 1;
+            final int selectionStart = document.getLineStartOffset(1);
+            final int selectionEnd = document.getLineStartOffset(2) + 1;
 
             editor.getSelectionModel().setSelection(
                     selectionStart,
                     selectionEnd
             );
 
-            JaideEditorContext context = extractContext(editor, psiFile);
+            final JaideEditorContext context = extractContext(editor, psiFile);
 
             assertNotNull(context);
             assertEquals("    int value = 1;\n}", context.selectedCode());
@@ -119,14 +119,14 @@ class JaideEditorContextExtractorTest
             Editor editor,
             PsiFile psiFile
     ) {
-        DataContext dataContext = SimpleDataContext.builder()
+        final DataContext dataContext = SimpleDataContext.builder()
                 .add(CommonDataKeys.PROJECT, getFixture().getProject())
                 .add(CommonDataKeys.EDITOR, editor)
                 .add(CommonDataKeys.VIRTUAL_FILE, psiFile.getVirtualFile())
                 .add(CommonDataKeys.PSI_FILE, psiFile)
                 .build();
 
-        AnActionEvent event = AnActionEvent.createEvent(
+        final AnActionEvent event = AnActionEvent.createEvent(
                 dataContext,
                 null,
                 ActionPlaces.UNKNOWN,

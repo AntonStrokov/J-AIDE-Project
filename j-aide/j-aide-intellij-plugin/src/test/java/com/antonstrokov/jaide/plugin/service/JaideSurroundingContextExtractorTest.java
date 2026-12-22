@@ -11,7 +11,7 @@ class JaideSurroundingContextExtractorTest {
 
     @Test
     void shouldExtractContextAroundSelectionWithoutDuplicatingSelectedCode() {
-        String documentText = """
+        final String documentText = """
                 class Calculator {
                     fun add(a: Int, b: Int): Int {
                         return a + b
@@ -19,22 +19,22 @@ class JaideSurroundingContextExtractorTest {
                 }
                 """;
 
-        String selectedCode = """
+        final String selectedCode = """
                 fun add(a: Int, b: Int): Int {
                         return a + b
                     }""";
 
-        int selectionStart = documentText.indexOf(selectedCode);
-        int selectionEnd = selectionStart + selectedCode.length();
+        final int selectionStart = documentText.indexOf(selectedCode);
+        final int selectionEnd = selectionStart + selectedCode.length();
 
-        String surroundingContext = extractor.extract(
+        final String surroundingContext = extractor.extract(
                 documentText,
                 selectionStart,
                 selectionEnd,
                 2000
         );
 
-        String expected = documentText.substring(0, selectionStart)
+        final String expected = documentText.substring(0, selectionStart)
                 + "<SELECTED_CODE>"
                 + documentText.substring(selectionEnd);
 
@@ -43,15 +43,15 @@ class JaideSurroundingContextExtractorTest {
 
     @Test
     void shouldLimitContextAroundSelection() {
-        String documentText =
+        final String documentText =
                 "0123456789" +
                         "SELECTED" +
                         "abcdefghij";
 
-        int selectionStart = documentText.indexOf("SELECTED");
-        int selectionEnd = selectionStart + "SELECTED".length();
+        final int selectionStart = documentText.indexOf("SELECTED");
+        final int selectionEnd = selectionStart + "SELECTED".length();
 
-        String surroundingContext = extractor.extract(
+        final String surroundingContext = extractor.extract(
                 documentText,
                 selectionStart,
                 selectionEnd,
@@ -63,12 +63,12 @@ class JaideSurroundingContextExtractorTest {
 
     @Test
     void shouldReturnEmptyContextWhenWholeDocumentIsSelected() {
-        String documentText = """
+        final String documentText = """
                 class Calculator {
                 }
                 """;
 
-        String surroundingContext = extractor.extract(
+        final String surroundingContext = extractor.extract(
                 documentText,
                 0,
                 documentText.length(),

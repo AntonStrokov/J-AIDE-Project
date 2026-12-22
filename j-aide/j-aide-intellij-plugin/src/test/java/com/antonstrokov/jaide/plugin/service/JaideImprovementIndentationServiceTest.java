@@ -12,13 +12,13 @@ class JaideImprovementIndentationServiceTest {
 
     @Test
     void restoresIndentationOfSelectedMethodAndPreservesLineEndings() {
-        String original = "    void x() {\r\n"
+        final String original = "    void x() {\r\n"
                 + "        System.out.println(\"Hello\");\r\n"
                 + "    }";
-        String proposed = "void printGreeting() {\r\n"
+        final String proposed = "void printGreeting() {\r\n"
                 + "    System.out.println(\"Hello\");\r\n"
                 + "}";
-        String expected = "    void printGreeting() {\r\n"
+        final String expected = "    void printGreeting() {\r\n"
                 + "        System.out.println(\"Hello\");\r\n"
                 + "    }";
 
@@ -27,10 +27,10 @@ class JaideImprovementIndentationServiceTest {
 
     @Test
     void leavesAlreadyAlignedCodeUnchanged() {
-        String original = "    void x() {\n"
+        final String original = "    void x() {\n"
                 + "        System.out.println(\"Hello\");\n"
                 + "    }";
-        String proposed = "    void printGreeting() {\n"
+        final String proposed = "    void printGreeting() {\n"
                 + "        System.out.println(\"Hello\");\n"
                 + "    }";
 
@@ -39,14 +39,14 @@ class JaideImprovementIndentationServiceTest {
 
     @Test
     void treatsOnlyRemovedCommonIndentationAsNoOp() {
-        String original = "    void x() {\n"
+        final String original = "    void x() {\n"
                 + "        System.out.println(\"Hello\");\n"
                 + "    }";
-        String proposed = "void x() {\n"
+        final String proposed = "void x() {\n"
                 + "    System.out.println(\"Hello\");\n"
                 + "}";
 
-        String aligned = service.alignWithSelection(original, proposed);
+        final String aligned = service.alignWithSelection(original, proposed);
 
         assertTrue(new JaideImprovementValidationService()
                 .isNoOpImprovement(original, aligned));

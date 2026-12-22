@@ -18,10 +18,10 @@ class JaideTestGenerationSourceValidationServiceTest
 
     @Test
     void shouldDetectSyntaxErrorsForJavaGeneratedTests() {
-        JaideTestGenerationSourceValidationService validationService =
+        final JaideTestGenerationSourceValidationService validationService =
                 new JaideTestGenerationSourceValidationService();
 
-        String testCode = """
+        final String testCode = """
                 class CalculatorTest {
                     void shouldAdd() {
                         int result =
@@ -40,10 +40,10 @@ class JaideTestGenerationSourceValidationServiceTest
 
     @Test
     void shouldNotHardBlockUnsupportedLanguageWithJavaParser() {
-        JaideTestGenerationSourceValidationService validationService =
+        final JaideTestGenerationSourceValidationService validationService =
                 new JaideTestGenerationSourceValidationService();
 
-        String testCode = """
+        final String testCode = """
                 class CalculatorTest {
                     fun shouldAdd( {
                 }
@@ -60,10 +60,10 @@ class JaideTestGenerationSourceValidationServiceTest
 
     @Test
     void shouldDetectMissingTopLevelTypeForJavaGeneratedTests() {
-        JaideTestGenerationSourceValidationService validationService =
+        final JaideTestGenerationSourceValidationService validationService =
                 new JaideTestGenerationSourceValidationService();
 
-        String testCode = """
+        final String testCode = """
                 package com.example;
 
                 import org.junit.jupiter.api.Test;
@@ -80,7 +80,7 @@ class JaideTestGenerationSourceValidationServiceTest
 
     @Test
     void shouldDetectUnresolvedSelectedClassReferenceInGeneratedJavaTest() {
-        String source = """
+        final String source = """
                 package com.example;
 
                 class Calculator {
@@ -90,17 +90,17 @@ class JaideTestGenerationSourceValidationServiceTest
                 }
                 """;
 
-        PsiFile sourceFile = getFixture().configureByText(
+        final PsiFile sourceFile = getFixture().configureByText(
                 "Calculator.java",
                 source
         );
 
-        Document sourceDocument = getFixture().getDocument(sourceFile);
+        final Document sourceDocument = getFixture().getDocument(sourceFile);
 
-        int selectionStart =
+        final int selectionStart =
                 source.indexOf("int add(int a, int b)");
 
-        String testCode = """
+        final String testCode = """
                 package com.tests;
 
                 class CalculatorTest {
@@ -110,7 +110,7 @@ class JaideTestGenerationSourceValidationServiceTest
                 }
                 """;
 
-        JaideTestGenerationSourceValidationService validationService =
+        final JaideTestGenerationSourceValidationService validationService =
                 new JaideTestGenerationSourceValidationService();
 
         assertTrue(
@@ -126,7 +126,7 @@ class JaideTestGenerationSourceValidationServiceTest
 
     @Test
     void shouldAcceptResolvedSelectedClassReferenceInGeneratedJavaTest() {
-        String source = """
+        final String source = """
                 package com.example;
 
                 public class Calculator {
@@ -136,17 +136,17 @@ class JaideTestGenerationSourceValidationServiceTest
                 }
                 """;
 
-        PsiFile sourceFile = getFixture().configureByText(
+        final PsiFile sourceFile = getFixture().configureByText(
                 "Calculator.java",
                 source
         );
 
-        Document sourceDocument = getFixture().getDocument(sourceFile);
+        final Document sourceDocument = getFixture().getDocument(sourceFile);
 
-        int selectionStart =
+        final int selectionStart =
                 source.indexOf("public int add(int a, int b)");
 
-        String testCode = """
+        final String testCode = """
                 package com.tests;
 
                 import com.example.Calculator;
@@ -158,7 +158,7 @@ class JaideTestGenerationSourceValidationServiceTest
                 }
                 """;
 
-        JaideTestGenerationSourceValidationService validationService =
+        final JaideTestGenerationSourceValidationService validationService =
                 new JaideTestGenerationSourceValidationService();
 
         assertFalse(
@@ -174,7 +174,7 @@ class JaideTestGenerationSourceValidationServiceTest
 
     @Test
     void shouldNotRejectGeneratedJavaTestWithoutSelectedClassReference() {
-        String source = """
+        final String source = """
                 package com.example;
 
                 class Calculator {
@@ -184,17 +184,17 @@ class JaideTestGenerationSourceValidationServiceTest
                 }
                 """;
 
-        PsiFile sourceFile = getFixture().configureByText(
+        final PsiFile sourceFile = getFixture().configureByText(
                 "Calculator.java",
                 source
         );
 
-        Document sourceDocument = getFixture().getDocument(sourceFile);
+        final Document sourceDocument = getFixture().getDocument(sourceFile);
 
-        int selectionStart =
+        final int selectionStart =
                 source.indexOf("int add(int a, int b)");
 
-        String testCode = """
+        final String testCode = """
                 package com.tests;
 
                 class CalculatorTest {
@@ -203,7 +203,7 @@ class JaideTestGenerationSourceValidationServiceTest
                 }
                 """;
 
-        JaideTestGenerationSourceValidationService validationService =
+        final JaideTestGenerationSourceValidationService validationService =
                 new JaideTestGenerationSourceValidationService();
 
         assertFalse(
@@ -219,7 +219,7 @@ class JaideTestGenerationSourceValidationServiceTest
 
     @Test
     void shouldDetectSelectedClassReferenceResolvedToDifferentClass() {
-        String source = """
+        final String source = """
                 package com.example;
 
                 class Calculator {
@@ -229,17 +229,17 @@ class JaideTestGenerationSourceValidationServiceTest
                 }
                 """;
 
-        PsiFile sourceFile = getFixture().configureByText(
+        final PsiFile sourceFile = getFixture().configureByText(
                 "Calculator.java",
                 source
         );
 
-        Document sourceDocument = getFixture().getDocument(sourceFile);
+        final Document sourceDocument = getFixture().getDocument(sourceFile);
 
-        int selectionStart =
+        final int selectionStart =
                 source.indexOf("int add(int a, int b)");
 
-        String testCode = """
+        final String testCode = """
                 package com.tests;
 
                 class CalculatorTest {
@@ -252,7 +252,7 @@ class JaideTestGenerationSourceValidationServiceTest
                 }
                 """;
 
-        JaideTestGenerationSourceValidationService validationService =
+        final JaideTestGenerationSourceValidationService validationService =
                 new JaideTestGenerationSourceValidationService();
 
         assertTrue(
@@ -268,7 +268,7 @@ class JaideTestGenerationSourceValidationServiceTest
 
     @Test
     void shouldAcceptSameClassReferenceForMethodAndClassSelection() {
-        String source = """
+        final String source = """
                 package com.example;
 
                 public class Calculator {
@@ -279,13 +279,13 @@ class JaideTestGenerationSourceValidationServiceTest
                 """;
 
         getFixture().addFileToProject("com/example/Calculator.java", source);
-        PsiFile sourceFile = getFixture().configureFromTempProjectFile(
+        final PsiFile sourceFile = getFixture().configureFromTempProjectFile(
                 "com/example/Calculator.java"
         );
 
-        Document sourceDocument = getFixture().getDocument(sourceFile);
+        final Document sourceDocument = getFixture().getDocument(sourceFile);
 
-        String testCode = """
+        final String testCode = """
                 package com.example;
 
                 class CalculatorTest {
@@ -296,7 +296,7 @@ class JaideTestGenerationSourceValidationServiceTest
                 }
                 """;
 
-        JaideTestGenerationSourceValidationService validationService =
+        final JaideTestGenerationSourceValidationService validationService =
                 new JaideTestGenerationSourceValidationService();
 
         assertFalse(

@@ -23,7 +23,7 @@ class JaideAiHealthGuidanceBuilderTest {
 
     @Test
     void shouldBuildCommandForConfiguredModelRegardlessOfMessageWording() {
-        JaideHealthResponse response = new JaideHealthResponse(
+        final JaideHealthResponse response = new JaideHealthResponse(
                 READY,
                 READY,
                 FAILED,
@@ -34,7 +34,7 @@ class JaideAiHealthGuidanceBuilderTest {
                 MODEL
         );
 
-        String guidance = guidanceBuilder.build(response);
+        final String guidance = guidanceBuilder.build(response);
 
         assertNotNull(guidance);
         assertTrue(guidance.contains("ollama pull " + MODEL));
@@ -43,7 +43,7 @@ class JaideAiHealthGuidanceBuilderTest {
 
     @Test
     void shouldNotOfferDownloadAfterTrialFailure() {
-        JaideHealthResponse response = healthResponse(
+        final JaideHealthResponse response = healthResponse(
                 READY,
                 READY,
                 FAILED,
@@ -56,7 +56,7 @@ class JaideAiHealthGuidanceBuilderTest {
 
     @Test
     void shouldNotOfferDownloadForOtherOrMissingDiagnosticCodes() {
-        String[] diagnosticCodes = {
+        final String[] diagnosticCodes = {
                 null,
                 "NONE",
                 "PROVIDER_UNREACHABLE",
@@ -65,7 +65,7 @@ class JaideAiHealthGuidanceBuilderTest {
         };
 
         for (String diagnosticCode : diagnosticCodes) {
-            JaideHealthResponse response = healthResponse(
+            final JaideHealthResponse response = healthResponse(
                     READY,
                     READY,
                     FAILED,
@@ -82,10 +82,10 @@ class JaideAiHealthGuidanceBuilderTest {
 
     @Test
     void shouldExplainMissingModelNameWithoutInventingCommand() {
-        String[] modelNames = {null, "", " "};
+        final String[] modelNames = {null, "", " "};
 
         for (String modelName : modelNames) {
-            JaideHealthResponse response = healthResponse(
+            final JaideHealthResponse response = healthResponse(
                     READY,
                     READY,
                     FAILED,
@@ -93,7 +93,7 @@ class JaideAiHealthGuidanceBuilderTest {
                     modelName
             );
 
-            String guidance = guidanceBuilder.build(response);
+            final String guidance = guidanceBuilder.build(response);
 
             assertNotNull(guidance);
             assertTrue(guidance.contains("backend configuration"));
@@ -103,7 +103,7 @@ class JaideAiHealthGuidanceBuilderTest {
 
     @Test
     void shouldNotOfferDownloadForContradictoryStatuses() {
-        List<JaideHealthResponse> responses = List.of(
+        final List<JaideHealthResponse> responses = List.of(
                 healthResponse(FAILED, READY, FAILED, "MODEL_NOT_FOUND", MODEL),
                 healthResponse(READY, FAILED, FAILED, "MODEL_NOT_FOUND", MODEL),
                 healthResponse(READY, READY, READY, "MODEL_NOT_FOUND", MODEL),
@@ -125,7 +125,7 @@ class JaideAiHealthGuidanceBuilderTest {
 
     @Test
     void shouldBuildProviderGuidanceRegardlessOfMessageWording() {
-        JaideHealthResponse response = new JaideHealthResponse(
+        final JaideHealthResponse response = new JaideHealthResponse(
                 READY,
                 FAILED,
                 UNKNOWN,
@@ -136,7 +136,7 @@ class JaideAiHealthGuidanceBuilderTest {
                 MODEL
         );
 
-        String guidance = guidanceBuilder.build(response);
+        final String guidance = guidanceBuilder.build(response);
 
         assertNotNull(guidance);
         assertTrue(guidance.contains("Ollama"));
@@ -147,9 +147,9 @@ class JaideAiHealthGuidanceBuilderTest {
 
     @Test
     void shouldNotGuideProviderRecoveryForContradictoryStatuses() {
-        String code = "PROVIDER_UNREACHABLE";
+        final String code = "PROVIDER_UNREACHABLE";
 
-        List<JaideHealthResponse> responses = List.of(
+        final List<JaideHealthResponse> responses = List.of(
                 healthResponse(FAILED, FAILED, UNKNOWN, code, MODEL),
                 healthResponse(READY, READY, UNKNOWN, code, MODEL),
                 healthResponse(READY, FAILED, READY, code, MODEL),
@@ -169,7 +169,7 @@ class JaideAiHealthGuidanceBuilderTest {
 
     @Test
     void shouldNotGuideProviderRecoveryWithoutMatchingDiagnosticCode() {
-        String[] diagnosticCodes = {
+        final String[] diagnosticCodes = {
                 null,
                 "",
                 "NONE",
@@ -180,7 +180,7 @@ class JaideAiHealthGuidanceBuilderTest {
         };
 
         for (String diagnosticCode : diagnosticCodes) {
-            JaideHealthResponse response = healthResponse(
+            final JaideHealthResponse response = healthResponse(
                     READY,
                     FAILED,
                     UNKNOWN,
@@ -197,7 +197,7 @@ class JaideAiHealthGuidanceBuilderTest {
 
     @Test
     void shouldBuildHttpErrorGuidanceRegardlessOfMessageWording() {
-        JaideHealthResponse response = new JaideHealthResponse(
+        final JaideHealthResponse response = new JaideHealthResponse(
                 READY,
                 FAILED,
                 UNKNOWN,
@@ -208,7 +208,7 @@ class JaideAiHealthGuidanceBuilderTest {
                 MODEL
         );
 
-        String guidance = guidanceBuilder.build(response);
+        final String guidance = guidanceBuilder.build(response);
 
         assertNotNull(guidance);
         assertTrue(guidance.contains("HTTP"));
@@ -220,9 +220,9 @@ class JaideAiHealthGuidanceBuilderTest {
 
     @Test
     void shouldNotGuideHttpErrorForContradictoryStatuses() {
-        String code = "PROVIDER_HTTP_ERROR";
+        final String code = "PROVIDER_HTTP_ERROR";
 
-        List<JaideHealthResponse> responses = List.of(
+        final List<JaideHealthResponse> responses = List.of(
                 healthResponse(FAILED, FAILED, UNKNOWN, code, MODEL),
                 healthResponse(READY, READY, UNKNOWN, code, MODEL),
                 healthResponse(READY, FAILED, READY, code, MODEL),

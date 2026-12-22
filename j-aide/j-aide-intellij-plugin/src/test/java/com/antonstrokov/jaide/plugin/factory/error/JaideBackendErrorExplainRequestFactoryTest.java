@@ -12,7 +12,7 @@ class JaideBackendErrorExplainRequestFactoryTest {
 
     @Test
     void shouldResolveLanguageFromFileName() {
-        JaideErrorExplainRequest request = new JaideErrorExplainRequest(
+        final JaideErrorExplainRequest request = new JaideErrorExplainRequest(
                 "java.lang.IllegalStateException",
                 "runtime_error",
                 null,
@@ -26,14 +26,14 @@ class JaideBackendErrorExplainRequestFactoryTest {
                 "demo-module"
         );
 
-        JaideErrorExplainRequest backendRequest = factory.create(request);
+        final JaideErrorExplainRequest backendRequest = factory.create(request);
 
         assertEquals("kotlin", backendRequest.language());
     }
 
     @Test
     void shouldUsePlainTextWhenFileNameIsMissing() {
-        JaideErrorExplainRequest request = new JaideErrorExplainRequest(
+        final JaideErrorExplainRequest request = new JaideErrorExplainRequest(
                 "Connection refused",
                 "runtime_error",
                 null,
@@ -47,7 +47,7 @@ class JaideBackendErrorExplainRequestFactoryTest {
                 null
         );
 
-        JaideErrorExplainRequest backendRequest = factory.create(request);
+        final JaideErrorExplainRequest backendRequest = factory.create(request);
 
         assertEquals("plain_text", backendRequest.language());
     }

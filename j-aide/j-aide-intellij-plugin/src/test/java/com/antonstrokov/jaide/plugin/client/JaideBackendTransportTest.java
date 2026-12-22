@@ -18,11 +18,11 @@ class JaideBackendTransportTest {
     @Test
     @Timeout(10)
     void shouldTimeOutWhenResponseBodyStalls() throws Exception {
-        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        final HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/slow-body", exchange -> {
             try {
                 exchange.sendResponseHeaders(200, 2);
-                var body = exchange.getResponseBody();
+                final var body = exchange.getResponseBody();
                 body.write('O');
                 body.flush();
                 Thread.sleep(3500);
@@ -36,13 +36,13 @@ class JaideBackendTransportTest {
         server.start();
 
         try {
-            HttpRequest request = HttpRequest.newBuilder()
+            final HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/slow-body"))
                     .timeout(Duration.ofSeconds(2))
                     .GET()
                     .build();
 
-            JaideBackendTransport transport = new JaideBackendTransport();
+            final JaideBackendTransport transport = new JaideBackendTransport();
             assertThrows(HttpTimeoutException.class, () -> transport.send(request));
         } finally {
             server.stop(0);
@@ -51,10 +51,10 @@ class JaideBackendTransportTest {
 
     @Test
     void shouldSetDifferentTimeoutsForAiRequestAndSetupCheck() {
-        JaideBackendTransport transport = new JaideBackendTransport();
+        final JaideBackendTransport transport = new JaideBackendTransport();
 
-        var aiRequest = transport.buildJsonPostRequest("http://127.0.0.1:8080/ai/explain", "{}");
-        var setupCheck = transport.buildGetRequest("http://127.0.0.1:8080/ai/health?diagnostics=true");
+        final var aiRequest = transport.buildJsonPostRequest("http://127.0.0.1:8080/ai/explain", "{}");
+        final var setupCheck = transport.buildGetRequest("http://127.0.0.1:8080/ai/health?diagnostics=true");
 
         assertEquals(Duration.ofSeconds(75), aiRequest.timeout().orElseThrow());
         assertEquals(Duration.ofSeconds(210), setupCheck.timeout().orElseThrow());
@@ -63,7 +63,7 @@ class JaideBackendTransportTest {
     @Test
     @Timeout(10)
     void shouldPreserveTraceIdFromBackendErrorResponse() throws Exception {
-        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        final HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/error", exchange -> {
             try {
                 exchange.getResponseHeaders().set("X-Trace-Id", "test-trace-id");
@@ -75,12 +75,12 @@ class JaideBackendTransportTest {
         server.start();
 
         try {
-            JaideBackendTransport transport = new JaideBackendTransport();
-            var request = transport.buildGetRequest(
+            final JaideBackendTransport transport = new JaideBackendTransport();
+            final var request = transport.buildGetRequest(
                     "http://127.0.0.1:" + server.getAddress().getPort() + "/error"
             );
 
-            var exception = assertThrows(JaideBackendException.class, () -> transport.send(request));
+            final var exception = assertThrows(JaideBackendException.class, () -> transport.send(request));
             assertEquals(400, exception.statusCode());
             assertEquals("test-trace-id", exception.traceId());
         } finally {

@@ -17,7 +17,7 @@ class JaideHealthResponseJsonTest {
     @Test
     void shouldReadDiagnosticCodeAndConfiguredModel()
             throws JsonProcessingException {
-        String json = """
+        final String json = """
                 {
                   "backendStatus": "READY",
                   "providerStatus": "READY",
@@ -30,7 +30,7 @@ class JaideHealthResponseJsonTest {
                 }
                 """;
 
-        JaideHealthResponse response =
+        final JaideHealthResponse response =
                 objectMapper.readValue(json, JaideHealthResponse.class);
 
         assertEquals(READY, response.backendStatus());
@@ -43,7 +43,7 @@ class JaideHealthResponseJsonTest {
     @Test
     void shouldReadOlderResponseWithoutDiagnosticFields()
             throws JsonProcessingException {
-        String json = """
+        final String json = """
                 {
                   "backendStatus": "READY",
                   "providerStatus": "READY",
@@ -54,7 +54,7 @@ class JaideHealthResponseJsonTest {
                 }
                 """;
 
-        JaideHealthResponse response =
+        final JaideHealthResponse response =
                 objectMapper.readValue(json, JaideHealthResponse.class);
 
         assertEquals(READY, response.backendStatus());
@@ -67,7 +67,7 @@ class JaideHealthResponseJsonTest {
     @Test
     void shouldAcceptUnknownDiagnosticCodeAndAdditionalFields()
             throws JsonProcessingException {
-        String json = """
+        final String json = """
                 {
                   "backendStatus": "READY",
                   "providerStatus": "READY",
@@ -83,7 +83,7 @@ class JaideHealthResponseJsonTest {
                 }
                 """;
 
-        JaideHealthResponse response =
+        final JaideHealthResponse response =
                 objectMapper.readValue(json, JaideHealthResponse.class);
 
         assertEquals(UNKNOWN, response.modelStatus());

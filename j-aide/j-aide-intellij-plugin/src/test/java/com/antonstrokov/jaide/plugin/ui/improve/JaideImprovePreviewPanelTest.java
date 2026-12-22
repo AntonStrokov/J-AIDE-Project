@@ -11,13 +11,13 @@ import java.util.List;
 public class JaideImprovePreviewPanelTest extends BasePlatformTestCase {
 
     public void testShouldShowSemanticWarningForInconsistentImprovement() {
-        JaideImprovePreviewPanel panel =
+        final JaideImprovePreviewPanel panel =
                 new JaideImprovePreviewPanel(
                         getProject(),
                         "Initial"
                 );
 
-        JaideImprovement improvement =
+        final JaideImprovement improvement =
                 new JaideImprovement(
                         "Summary",
                         "class Example { void main() {} }",
@@ -67,13 +67,13 @@ public class JaideImprovePreviewPanelTest extends BasePlatformTestCase {
     }
 
     public void testShouldNotShowSemanticWarningWhenImprovementIsNotVerifiable() {
-        JaideImprovePreviewPanel panel =
+        final JaideImprovePreviewPanel panel =
                 new JaideImprovePreviewPanel(
                         getProject(),
                         "Initial"
                 );
 
-        JaideImprovement improvement =
+        final JaideImprovement improvement =
                 new JaideImprovement(
                         "Summary",
                         "class Example { void executeProgram() {} }",

@@ -18,14 +18,14 @@ class JaideTestGenerationConsentServiceTest
 
     @Test
     void shouldAskAgainAfterRefusalAndRememberApproval() {
-        PropertiesComponent properties =
+        final PropertiesComponent properties =
                 PropertiesComponent.getInstance(getFixture().getProject());
 
         properties.unsetValue(JaideTestGenerationConsentService.CONSENT_KEY);
 
         try {
-            AtomicInteger refusalPrompts = new AtomicInteger();
-            JaideTestGenerationConsentService refusingService =
+            final AtomicInteger refusalPrompts = new AtomicInteger();
+            final JaideTestGenerationConsentService refusingService =
                     new JaideTestGenerationConsentService(project -> {
                         refusalPrompts.incrementAndGet();
                         return false;
@@ -35,8 +35,8 @@ class JaideTestGenerationConsentServiceTest
             assertFalse(refusingService.confirm(getFixture().getProject()));
             assertEquals(2, refusalPrompts.get());
 
-            AtomicInteger approvalPrompts = new AtomicInteger();
-            JaideTestGenerationConsentService approvingService =
+            final AtomicInteger approvalPrompts = new AtomicInteger();
+            final JaideTestGenerationConsentService approvingService =
                     new JaideTestGenerationConsentService(project -> {
                         approvalPrompts.incrementAndGet();
                         return true;
@@ -52,14 +52,14 @@ class JaideTestGenerationConsentServiceTest
 
     @Test
     void shouldAskAgainAfterApprovalIsRevoked() {
-        PropertiesComponent properties =
+        final PropertiesComponent properties =
                 PropertiesComponent.getInstance(getFixture().getProject());
 
         properties.unsetValue(JaideTestGenerationConsentService.CONSENT_KEY);
 
         try {
-            AtomicInteger prompts = new AtomicInteger();
-            JaideTestGenerationConsentService service =
+            final AtomicInteger prompts = new AtomicInteger();
+            final JaideTestGenerationConsentService service =
                     new JaideTestGenerationConsentService(project -> {
                         prompts.incrementAndGet();
                         return true;

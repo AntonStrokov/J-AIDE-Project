@@ -11,7 +11,7 @@ class JaideImproveResponseDeserializationTest {
 
     @Test
     void shouldDeserializeStructuredChangeFacts() throws Exception {
-        String json = """
+        final String json = """
                 {
                   "improvement": {
                     "summary": "Improved method name",
@@ -34,7 +34,7 @@ class JaideImproveResponseDeserializationTest {
                 }
                 """;
 
-        JaideImproveResponse response =
+        final JaideImproveResponse response =
                 objectMapper.readValue(
                         json,
                         JaideImproveResponse.class
@@ -47,7 +47,7 @@ class JaideImproveResponseDeserializationTest {
                 response.improvement().changeFacts().size()
         );
 
-        JaideImproveChangeFact changeFact =
+        final JaideImproveChangeFact changeFact =
                 response.improvement().changeFacts().getFirst();
 
         assertEquals("rename", changeFact.operation());
@@ -58,7 +58,7 @@ class JaideImproveResponseDeserializationTest {
 
     @Test
     void shouldAllowMissingStructuredChangeFacts() throws Exception {
-        String json = """
+        final String json = """
                 {
                   "improvement": {
                     "summary": "Improved code",
@@ -71,7 +71,7 @@ class JaideImproveResponseDeserializationTest {
                 }
                 """;
 
-        JaideImproveResponse response =
+        final JaideImproveResponse response =
                 objectMapper.readValue(
                         json,
                         JaideImproveResponse.class
