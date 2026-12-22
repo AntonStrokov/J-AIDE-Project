@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record JaideImproveResponse(
-		JaideImprovement improvement,
-		boolean success
+        JaideImprovement improvement,
+        boolean success
 ) {
 }

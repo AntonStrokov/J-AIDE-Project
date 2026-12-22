@@ -6,22 +6,22 @@ import com.antonstrokov.jaide.plugin.service.JaidePluginMetadataService;
 
 public class JaideBackendImproveRequestFactory {
 
-	private final JaidePluginMetadataService pluginMetadataService = new JaidePluginMetadataService();
+    private final JaidePluginMetadataService pluginMetadataService = new JaidePluginMetadataService();
 
-	public JaideBackendImproveRequest create(JaideImproveRequest request) {
-		String language = request.sourceLanguage();
+    public JaideBackendImproveRequest create(JaideImproveRequest request) {
+        String language = request.sourceLanguage();
 
-		return new JaideBackendImproveRequest(
-				request.code(),
-				request.mode().name(),
-				language,
-				request.fileName(),
-				request.lineStart(),
-				request.lineEnd(),
-				request.projectName(),
-				request.moduleName(),
-				pluginMetadataService.getPluginVersion(),
-				request.ideVersion()
-		);
-	}
+        return new JaideBackendImproveRequest(
+                request.code(),
+                request.mode().name(),
+                language,
+                request.fileName(),
+                request.lineStart(),
+                request.lineEnd(),
+                request.projectName(),
+                request.moduleName(),
+                pluginMetadataService.getPluginVersion(),
+                request.ideVersion()
+        );
+    }
 }

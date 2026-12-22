@@ -5,58 +5,58 @@ import com.intellij.openapi.project.Project;
 
 public class JaideTestGenerationSourceValidationService {
 
-	private final JaideJavaTestSourceValidationService javaValidationService =
-			new JaideJavaTestSourceValidationService();
+    private final JaideJavaTestSourceValidationService javaValidationService =
+            new JaideJavaTestSourceValidationService();
 
-	public boolean hasSyntaxErrors(
-			Project project,
-			String sourceLanguage,
-			String testCode
-	) {
+    public boolean hasSyntaxErrors(
+            Project project,
+            String sourceLanguage,
+            String testCode
+    ) {
 
-		if (!"java".equals(sourceLanguage)) {
-			return false;
-		}
+        if (!"java".equals(sourceLanguage)) {
+            return false;
+        }
 
-		return javaValidationService.hasSyntaxErrors(
-				project,
-				testCode
-		);
-	}
+        return javaValidationService.hasSyntaxErrors(
+                project,
+                testCode
+        );
+    }
 
-	public boolean hasStructuralErrors(
-			Project project,
-			String sourceLanguage,
-			String testCode
-	) {
+    public boolean hasStructuralErrors(
+            Project project,
+            String sourceLanguage,
+            String testCode
+    ) {
 
-		if (!"java".equals(sourceLanguage)) {
-			return false;
-		}
+        if (!"java".equals(sourceLanguage)) {
+            return false;
+        }
 
-		return !javaValidationService.hasTopLevelTypeDeclaration(
-				project,
-				testCode
-		);
-	}
+        return !javaValidationService.hasTopLevelTypeDeclaration(
+                project,
+                testCode
+        );
+    }
 
-	public boolean hasSelectedClassReferenceErrors(
-			Project project,
-			Document sourceDocument,
-			int selectionStart,
-			String sourceLanguage,
-			String testCode
-	) {
+    public boolean hasSelectedClassReferenceErrors(
+            Project project,
+            Document sourceDocument,
+            int selectionStart,
+            String sourceLanguage,
+            String testCode
+    ) {
 
-		if (!"java".equals(sourceLanguage)) {
-			return false;
-		}
+        if (!"java".equals(sourceLanguage)) {
+            return false;
+        }
 
-		return javaValidationService.hasSelectedClassReferenceErrors(
-				project,
-				sourceDocument,
-				selectionStart,
-				testCode
-		);
-	}
+        return javaValidationService.hasSelectedClassReferenceErrors(
+                project,
+                sourceDocument,
+                selectionStart,
+                testCode
+        );
+    }
 }

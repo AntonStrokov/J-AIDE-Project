@@ -1,8 +1,8 @@
 package com.antonstrokov.jaide.plugin.client;
 
 public class JaideBackendException extends RuntimeException {
-	private final int statusCode;
-	private final String responseBody;
+    private final int statusCode;
+    private final String responseBody;
     private final String traceId;
 
     public JaideBackendException(int statusCode, String responseBody) {
@@ -20,19 +20,19 @@ public class JaideBackendException extends RuntimeException {
         return traceId;
     }
 
-	public int statusCode() {
-		return statusCode;
-	}
+    public int statusCode() {
+        return statusCode;
+    }
 
-	public String responseBody() {
-		return responseBody;
-	}
+    public String responseBody() {
+        return responseBody;
+    }
 
-	private static String buildMessage(int statusCode, String responseBody) {
-		if (responseBody == null || responseBody.isBlank()) {
-			return "Backend request failed with HTTP status " + statusCode;
-		}
+    private static String buildMessage(int statusCode, String responseBody) {
+        if (responseBody == null || responseBody.isBlank()) {
+            return "Backend request failed with HTTP status " + statusCode;
+        }
 
-		return "Backend request failed with HTTP status " + statusCode + ": " + responseBody;
-	}
+        return "Backend request failed with HTTP status " + statusCode + ": " + responseBody;
+    }
 }

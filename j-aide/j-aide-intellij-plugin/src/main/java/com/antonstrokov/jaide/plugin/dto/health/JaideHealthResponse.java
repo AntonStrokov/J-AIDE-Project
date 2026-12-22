@@ -4,13 +4,13 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record JaideHealthResponse(
-		JaideHealthStatus backendStatus,
-		JaideHealthStatus providerStatus,
-		JaideHealthStatus modelStatus,
-		String providerVersion,
-		Long responseTimeMs,
-		String message,
-		String diagnosticCode,
-		String configuredModel
+        JaideHealthStatus backendStatus,
+        JaideHealthStatus providerStatus,
+        JaideHealthStatus modelStatus,
+        String providerVersion,
+        Long responseTimeMs,
+        String message,
+        String diagnosticCode,
+        String configuredModel
 ) {
 }

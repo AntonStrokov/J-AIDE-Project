@@ -8,35 +8,35 @@ import com.antonstrokov.jaide.plugin.config.JaideConstants;
 
 public class JaideToolWindowService {
 
-	public void open(Project project) {
-		if (project == null) {
-			return;
-		}
+    public void open(Project project) {
+        if (project == null) {
+            return;
+        }
 
-		ApplicationManager.getApplication().invokeLater(() -> {
-			ToolWindow toolWindow = ToolWindowManager
-					.getInstance(project)
-					.getToolWindow(JaideConstants.TOOL_WINDOW_ID);
+        ApplicationManager.getApplication().invokeLater(() -> {
+            ToolWindow toolWindow = ToolWindowManager
+                    .getInstance(project)
+                    .getToolWindow(JaideConstants.TOOL_WINDOW_ID);
 
-			if (toolWindow != null) {
-				toolWindow.activate(null);
-			}
-		});
-	}
+            if (toolWindow != null) {
+                toolWindow.activate(null);
+            }
+        });
+    }
 
-	public void hide(Project project) {
-		if (project == null) {
-			return;
-		}
+    public void hide(Project project) {
+        if (project == null) {
+            return;
+        }
 
-		ApplicationManager.getApplication().invokeLater(() -> {
-			ToolWindow toolWindow = ToolWindowManager
-					.getInstance(project)
-					.getToolWindow(JaideConstants.TOOL_WINDOW_ID);
+        ApplicationManager.getApplication().invokeLater(() -> {
+            ToolWindow toolWindow = ToolWindowManager
+                    .getInstance(project)
+                    .getToolWindow(JaideConstants.TOOL_WINDOW_ID);
 
-			if (toolWindow != null) {
-				toolWindow.hide(null);
-			}
-		});
-	}
+            if (toolWindow != null) {
+                toolWindow.hide(null);
+            }
+        });
+    }
 }

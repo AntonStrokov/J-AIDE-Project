@@ -6,26 +6,26 @@ import com.antonstrokov.jaide.plugin.model.JaideExplainMode;
 
 public class JaideTestGenerationRequestFactory {
 
-	public JaideTestGenerationRequest create(JaideEditorContext context) {
-		return create(context, "");
-	}
+    public JaideTestGenerationRequest create(JaideEditorContext context) {
+        return create(context, "");
+    }
 
-	public JaideTestGenerationRequest create(
-			JaideEditorContext context,
-			String structuralContext
-	) {
-		return new JaideTestGenerationRequest(
-				context.selectedCode(),
-				structuralContext,
-				"",
-				JaideExplainMode.SMART,
-				context.fileName(),
-				context.sourceLanguage(),
-				context.lineStart(),
-				context.lineEnd(),
-				context.projectName(),
-				context.moduleName(),
-				context.ideVersion()
-		);
-	}
+    public JaideTestGenerationRequest create(
+            JaideEditorContext context,
+            String structuralContext
+    ) {
+        return new JaideTestGenerationRequest(
+                context.selectedCode(),
+                structuralContext,
+                "",
+                JaideExplainMode.SMART,
+                context.fileName(),
+                context.sourceLanguage(),
+                context.lineStart(),
+                context.lineEnd(),
+                context.projectName(),
+                context.moduleName(),
+                context.ideVersion()
+        );
+    }
 }

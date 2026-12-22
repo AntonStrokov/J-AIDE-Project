@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 public class JaideBackendTransport {
-	private static final Logger log = Logger.getInstance(JaideBackendTransport.class);
+    private static final Logger log = Logger.getInstance(JaideBackendTransport.class);
 
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
     private static final Duration AI_REQUEST_TIMEOUT = Duration.ofSeconds(75);
@@ -24,55 +24,55 @@ public class JaideBackendTransport {
             .connectTimeout(CONNECT_TIMEOUT)
             .build();
 
-	private static final String CONTENT_TYPE_HEADER = "Content-Type";
-	private static final String APPLICATION_JSON = "application/json";
+    private static final String CONTENT_TYPE_HEADER = "Content-Type";
+    private static final String APPLICATION_JSON = "application/json";
 
-	public HttpRequest buildJsonPostRequest(String url, String requestBody) {
-		return HttpRequest.newBuilder()
-				.uri(URI.create(url))
+    public HttpRequest buildJsonPostRequest(String url, String requestBody) {
+        return HttpRequest.newBuilder()
+                .uri(URI.create(url))
                 .timeout(AI_REQUEST_TIMEOUT)
-				.header(CONTENT_TYPE_HEADER, APPLICATION_JSON)
-				.POST(HttpRequest.BodyPublishers.ofString(requestBody))
-				.build();
-	}
+                .header(CONTENT_TYPE_HEADER, APPLICATION_JSON)
+                .POST(HttpRequest.BodyPublishers.ofString(requestBody))
+                .build();
+    }
 
-	public HttpRequest buildGetRequest(String url) {
-		return HttpRequest.newBuilder()
-				.uri(URI.create(url))
+    public HttpRequest buildGetRequest(String url) {
+        return HttpRequest.newBuilder()
+                .uri(URI.create(url))
                 .timeout(AI_SETUP_TIMEOUT)
-				.GET()
-				.build();
-	}
+                .GET()
+                .build();
+    }
 
-	public String send(HttpRequest request) throws IOException, InterruptedException {
-		log.info("Sending HTTP request to " + request.uri());
+    public String send(HttpRequest request) throws IOException, InterruptedException {
+        log.info("Sending HTTP request to " + request.uri());
 
-		long startedAt = System.currentTimeMillis();
+        long startedAt = System.currentTimeMillis();
 
         HttpResponse<String> response = sendWithDeadline(request);
 
-		long responseTimeMs = System.currentTimeMillis() - startedAt;
-		int statusCode = response.statusCode();
+        long responseTimeMs = System.currentTimeMillis() - startedAt;
+        int statusCode = response.statusCode();
 
-		if (statusCode < 200 || statusCode >= 300) {
-			log.warn("Backend returned error response, statusCode=" + statusCode
-					+ ", responseTimeMs=" + responseTimeMs
-					+ ", responseBodyLength=" + getLength(response.body()));
+        if (statusCode < 200 || statusCode >= 300) {
+            log.warn("Backend returned error response, statusCode=" + statusCode
+                    + ", responseTimeMs=" + responseTimeMs
+                    + ", responseBodyLength=" + getLength(response.body()));
 
             String traceId = response.headers().firstValue("X-Trace-Id").orElse(null);
             throw new JaideBackendException(statusCode, response.body(), traceId);
-		}
+        }
 
-		log.info("Backend returned successful response, statusCode=" + statusCode
-				+ ", responseTimeMs=" + responseTimeMs
-				+ ", responseBodyLength=" + getLength(response.body()));
+        log.info("Backend returned successful response, statusCode=" + statusCode
+                + ", responseTimeMs=" + responseTimeMs
+                + ", responseBodyLength=" + getLength(response.body()));
 
-		return response.body();
-	}
+        return response.body();
+    }
 
-	private int getLength(String value) {
-		return value == null ? 0 : value.length();
-	}
+    private int getLength(String value) {
+        return value == null ? 0 : value.length();
+    }
 
     private HttpResponse<String> sendWithDeadline(HttpRequest request)
             throws IOException, InterruptedException {

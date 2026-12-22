@@ -11,27 +11,27 @@ import java.awt.*;
 
 public class JaideExplainModeSelectorPanel extends JPanel {
 
-	public JaideExplainModeSelectorPanel() {
-		super(new FlowLayout(FlowLayout.LEFT, 8, 0));
+    public JaideExplainModeSelectorPanel() {
+        super(new FlowLayout(FlowLayout.LEFT, 8, 0));
 
-		setBackground(JBColor.PanelBackground);
-		setBorder(JBUI.Borders.emptyBottom(8));
+        setBackground(JBColor.PanelBackground);
+        setBorder(JBUI.Borders.emptyBottom(8));
 
-		JLabel label = new JLabel("Code explain mode:");
-		label.setToolTipText("Controls FAST / SMART / DEEP mode for Explain Selected Code only.");
+        JLabel label = new JLabel("Code explain mode:");
+        label.setToolTipText("Controls FAST / SMART / DEEP mode for Explain Selected Code only.");
 
-		ComboBox<JaideExplainMode> modeComboBox = new ComboBox<>(JaideExplainMode.values());
-		modeComboBox.setToolTipText("Controls FAST / SMART / DEEP mode for Explain Selected Code only.");
-		modeComboBox.setSelectedItem(JaideExplainModeState.getCurrentMode());
-		modeComboBox.addActionListener(event -> {
-			Object selectedItem = modeComboBox.getSelectedItem();
+        ComboBox<JaideExplainMode> modeComboBox = new ComboBox<>(JaideExplainMode.values());
+        modeComboBox.setToolTipText("Controls FAST / SMART / DEEP mode for Explain Selected Code only.");
+        modeComboBox.setSelectedItem(JaideExplainModeState.getCurrentMode());
+        modeComboBox.addActionListener(event -> {
+            Object selectedItem = modeComboBox.getSelectedItem();
 
-			if (selectedItem instanceof JaideExplainMode selectedMode) {
-				JaideExplainModeState.setCurrentMode(selectedMode);
-			}
-		});
+            if (selectedItem instanceof JaideExplainMode selectedMode) {
+                JaideExplainModeState.setCurrentMode(selectedMode);
+            }
+        });
 
-		add(label);
-		add(modeComboBox);
-	}
+        add(label);
+        add(modeComboBox);
+    }
 }

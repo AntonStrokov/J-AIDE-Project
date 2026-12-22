@@ -9,22 +9,22 @@ import org.jetbrains.annotations.NotNull;
 
 public class JaideToolWindowAutoHideService {
 
-	private final JaideToolWindowService toolWindowService = new JaideToolWindowService();
+    private final JaideToolWindowService toolWindowService = new JaideToolWindowService();
 
-	public void register(Project project, ToolWindow toolWindow) {
-		if (project == null || toolWindow == null) {
-			return;
-		}
+    public void register(Project project, ToolWindow toolWindow) {
+        if (project == null || toolWindow == null) {
+            return;
+        }
 
-		MessageBusConnection connection = project.getMessageBus().connect(toolWindow.getDisposable());
+        MessageBusConnection connection = project.getMessageBus().connect(toolWindow.getDisposable());
 
-		connection.subscribe(FileEditorManagerListener.FILE_EDITOR_MANAGER, new FileEditorManagerListener() {
-			@Override
-			public void selectionChanged(@NotNull FileEditorManagerEvent event) {
-				if (JaideToolWindowFactory.isShowingErrorExplanation(project)) {
-					toolWindowService.hide(project);
-				}
-			}
-		});
-	}
+        connection.subscribe(FileEditorManagerListener.FILE_EDITOR_MANAGER, new FileEditorManagerListener() {
+            @Override
+            public void selectionChanged(@NotNull FileEditorManagerEvent event) {
+                if (JaideToolWindowFactory.isShowingErrorExplanation(project)) {
+                    toolWindowService.hide(project);
+                }
+            }
+        });
+    }
 }

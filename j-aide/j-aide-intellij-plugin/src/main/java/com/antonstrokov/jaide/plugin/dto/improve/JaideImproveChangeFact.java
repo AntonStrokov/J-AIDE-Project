@@ -4,9 +4,9 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record JaideImproveChangeFact(
-		String operation,
-		String symbolKind,
-		String before,
-		String after
+        String operation,
+        String symbolKind,
+        String before,
+        String after
 ) {
 }

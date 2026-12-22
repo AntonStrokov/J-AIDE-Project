@@ -28,251 +28,251 @@ import javax.swing.*;
 import java.awt.*;
 
 public class JaideToolWindowFactory implements ToolWindowFactory {
-	private static final JaideCopyImprovedCodeService copyImprovedCodeService = new JaideCopyImprovedCodeService();
-	private static final JaideCopyGeneratedTestCodeService copyGeneratedTestCodeService =
-			new JaideCopyGeneratedTestCodeService();
-	private static final JaideToolWindowAutoHideService autoHideService = new JaideToolWindowAutoHideService();
-	private static final JaideToolWindowActionsService toolWindowActionsService = new JaideToolWindowActionsService();
-	private static final JaideAiSetupCheckService aiSetupCheckService =
-			new JaideAiSetupCheckService();
-	private final JaideTestGenerationConsentService testGenerationConsentService =
-			new JaideTestGenerationConsentService();
-	private final JaideNotificationService notificationService =
-			new JaideNotificationService();
+    private static final JaideCopyImprovedCodeService copyImprovedCodeService = new JaideCopyImprovedCodeService();
+    private static final JaideCopyGeneratedTestCodeService copyGeneratedTestCodeService =
+            new JaideCopyGeneratedTestCodeService();
+    private static final JaideToolWindowAutoHideService autoHideService = new JaideToolWindowAutoHideService();
+    private static final JaideToolWindowActionsService toolWindowActionsService = new JaideToolWindowActionsService();
+    private static final JaideAiSetupCheckService aiSetupCheckService =
+            new JaideAiSetupCheckService();
+    private final JaideTestGenerationConsentService testGenerationConsentService =
+            new JaideTestGenerationConsentService();
+    private final JaideNotificationService notificationService =
+            new JaideNotificationService();
 
-	public static void updateExplanation(
-			Project project,
-			JaideExplanation explanation
-	) {
-		ApplicationManager.getApplication().invokeLater(() ->
-				project.getService(JaideToolWindowController.class)
-						.showExplanation(explanation)
-		);
-	}
+    public static void updateExplanation(
+            Project project,
+            JaideExplanation explanation
+    ) {
+        ApplicationManager.getApplication().invokeLater(() ->
+                project.getService(JaideToolWindowController.class)
+                        .showExplanation(explanation)
+        );
+    }
 
-	public static void updateErrorExplanation(
-			Project project,
-			JaideErrorExplanation errorExplanation
-	) {
-		ApplicationManager.getApplication().invokeLater(() ->
-				project.getService(JaideToolWindowController.class)
-						.showErrorExplanation(errorExplanation)
-		);
-	}
+    public static void updateErrorExplanation(
+            Project project,
+            JaideErrorExplanation errorExplanation
+    ) {
+        ApplicationManager.getApplication().invokeLater(() ->
+                project.getService(JaideToolWindowController.class)
+                        .showErrorExplanation(errorExplanation)
+        );
+    }
 
-	public static void updateImprovement(
-			Project project,
-			JaideImprovement improvement,
-			String originalCode,
-			JaideChangeVerificationResult verificationResult
-	) {
-		ApplicationManager.getApplication().invokeLater(() ->
-				project.getService(JaideToolWindowController.class)
-						.showImprovement(
-								improvement,
-								originalCode,
-								verificationResult
-						)
-		);
-	}
+    public static void updateImprovement(
+            Project project,
+            JaideImprovement improvement,
+            String originalCode,
+            JaideChangeVerificationResult verificationResult
+    ) {
+        ApplicationManager.getApplication().invokeLater(() ->
+                project.getService(JaideToolWindowController.class)
+                        .showImprovement(
+                                improvement,
+                                originalCode,
+                                verificationResult
+                        )
+        );
+    }
 
-	public static void updateTestGeneration(
-			Project project,
-			JaideTestGenerationResult testGenerationResult
-	) {
-		ApplicationManager.getApplication().invokeLater(() ->
-				project.getService(JaideToolWindowController.class)
-						.showTestGeneration(testGenerationResult)
-		);
-	}
+    public static void updateTestGeneration(
+            Project project,
+            JaideTestGenerationResult testGenerationResult
+    ) {
+        ApplicationManager.getApplication().invokeLater(() ->
+                project.getService(JaideToolWindowController.class)
+                        .showTestGeneration(testGenerationResult)
+        );
+    }
 
-	public static void updateAiHealthLoading(Project project) {
-		ApplicationManager.getApplication().invokeLater(() ->
-				project.getService(JaideToolWindowController.class)
-						.showAiHealthLoading()
-		);
-	}
+    public static void updateAiHealthLoading(Project project) {
+        ApplicationManager.getApplication().invokeLater(() ->
+                project.getService(JaideToolWindowController.class)
+                        .showAiHealthLoading()
+        );
+    }
 
-	public static void updateAiHealth(
-			Project project,
-			JaideHealthResponse healthResponse,
-			Runnable retryAction
-	) {
-		ApplicationManager.getApplication().invokeLater(() ->
-				project.getService(JaideToolWindowController.class)
-						.showAiHealth(
-								healthResponse,
-								retryAction
-						)
-		);
-	}
+    public static void updateAiHealth(
+            Project project,
+            JaideHealthResponse healthResponse,
+            Runnable retryAction
+    ) {
+        ApplicationManager.getApplication().invokeLater(() ->
+                project.getService(JaideToolWindowController.class)
+                        .showAiHealth(
+                                healthResponse,
+                                retryAction
+                        )
+        );
+    }
 
-	public static void updateAiHealthError(
-			Project project,
-			String message,
-			Runnable retryAction
-	) {
-		ApplicationManager.getApplication().invokeLater(() ->
-				project.getService(JaideToolWindowController.class)
-						.showAiHealthError(
-								message,
-								retryAction
-						)
-		);
-	}
+    public static void updateAiHealthError(
+            Project project,
+            String message,
+            Runnable retryAction
+    ) {
+        ApplicationManager.getApplication().invokeLater(() ->
+                project.getService(JaideToolWindowController.class)
+                        .showAiHealthError(
+                                message,
+                                retryAction
+                        )
+        );
+    }
 
-	public static boolean isShowingErrorExplanation(Project project) {
-		if (project == null) {
-			return false;
-		}
+    public static boolean isShowingErrorExplanation(Project project) {
+        if (project == null) {
+            return false;
+        }
 
-		return project.getService(JaideToolWindowController.class)
-				.isShowingErrorExplanation();
-	}
+        return project.getService(JaideToolWindowController.class)
+                .isShowingErrorExplanation();
+    }
 
-	@Override
-	public void createToolWindowContent(@NotNull Project project, @NotNull ToolWindow toolWindow) {
+    @Override
+    public void createToolWindowContent(@NotNull Project project, @NotNull ToolWindow toolWindow) {
 
-		JaideToolWindowController controller =
-				project.getService(JaideToolWindowController.class);
+        JaideToolWindowController controller =
+                project.getService(JaideToolWindowController.class);
 
-		JPanel panel = new JPanel(new BorderLayout());
-		panel.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-		JaideExplainModeSelectorPanel explainModeSelectorPanel =
-				new JaideExplainModeSelectorPanel();
-		explainModeSelectorPanel.setVisible(false);
-		JPanel headerPanel = new JPanel(new BorderLayout());
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        JaideExplainModeSelectorPanel explainModeSelectorPanel =
+                new JaideExplainModeSelectorPanel();
+        explainModeSelectorPanel.setVisible(false);
+        JPanel headerPanel = new JPanel(new BorderLayout());
 
-		JButton checkAiSetupButton =
-				JaideActionButtonFactory.create(
-						JaideUiLabels.CHECK_AI_SETUP_BUTTON
-				);
+        JButton checkAiSetupButton =
+                JaideActionButtonFactory.create(
+                        JaideUiLabels.CHECK_AI_SETUP_BUTTON
+                );
 
-		checkAiSetupButton.addActionListener(
-				event -> aiSetupCheckService.check(project)
-		);
+        checkAiSetupButton.addActionListener(
+                event -> aiSetupCheckService.check(project)
+        );
 
-		JButton revokeTestApprovalButton =
-				JaideActionButtonFactory.create(
-						JaideUiLabels.REVOKE_TEST_GENERATION_APPROVAL_BUTTON
-				);
+        JButton revokeTestApprovalButton =
+                JaideActionButtonFactory.create(
+                        JaideUiLabels.REVOKE_TEST_GENERATION_APPROVAL_BUTTON
+                );
 
-		revokeTestApprovalButton.addActionListener(event -> {
-			testGenerationConsentService.revoke(project);
-			notificationService.showInfo(
-					project,
-					JaideNotificationMessages.TEST_GENERATION_CONSENT_REVOKED
-			);
-		});
+        revokeTestApprovalButton.addActionListener(event -> {
+            testGenerationConsentService.revoke(project);
+            notificationService.showInfo(
+                    project,
+                    JaideNotificationMessages.TEST_GENERATION_CONSENT_REVOKED
+            );
+        });
 
-		JPanel headerButtonPanel =
-				new JPanel(new JaideWrapLayout(FlowLayout.CENTER, 8, 6));
+        JPanel headerButtonPanel =
+                new JPanel(new JaideWrapLayout(FlowLayout.CENTER, 8, 6));
 
-		headerButtonPanel.add(checkAiSetupButton);
-		headerButtonPanel.add(revokeTestApprovalButton);
+        headerButtonPanel.add(checkAiSetupButton);
+        headerButtonPanel.add(revokeTestApprovalButton);
 
-		headerPanel.add(headerButtonPanel, BorderLayout.NORTH);
-		headerPanel.add(explainModeSelectorPanel, BorderLayout.CENTER);
+        headerPanel.add(headerButtonPanel, BorderLayout.NORTH);
+        headerPanel.add(explainModeSelectorPanel, BorderLayout.CENTER);
 
-		panel.add(headerPanel, BorderLayout.NORTH);
+        panel.add(headerPanel, BorderLayout.NORTH);
 
-		JPanel actionsPanel = new JPanel(
-				new JaideWrapLayout(
-						FlowLayout.LEFT,
-						8,
-						6
-				)
-		);
-		actionsPanel.setVisible(false);
+        JPanel actionsPanel = new JPanel(
+                new JaideWrapLayout(
+                        FlowLayout.LEFT,
+                        8,
+                        6
+                )
+        );
+        actionsPanel.setVisible(false);
 
 
-		JButton showDiffButton =
-				JaideActionButtonFactory.create(
-						JaideUiLabels.SHOW_DIFF_BUTTON
-				);
-		showDiffButton.addActionListener(
-				event -> toolWindowActionsService.showLatestImprovementDiff(project)
-		);
+        JButton showDiffButton =
+                JaideActionButtonFactory.create(
+                        JaideUiLabels.SHOW_DIFF_BUTTON
+                );
+        showDiffButton.addActionListener(
+                event -> toolWindowActionsService.showLatestImprovementDiff(project)
+        );
 
-		JButton applyButton =
-				JaideActionButtonFactory.create(
-						JaideUiLabels.APPLY_BUTTON
-				);
-		applyButton.addActionListener(
-				event -> toolWindowActionsService.applyLatestImprovement(project)
-		);
+        JButton applyButton =
+                JaideActionButtonFactory.create(
+                        JaideUiLabels.APPLY_BUTTON
+                );
+        applyButton.addActionListener(
+                event -> toolWindowActionsService.applyLatestImprovement(project)
+        );
 
-		JButton copyCodeButton =
-				JaideActionButtonFactory.create(
-						JaideUiLabels.COPY_IMPROVED_CODE_BUTTON
-				);
-		copyCodeButton.addActionListener(event -> {
-			if (controller.isShowingTestGeneration()) {
-				copyGeneratedTestCodeService.copyLatestGeneratedTestCode(project);
-				return;
-			}
+        JButton copyCodeButton =
+                JaideActionButtonFactory.create(
+                        JaideUiLabels.COPY_IMPROVED_CODE_BUTTON
+                );
+        copyCodeButton.addActionListener(event -> {
+            if (controller.isShowingTestGeneration()) {
+                copyGeneratedTestCodeService.copyLatestGeneratedTestCode(project);
+                return;
+            }
 
-			copyImprovedCodeService.copyLatestImprovedCode(project);
-		});
+            copyImprovedCodeService.copyLatestImprovedCode(project);
+        });
 
-		JButton backToCodeButton =
-				JaideActionButtonFactory.create(
-						JaideUiLabels.BACK_TO_CODE_BUTTON
-				);
-		backToCodeButton.addActionListener(
-				event -> toolWindowActionsService.backToCode(project)
-		);
+        JButton backToCodeButton =
+                JaideActionButtonFactory.create(
+                        JaideUiLabels.BACK_TO_CODE_BUTTON
+                );
+        backToCodeButton.addActionListener(
+                event -> toolWindowActionsService.backToCode(project)
+        );
 
-		controller.bindActionControls(
-				actionsPanel,
-				explainModeSelectorPanel,
-				showDiffButton,
-				applyButton,
-				copyCodeButton,
-				backToCodeButton
-		);
+        controller.bindActionControls(
+                actionsPanel,
+                explainModeSelectorPanel,
+                showDiffButton,
+                applyButton,
+                copyCodeButton,
+                backToCodeButton
+        );
 
-		actionsPanel.add(showDiffButton);
-		actionsPanel.add(applyButton);
-		actionsPanel.add(copyCodeButton);
-		actionsPanel.add(backToCodeButton);
+        actionsPanel.add(showDiffButton);
+        actionsPanel.add(applyButton);
+        actionsPanel.add(copyCodeButton);
+        actionsPanel.add(backToCodeButton);
 
-		panel.add(actionsPanel, BorderLayout.SOUTH);
+        panel.add(actionsPanel, BorderLayout.SOUTH);
 
-		JPanel previewContainer = new JPanel(new BorderLayout());
+        JPanel previewContainer = new JPanel(new BorderLayout());
 
-		JaideEmptyStatePanel emptyStatePanel =
-				new JaideEmptyStatePanel(
-						() -> toolWindowActionsService.backToCode(project)
-				);
+        JaideEmptyStatePanel emptyStatePanel =
+                new JaideEmptyStatePanel(
+                        () -> toolWindowActionsService.backToCode(project)
+                );
 
-		JaideImprovePreviewPanel improvePreviewPanel =
-				new JaideImprovePreviewPanel(project, "");
-		JaideExplanationPreviewPanel explanationPreviewPanel =
-				new JaideExplanationPreviewPanel("");
-		JaideErrorExplanationPreviewPanel errorExplanationPreviewPanel =
-				new JaideErrorExplanationPreviewPanel();
-		JaideTestGenerationPreviewPanel testGenerationPreviewPanel =
-				new JaideTestGenerationPreviewPanel(project);
-		JaideAiHealthPreviewPanel aiHealthPreviewPanel =
-				new JaideAiHealthPreviewPanel();
+        JaideImprovePreviewPanel improvePreviewPanel =
+                new JaideImprovePreviewPanel(project, "");
+        JaideExplanationPreviewPanel explanationPreviewPanel =
+                new JaideExplanationPreviewPanel("");
+        JaideErrorExplanationPreviewPanel errorExplanationPreviewPanel =
+                new JaideErrorExplanationPreviewPanel();
+        JaideTestGenerationPreviewPanel testGenerationPreviewPanel =
+                new JaideTestGenerationPreviewPanel(project);
+        JaideAiHealthPreviewPanel aiHealthPreviewPanel =
+                new JaideAiHealthPreviewPanel();
 
-		previewContainer.add(emptyStatePanel, BorderLayout.CENTER);
+        previewContainer.add(emptyStatePanel, BorderLayout.CENTER);
 
-		controller.bindPreviewControls(
-				previewContainer,
-				improvePreviewPanel,
-				explanationPreviewPanel,
-				errorExplanationPreviewPanel,
-				testGenerationPreviewPanel,
-				aiHealthPreviewPanel
-		);
+        controller.bindPreviewControls(
+                previewContainer,
+                improvePreviewPanel,
+                explanationPreviewPanel,
+                errorExplanationPreviewPanel,
+                testGenerationPreviewPanel,
+                aiHealthPreviewPanel
+        );
 
-		panel.add(previewContainer, BorderLayout.CENTER);
+        panel.add(previewContainer, BorderLayout.CENTER);
 
-		Content content = ContentFactory.getInstance().createContent(panel, "", false);
-		toolWindow.getContentManager().addContent(content);
+        Content content = ContentFactory.getInstance().createContent(panel, "", false);
+        toolWindow.getContentManager().addContent(content);
 
-		autoHideService.register(project, toolWindow);
-	}
+        autoHideService.register(project, toolWindow);
+    }
 }

@@ -9,16 +9,16 @@ import org.jetbrains.annotations.NotNull;
 
 public abstract class JaideSelectedCodeAction extends AnAction {
 
-	@Override
-	public @NotNull ActionUpdateThread getActionUpdateThread() {
-		return ActionUpdateThread.BGT;
-	}
+    @Override
+    public @NotNull ActionUpdateThread getActionUpdateThread() {
+        return ActionUpdateThread.BGT;
+    }
 
-	@Override
-	public void update(@NotNull AnActionEvent e) {
-		Editor editor = e.getData(CommonDataKeys.EDITOR);
-		e.getPresentation().setEnabled(
-				editor != null && editor.getSelectionModel().hasSelection()
-		);
-	}
+    @Override
+    public void update(@NotNull AnActionEvent e) {
+        Editor editor = e.getData(CommonDataKeys.EDITOR);
+        e.getPresentation().setEnabled(
+                editor != null && editor.getSelectionModel().hasSelection()
+        );
+    }
 }

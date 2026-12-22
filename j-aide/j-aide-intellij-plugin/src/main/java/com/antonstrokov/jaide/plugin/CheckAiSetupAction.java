@@ -7,14 +7,14 @@ import com.intellij.openapi.actionSystem.AnActionEvent;
 import org.jetbrains.annotations.NotNull;
 
 public class CheckAiSetupAction extends AnAction {
-	private final JaideAiSetupCheckService aiSetupCheckService =
-			new JaideAiSetupCheckService();
-	private final JaideToolWindowService toolWindowService =
-			new JaideToolWindowService();
+    private final JaideAiSetupCheckService aiSetupCheckService =
+            new JaideAiSetupCheckService();
+    private final JaideToolWindowService toolWindowService =
+            new JaideToolWindowService();
 
-	@Override
-	public void actionPerformed(@NotNull AnActionEvent event) {
-		toolWindowService.open(event.getProject());
-		aiSetupCheckService.check(event.getProject());
-	}
+    @Override
+    public void actionPerformed(@NotNull AnActionEvent event) {
+        toolWindowService.open(event.getProject());
+        aiSetupCheckService.check(event.getProject());
+    }
 }

@@ -12,80 +12,80 @@ import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.DialogWrapper;
 
 public class JaideDiffViewerService {
-	private static final Logger log = Logger.getInstance(JaideDiffViewerService.class);
+    private static final Logger log = Logger.getInstance(JaideDiffViewerService.class);
 
-	private static final JaideApplyImprovementService applyImprovementService = new JaideApplyImprovementService();
-	private static final JaideToolWindowService toolWindowService =
-			new JaideToolWindowService();
+    private static final JaideApplyImprovementService applyImprovementService = new JaideApplyImprovementService();
+    private static final JaideToolWindowService toolWindowService =
+            new JaideToolWindowService();
 
-	public void showImproveDiff(
-			Project project,
-			String originalCode,
-			String improvedCode,
-			String fileName
-	) {
-		log.info("Show improve diff started, fileName=" + fileName
-				+ ", originalCodeLength=" + getLength(originalCode)
-				+ ", improvedCodeLength=" + getLength(improvedCode));
+    public void showImproveDiff(
+            Project project,
+            String originalCode,
+            String improvedCode,
+            String fileName
+    ) {
+        log.info("Show improve diff started, fileName=" + fileName
+                + ", originalCodeLength=" + getLength(originalCode)
+                + ", improvedCodeLength=" + getLength(improvedCode));
 
-		if (project == null) {
-			log.warn("Show improve diff stopped: project is null");
-			return;
-		}
+        if (project == null) {
+            log.warn("Show improve diff stopped: project is null");
+            return;
+        }
 
-		if (originalCode == null) {
-			log.warn("Show improve diff stopped: original code is null");
-			return;
-		}
+        if (originalCode == null) {
+            log.warn("Show improve diff stopped: original code is null");
+            return;
+        }
 
-		if (improvedCode == null) {
-			log.warn("Show improve diff stopped: improved code is null");
-			return;
-		}
+        if (improvedCode == null) {
+            log.warn("Show improve diff stopped: improved code is null");
+            return;
+        }
 
-		ApplicationManager.getApplication().invokeLater(() -> {
-			log.info("Creating improve diff request on EDT");
+        ApplicationManager.getApplication().invokeLater(() -> {
+            log.info("Creating improve diff request on EDT");
 
-			DiffContentFactory contentFactory = DiffContentFactory.getInstance();
+            DiffContentFactory contentFactory = DiffContentFactory.getInstance();
 
-			DiffContent originalContent = contentFactory.create(project, originalCode);
-			DiffContent improvedContent = contentFactory.create(project, improvedCode);
+            DiffContent originalContent = contentFactory.create(project, originalCode);
+            DiffContent improvedContent = contentFactory.create(project, improvedCode);
 
-			SimpleDiffRequest request = new SimpleDiffRequest(
-					buildTitle(fileName),
-					originalContent,
-					improvedContent,
-					"Original",
-					"Improved"
-			);
+            SimpleDiffRequest request = new SimpleDiffRequest(
+                    buildTitle(fileName),
+                    originalContent,
+                    improvedContent,
+                    "Original",
+                    "Improved"
+            );
 
-			log.info("Opening improve diff dialog, title=" + buildTitle(fileName));
+            log.info("Opening improve diff dialog, title=" + buildTitle(fileName));
 
-			JaideDiffDialog dialog = new JaideDiffDialog(
-					project,
-					request,
-					applyImprovementService
-			);
+            JaideDiffDialog dialog = new JaideDiffDialog(
+                    project,
+                    request,
+                    applyImprovementService
+            );
 
-			dialog.show();
+            dialog.show();
 
-			if (dialog.getExitCode() == DialogWrapper.CANCEL_EXIT_CODE) {
-				toolWindowService.open(project);
-			}
+            if (dialog.getExitCode() == DialogWrapper.CANCEL_EXIT_CODE) {
+                toolWindowService.open(project);
+            }
 
-			log.info("Improve diff dialog closed");
-		});
-	}
+            log.info("Improve diff dialog closed");
+        });
+    }
 
-	private String buildTitle(String fileName) {
-		if (fileName == null || fileName.isBlank()) {
-			return JaideUiLabels.IMPROVE_DIFF_TITLE;
-		}
+    private String buildTitle(String fileName) {
+        if (fileName == null || fileName.isBlank()) {
+            return JaideUiLabels.IMPROVE_DIFF_TITLE;
+        }
 
-		return JaideUiLabels.IMPROVE_DIFF_TITLE + ": " + fileName;
-	}
+        return JaideUiLabels.IMPROVE_DIFF_TITLE + ": " + fileName;
+    }
 
-	private int getLength(String value) {
-		return value == null ? 0 : value.length();
-	}
+    private int getLength(String value) {
+        return value == null ? 0 : value.length();
+    }
 }

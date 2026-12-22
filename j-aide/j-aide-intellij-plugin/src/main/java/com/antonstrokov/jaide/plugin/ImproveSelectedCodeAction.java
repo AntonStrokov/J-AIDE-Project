@@ -27,133 +27,135 @@ import com.intellij.psi.PsiJavaFile;
 import org.jetbrains.annotations.NotNull;
 
 public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
-	private static final Logger log = Logger.getInstance(ImproveSelectedCodeAction.class);
-	private final JaideEditorContextExtractor contextExtractor = new JaideEditorContextExtractor();
-	private final JaideErrorMessageBuilder errorMessageBuilder = new JaideErrorMessageBuilder();
-	private final JaideNotificationService notificationService = new JaideNotificationService();
-	private final JaideToolWindowService toolWindowService = new JaideToolWindowService();
-	private final JaideImproveRequestFactory requestFactory = new JaideImproveRequestFactory();
-	private final JaideImprovementValidationService validationService = new JaideImprovementValidationService();
-	private final JaideImprovementSemanticValidationService semanticValidationService =
-			new JaideImprovementSemanticValidationService();
-	private final JaideImprovementIndentationService indentationService =
-			new JaideImprovementIndentationService();
+    private static final Logger log = Logger.getInstance(ImproveSelectedCodeAction.class);
+    private final JaideEditorContextExtractor contextExtractor = new JaideEditorContextExtractor();
+    private final JaideErrorMessageBuilder errorMessageBuilder = new JaideErrorMessageBuilder();
+    private final JaideNotificationService notificationService = new JaideNotificationService();
+    private final JaideToolWindowService toolWindowService = new JaideToolWindowService();
+    private final JaideImproveRequestFactory requestFactory = new JaideImproveRequestFactory();
+    private final JaideImprovementValidationService validationService = new JaideImprovementValidationService();
+    private final JaideImprovementSemanticValidationService semanticValidationService =
+            new JaideImprovementSemanticValidationService();
+    private final JaideImprovementIndentationService indentationService =
+            new JaideImprovementIndentationService();
 
-	@Override
-	public void actionPerformed(@NotNull AnActionEvent e) {
-		log.info("Improve selected code action started");
+    @Override
+    public void actionPerformed(@NotNull AnActionEvent e) {
+        log.info("Improve selected code action started");
 
-		JaideEditorContext context = contextExtractor.extract(e);
+        JaideEditorContext context = contextExtractor.extract(e);
 
-		if (context == null) {
-			log.warn("Improve action stopped: no selected code");
-			notificationService.showWarning(e.getProject(), JaideNotificationMessages.SELECT_CODE_FIRST);
-			return;
-		}
+        if (context == null) {
+            log.warn("Improve action stopped: no selected code");
+            notificationService.showWarning(e.getProject(), JaideNotificationMessages.SELECT_CODE_FIRST);
+            return;
+        }
 
-		boolean javaSource =
-				e.getData(CommonDataKeys.PSI_FILE) instanceof PsiJavaFile;
+        boolean javaSource =
+                e.getData(CommonDataKeys.PSI_FILE) instanceof PsiJavaFile;
 
-		log.info("Improve context extracted, fileName=" + context.fileName()
-				+ ", selectedCodeLength=" + context.selectedCode().length()
-				+ ", lineStart=" + context.lineStart()
-				+ ", lineEnd=" + context.lineEnd());
+        log.info("Improve context extracted, fileName=" + context.fileName()
+                + ", selectedCodeLength=" + context.selectedCode().length()
+                + ", lineStart=" + context.lineStart()
+                + ", lineEnd=" + context.lineEnd());
 
-		new Task.Backgroundable(e.getProject(), JaideConstants.IMPROVE_TASK_TITLE, false) {
-			@Override
-			public void run(@NotNull ProgressIndicator indicator) {
-				try {
-					log.info("Creating improve request");
+        new Task.Backgroundable(e.getProject(), JaideConstants.IMPROVE_TASK_TITLE, false) {
+            @Override
+            public void run(@NotNull ProgressIndicator indicator) {
+                try {
+                    log.info("Creating improve request");
 
-					JaideImproveRequest request = requestFactory.create(context);
+                    JaideImproveRequest request = requestFactory.create(context);
 
-					log.info("Sending improve request");
+                    log.info("Sending improve request");
 
-					JaideImprovement improvement = JaideBackendClient.getInstance().improve(request);
+                    JaideImprovement improvement = JaideBackendClient.getInstance().improve(request);
 
-					log.info("Improve response processed, improvedCodeLength="
-							+ getLength(improvement.improvedCode()));
+                    log.info("Improve response processed, improvedCodeLength="
+                            + getLength(improvement.improvedCode()));
 
-					if (validationService.isBlankImprovedCode(improvement.improvedCode())) {
-						log.warn("Improve action stopped: blank improved code detected");
+                    if (validationService.isBlankImprovedCode(improvement.improvedCode())) {
+                        log.warn("Improve action stopped: blank improved code detected");
 
-						notificationService.showWarning(
-								e.getProject(),
-								JaideNotificationMessages.EMPTY_IMPROVEMENT_RECEIVED
-						);
+                        notificationService.showWarning(
+                                e.getProject(),
+                                JaideNotificationMessages.EMPTY_IMPROVEMENT_RECEIVED
+                        );
 
-						return;
-					}
+                        return;
+                    }
 
-					String alignedCode = indentationService.alignWithSelection(
-							context.selectedCode(),
-							improvement.improvedCode()
-					);
+                    String alignedCode = indentationService.alignWithSelection(
+                            context.selectedCode(),
+                            improvement.improvedCode()
+                    );
 
-					if (!alignedCode.equals(improvement.improvedCode())) {
-						improvement = new JaideImprovement(
-								improvement.summary(),
-								alignedCode,
-								improvement.changes(),
-								improvement.changeFacts(),
-								improvement.riskHint(),
-								improvement.confidence()
-						);
-					}
+                    if (!alignedCode.equals(improvement.improvedCode())) {
+                        improvement = new JaideImprovement(
+                                improvement.summary(),
+                                alignedCode,
+                                improvement.changes(),
+                                improvement.changeFacts(),
+                                improvement.riskHint(),
+                                improvement.confidence()
+                        );
+                    }
 
-					if (validationService.isNoOpImprovement(context.selectedCode(), improvement.improvedCode())) {
-						log.warn("Improve action stopped: no-op improvement detected, selectedCodeLength="
-								+ context.selectedCode().length()
-								+ ", improvedCodeLength=" + getLength(improvement.improvedCode()));
+                    if (validationService.isNoOpImprovement(context.selectedCode(), improvement.improvedCode())) {
+                        log.warn("Improve action stopped: no-op improvement detected, selectedCodeLength="
+                                + context.selectedCode().length()
+                                + ", improvedCodeLength=" + getLength(improvement.improvedCode()));
 
-						notificationService.showWarning(
-								e.getProject(),
-								JaideNotificationMessages.NO_MEANINGFUL_CODE_CHANGES
-						);
+                        notificationService.showWarning(
+                                e.getProject(),
+                                JaideNotificationMessages.NO_MEANINGFUL_CODE_CHANGES
+                        );
 
-						return;
-					}
+                        return;
+                    }
 
-					if (validationService.hasMarkdownCodeFence(improvement.improvedCode())) {
-						log.warn("Improve action stopped: markdown code fence detected in improved code, improvedCodeLength="
-								+ getLength(improvement.improvedCode()));
+                    if (validationService.hasMarkdownCodeFence(improvement.improvedCode())) {
+                        log.warn(
+                                "Improve action stopped: markdown code fence detected in improved code, " +
+                                        "improvedCodeLength="
+                                        + getLength(improvement.improvedCode()));
 
-						notificationService.showWarning(
-								e.getProject(),
-								JaideNotificationMessages.INVALID_IMPROVEMENT_FORMAT
-						);
+                        notificationService.showWarning(
+                                e.getProject(),
+                                JaideNotificationMessages.INVALID_IMPROVEMENT_FORMAT
+                        );
 
-						return;
-					}
+                        return;
+                    }
 
-					if (validationService.hasNoChangeDescriptions(improvement.changes())) {
-						log.warn("Improve action stopped: missing change descriptions, improvedCodeLength="
-								+ getLength(improvement.improvedCode()));
+                    if (validationService.hasNoChangeDescriptions(improvement.changes())) {
+                        log.warn("Improve action stopped: missing change descriptions, improvedCodeLength="
+                                + getLength(improvement.improvedCode()));
 
-						notificationService.showWarning(
-								e.getProject(),
-								JaideNotificationMessages.MISSING_IMPROVEMENT_CHANGE_DESCRIPTIONS
-						);
+                        notificationService.showWarning(
+                                e.getProject(),
+                                JaideNotificationMessages.MISSING_IMPROVEMENT_CHANGE_DESCRIPTIONS
+                        );
 
-						return;
-					}
+                        return;
+                    }
 
-					JaideChangeVerificationResult verificationResult =
-							javaSource
-									? semanticValidationService.verifyJavaChangeFacts(
-									e.getProject(),
-									context.selectedCode(),
-									improvement.improvedCode(),
-									improvement.changeFacts()
-							)
-									: JaideChangeVerificationResult.NOT_VERIFIABLE;
+                    JaideChangeVerificationResult verificationResult =
+                            javaSource
+                                    ? semanticValidationService.verifyJavaChangeFacts(
+                                    e.getProject(),
+                                    context.selectedCode(),
+                                    improvement.improvedCode(),
+                                    improvement.changeFacts()
+                            )
+                                    : JaideChangeVerificationResult.NOT_VERIFIABLE;
 
-					log.info(
-							"Improve semantic verification result="
-									+ verificationResult
-					);
+                    log.info(
+                            "Improve semantic verification result="
+                                    + verificationResult
+                    );
 
-					log.info("Storing latest improvement");
+                    log.info("Storing latest improvement");
 
                     var project = e.getProject();
 
@@ -174,32 +176,32 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
                         );
                     }
 
-					log.info("Latest improvement stored, updating tool window");
+                    log.info("Latest improvement stored, updating tool window");
 
-					toolWindowService.open(e.getProject());
+                    toolWindowService.open(e.getProject());
 
-					JaideToolWindowFactory.updateImprovement(
-							e.getProject(),
-							improvement,
-							context.selectedCode(),
-							verificationResult
-					);
+                    JaideToolWindowFactory.updateImprovement(
+                            e.getProject(),
+                            improvement,
+                            context.selectedCode(),
+                            verificationResult
+                    );
 
-					log.info("Improve tool window updated");
+                    log.info("Improve tool window updated");
 
-				} catch (Exception ex) {
-					log.warn("Improve action failed: " + ex.getMessage(), ex);
+                } catch (Exception ex) {
+                    log.warn("Improve action failed: " + ex.getMessage(), ex);
 
-					notificationService.showError(
-							e.getProject(),
-							errorMessageBuilder.build(ex)
-					);
-				}
-			}
-		}.queue();
-	}
+                    notificationService.showError(
+                            e.getProject(),
+                            errorMessageBuilder.build(ex)
+                    );
+                }
+            }
+        }.queue();
+    }
 
-	private int getLength(String value) {
-		return value == null ? 0 : value.length();
-	}
+    private int getLength(String value) {
+        return value == null ? 0 : value.length();
+    }
 }

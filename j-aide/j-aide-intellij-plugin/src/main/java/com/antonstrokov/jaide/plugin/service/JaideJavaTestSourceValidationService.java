@@ -17,112 +17,112 @@ import com.intellij.openapi.application.ReadAction;
 
 public class JaideJavaTestSourceValidationService {
 
-	public boolean hasSyntaxErrors(Project project, String testCode) {
-		if (testCode == null || testCode.isBlank()) {
-			return false;
-		}
+    public boolean hasSyntaxErrors(Project project, String testCode) {
+        if (testCode == null || testCode.isBlank()) {
+            return false;
+        }
 
-		return ReadAction.compute(() -> {
-			PsiFile psiFile = PsiFileFactory.getInstance(project)
-					.createFileFromText(
-							"GeneratedTest.java",
-							JavaFileType.INSTANCE,
-							testCode
-					);
+        return ReadAction.compute(() -> {
+            PsiFile psiFile = PsiFileFactory.getInstance(project)
+                    .createFileFromText(
+                            "GeneratedTest.java",
+                            JavaFileType.INSTANCE,
+                            testCode
+                    );
 
-			return PsiTreeUtil.findChildOfType(
-					psiFile,
-					PsiErrorElement.class
-			) != null;
-		});
-	}
+            return PsiTreeUtil.findChildOfType(
+                    psiFile,
+                    PsiErrorElement.class
+            ) != null;
+        });
+    }
 
-	public boolean hasTopLevelTypeDeclaration(
-			Project project,
-			String testCode
-	) {
-		if (testCode == null || testCode.isBlank()) {
-			return false;
-		}
+    public boolean hasTopLevelTypeDeclaration(
+            Project project,
+            String testCode
+    ) {
+        if (testCode == null || testCode.isBlank()) {
+            return false;
+        }
 
-		return ReadAction.compute(() -> {
-			PsiFile psiFile = PsiFileFactory.getInstance(project)
-					.createFileFromText(
-							"GeneratedTest.java",
-							JavaFileType.INSTANCE,
-							testCode
-					);
+        return ReadAction.compute(() -> {
+            PsiFile psiFile = PsiFileFactory.getInstance(project)
+                    .createFileFromText(
+                            "GeneratedTest.java",
+                            JavaFileType.INSTANCE,
+                            testCode
+                    );
 
-			if (!(psiFile instanceof PsiJavaFile psiJavaFile)) {
-				return false;
-			}
+            if (!(psiFile instanceof PsiJavaFile psiJavaFile)) {
+                return false;
+            }
 
-			return psiJavaFile.getClasses().length > 0;
-		});
-	}
+            return psiJavaFile.getClasses().length > 0;
+        });
+    }
 
-	public boolean hasSelectedClassReferenceErrors(
-			Project project,
-			Document sourceDocument,
-			int selectionStart,
-			String testCode
-	) {
-		if (testCode == null || testCode.isBlank()) {
-			return false;
-		}
+    public boolean hasSelectedClassReferenceErrors(
+            Project project,
+            Document sourceDocument,
+            int selectionStart,
+            String testCode
+    ) {
+        if (testCode == null || testCode.isBlank()) {
+            return false;
+        }
 
-		PsiDocumentManager psiDocumentManager =
-				PsiDocumentManager.getInstance(project);
+        PsiDocumentManager psiDocumentManager =
+                PsiDocumentManager.getInstance(project);
 
-		return psiDocumentManager.commitAndRunReadAction(() -> {
-			PsiFile sourceFile =
-					psiDocumentManager.getPsiFile(sourceDocument);
+        return psiDocumentManager.commitAndRunReadAction(() -> {
+            PsiFile sourceFile =
+                    psiDocumentManager.getPsiFile(sourceDocument);
 
-			if (sourceFile == null) {
-				return false;
-			}
+            if (sourceFile == null) {
+                return false;
+            }
 
-			PsiElement elementAtSelection =
-					sourceFile.findElementAt(selectionStart);
+            PsiElement elementAtSelection =
+                    sourceFile.findElementAt(selectionStart);
 
-			PsiClass sourceClass =
-					PsiTreeUtil.getParentOfType(
-							elementAtSelection,
-							PsiClass.class
-					);
+            PsiClass sourceClass =
+                    PsiTreeUtil.getParentOfType(
+                            elementAtSelection,
+                            PsiClass.class
+                    );
 
-			if (sourceClass == null || sourceClass.getName() == null) {
-				return false;
-			}
+            if (sourceClass == null || sourceClass.getName() == null) {
+                return false;
+            }
 
-			PsiFile generatedFile =
-					PsiFileFactory.getInstance(project)
-							.createFileFromText(
-									"GeneratedTest.java",
-									JavaFileType.INSTANCE,
-									testCode
-							);
+            PsiFile generatedFile =
+                    PsiFileFactory.getInstance(project)
+                            .createFileFromText(
+                                    "GeneratedTest.java",
+                                    JavaFileType.INSTANCE,
+                                    testCode
+                            );
 
-			return PsiTreeUtil.findChildrenOfType(
-							generatedFile,
-							PsiJavaCodeReferenceElement.class
-					).stream()
-					.filter(reference ->
-							sourceClass.getName().equals(
-									reference.getReferenceName()
-							)
-					)
-					.anyMatch(reference -> {
-						PsiElement resolved =
-								reference.resolve();
+            return PsiTreeUtil.findChildrenOfType(
+                            generatedFile,
+                            PsiJavaCodeReferenceElement.class
+                    ).stream()
+                    .filter(reference ->
+                            sourceClass.getName().equals(
+                                    reference.getReferenceName()
+                            )
+                    )
+                    .anyMatch(reference -> {
+                        PsiElement resolved =
+                                reference.resolve();
 
-						return resolved == null
-								|| !PsiManager.getInstance(project)
-								.areElementsEquivalent(
-										sourceClass,
-										resolved
-								);
-					});
-		});
-	}
+                        return resolved == null
+                                || !PsiManager.getInstance(project)
+                                .areElementsEquivalent(
+                                        sourceClass,
+                                        resolved
+                                );
+                    });
+        });
+    }
 }

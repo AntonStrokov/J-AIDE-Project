@@ -5,24 +5,24 @@ import com.antonstrokov.jaide.plugin.language.JaideLanguageResolver;
 
 public class JaideBackendErrorExplainRequestFactory {
 
-	private final JaideLanguageResolver languageResolver =
-			new JaideLanguageResolver();
+    private final JaideLanguageResolver languageResolver =
+            new JaideLanguageResolver();
 
-	public JaideErrorExplainRequest create(JaideErrorExplainRequest request) {
-		String language = languageResolver.resolve(request.fileName());
+    public JaideErrorExplainRequest create(JaideErrorExplainRequest request) {
+        String language = languageResolver.resolve(request.fileName());
 
-		return new JaideErrorExplainRequest(
-				request.errorText(),
-				request.mode(),
-				language,
-				request.fileName(),
-				request.lineStart(),
-				request.lineEnd(),
-				request.projectName(),
-				request.filePath(),
-				request.ideVersion(),
-				request.pluginVersion(),
-				request.moduleName()
-		);
-	}
+        return new JaideErrorExplainRequest(
+                request.errorText(),
+                request.mode(),
+                language,
+                request.fileName(),
+                request.lineStart(),
+                request.lineEnd(),
+                request.projectName(),
+                request.filePath(),
+                request.ideVersion(),
+                request.pluginVersion(),
+                request.moduleName()
+        );
+    }
 }

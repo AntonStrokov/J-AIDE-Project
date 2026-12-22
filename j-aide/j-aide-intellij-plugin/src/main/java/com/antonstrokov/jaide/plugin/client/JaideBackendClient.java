@@ -31,16 +31,16 @@ import java.net.http.HttpRequest;
 
 @Service(Service.Level.APP)
 public final class JaideBackendClient implements Disposable {
-	private static final Logger log = Logger.getInstance(JaideBackendClient.class);
+    private static final Logger log = Logger.getInstance(JaideBackendClient.class);
 
-	private final ObjectMapper objectMapper = new ObjectMapper();
-	private final JaideBackendTransport backendTransport = new JaideBackendTransport();
-	private final JaideBackendExplainRequestFactory backendRequestFactory = new JaideBackendExplainRequestFactory();
-	private final JaideBackendImproveRequestFactory improveRequestFactory = new JaideBackendImproveRequestFactory();
-	private final JaideBackendErrorExplainRequestFactory errorExplainRequestFactory =
-			new JaideBackendErrorExplainRequestFactory();
-	private final JaideBackendTestGenerationRequestFactory testGenerationRequestFactory =
-			new JaideBackendTestGenerationRequestFactory();
+    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final JaideBackendTransport backendTransport = new JaideBackendTransport();
+    private final JaideBackendExplainRequestFactory backendRequestFactory = new JaideBackendExplainRequestFactory();
+    private final JaideBackendImproveRequestFactory improveRequestFactory = new JaideBackendImproveRequestFactory();
+    private final JaideBackendErrorExplainRequestFactory errorExplainRequestFactory =
+            new JaideBackendErrorExplainRequestFactory();
+    private final JaideBackendTestGenerationRequestFactory testGenerationRequestFactory =
+            new JaideBackendTestGenerationRequestFactory();
 
     public static JaideBackendClient getInstance() {
         return ApplicationManager.getApplication().getService(JaideBackendClient.class);
@@ -51,195 +51,195 @@ public final class JaideBackendClient implements Disposable {
         backendTransport.shutdownNow();
     }
 
-	public JaideExplanation explain(JaideExplainRequest request) throws IOException, InterruptedException {
-		String requestBody = buildExplainRequestBody(request);
+    public JaideExplanation explain(JaideExplainRequest request) throws IOException, InterruptedException {
+        String requestBody = buildExplainRequestBody(request);
 
-		log.info("Sending explain request to backend, requestBodyLength=" + requestBody.length());
+        log.info("Sending explain request to backend, requestBodyLength=" + requestBody.length());
 
-		HttpRequest httpRequest = buildExplainHttpRequest(requestBody);
+        HttpRequest httpRequest = buildExplainHttpRequest(requestBody);
 
-		String responseBody = send(httpRequest);
+        String responseBody = send(httpRequest);
 
-		log.info("Explain response received, responseBodyLength=" + responseBody.length());
+        log.info("Explain response received, responseBodyLength=" + responseBody.length());
 
-		return parseExplanation(responseBody);
-	}
+        return parseExplanation(responseBody);
+    }
 
-	public JaideImprovement improve(JaideImproveRequest request) throws IOException, InterruptedException {
-		String requestBody = buildImproveRequestBody(request);
+    public JaideImprovement improve(JaideImproveRequest request) throws IOException, InterruptedException {
+        String requestBody = buildImproveRequestBody(request);
 
-		log.info("Sending improve request to backend, requestBodyLength=" + requestBody.length());
+        log.info("Sending improve request to backend, requestBodyLength=" + requestBody.length());
 
-		HttpRequest httpRequest = buildImproveHttpRequest(requestBody);
+        HttpRequest httpRequest = buildImproveHttpRequest(requestBody);
 
-		String responseBody = send(httpRequest);
+        String responseBody = send(httpRequest);
 
-		log.info("Improve response received, responseBodyLength=" + responseBody.length());
+        log.info("Improve response received, responseBodyLength=" + responseBody.length());
 
-		return parseImprovement(responseBody);
-	}
+        return parseImprovement(responseBody);
+    }
 
-	public JaideTestGenerationResponse generateTests(JaideTestGenerationRequest request)
-			throws IOException, InterruptedException {
-		String requestBody = buildTestGenerationRequestBody(request);
+    public JaideTestGenerationResponse generateTests(JaideTestGenerationRequest request)
+            throws IOException, InterruptedException {
+        String requestBody = buildTestGenerationRequestBody(request);
 
-		log.info("Sending test generation request to backend, requestBodyLength=" + requestBody.length());
+        log.info("Sending test generation request to backend, requestBodyLength=" + requestBody.length());
 
-		HttpRequest httpRequest = buildTestGenerationHttpRequest(requestBody);
+        HttpRequest httpRequest = buildTestGenerationHttpRequest(requestBody);
 
-		String responseBody = send(httpRequest);
+        String responseBody = send(httpRequest);
 
-		log.info("Test generation response received, responseBodyLength=" + responseBody.length());
+        log.info("Test generation response received, responseBodyLength=" + responseBody.length());
 
-		return parseTestGenerationResponse(responseBody);
-	}
+        return parseTestGenerationResponse(responseBody);
+    }
 
-	public JaideErrorExplanation explainError(JaideErrorExplainRequest request)
-			throws IOException, InterruptedException {
-		String requestBody = buildErrorExplainRequestBody(request);
+    public JaideErrorExplanation explainError(JaideErrorExplainRequest request)
+            throws IOException, InterruptedException {
+        String requestBody = buildErrorExplainRequestBody(request);
 
-		log.info("Sending explain error request to backend, requestBodyLength=" + requestBody.length());
+        log.info("Sending explain error request to backend, requestBodyLength=" + requestBody.length());
 
-		HttpRequest httpRequest = buildErrorExplainHttpRequest(requestBody);
+        HttpRequest httpRequest = buildErrorExplainHttpRequest(requestBody);
 
-		String responseBody = send(httpRequest);
+        String responseBody = send(httpRequest);
 
-		log.info("Explain error response received, responseBodyLength=" + responseBody.length());
+        log.info("Explain error response received, responseBodyLength=" + responseBody.length());
 
-		return parseErrorExplanation(responseBody);
-	}
+        return parseErrorExplanation(responseBody);
+    }
 
-	public JaideHealthResponse checkAiHealth()
-			throws IOException, InterruptedException {
-		HttpRequest httpRequest =
-				backendTransport.buildGetRequest(
-						JaideConstants.AI_HEALTH_URL + "?diagnostics=true"
-				);
+    public JaideHealthResponse checkAiHealth()
+            throws IOException, InterruptedException {
+        HttpRequest httpRequest =
+                backendTransport.buildGetRequest(
+                        JaideConstants.AI_HEALTH_URL + "?diagnostics=true"
+                );
 
-		String responseBody = send(httpRequest);
+        String responseBody = send(httpRequest);
 
-		log.info("AI health response received, responseBodyLength="
-				+ responseBody.length());
+        log.info("AI health response received, responseBodyLength="
+                + responseBody.length());
 
-		return objectMapper.readValue(
-				responseBody,
-				JaideHealthResponse.class
-		);
-	}
+        return objectMapper.readValue(
+                responseBody,
+                JaideHealthResponse.class
+        );
+    }
 
-	private String buildExplainRequestBody(JaideExplainRequest request) throws IOException {
-		JaideBackendExplainRequest backendRequest = backendRequestFactory.create(request);
+    private String buildExplainRequestBody(JaideExplainRequest request) throws IOException {
+        JaideBackendExplainRequest backendRequest = backendRequestFactory.create(request);
 
-		return objectMapper.writeValueAsString(backendRequest);
-	}
+        return objectMapper.writeValueAsString(backendRequest);
+    }
 
-	private String buildImproveRequestBody(JaideImproveRequest request) throws IOException {
-		JaideBackendImproveRequest backendRequest = improveRequestFactory.create(request);
+    private String buildImproveRequestBody(JaideImproveRequest request) throws IOException {
+        JaideBackendImproveRequest backendRequest = improveRequestFactory.create(request);
 
-		return objectMapper.writeValueAsString(backendRequest);
-	}
+        return objectMapper.writeValueAsString(backendRequest);
+    }
 
-	private String buildTestGenerationRequestBody(JaideTestGenerationRequest request) throws IOException {
-		JaideBackendTestGenerationRequest backendRequest = testGenerationRequestFactory.create(request);
+    private String buildTestGenerationRequestBody(JaideTestGenerationRequest request) throws IOException {
+        JaideBackendTestGenerationRequest backendRequest = testGenerationRequestFactory.create(request);
 
-		return objectMapper.writeValueAsString(backendRequest);
-	}
+        return objectMapper.writeValueAsString(backendRequest);
+    }
 
-	private String buildErrorExplainRequestBody(JaideErrorExplainRequest request) throws IOException {
-		JaideErrorExplainRequest backendRequest = errorExplainRequestFactory.create(request);
+    private String buildErrorExplainRequestBody(JaideErrorExplainRequest request) throws IOException {
+        JaideErrorExplainRequest backendRequest = errorExplainRequestFactory.create(request);
 
-		return objectMapper.writeValueAsString(backendRequest);
-	}
+        return objectMapper.writeValueAsString(backendRequest);
+    }
 
-	private HttpRequest buildExplainHttpRequest(String requestBody) {
-		return buildJsonPostRequest(JaideConstants.EXPLAIN_URL, requestBody);
-	}
+    private HttpRequest buildExplainHttpRequest(String requestBody) {
+        return buildJsonPostRequest(JaideConstants.EXPLAIN_URL, requestBody);
+    }
 
-	private HttpRequest buildImproveHttpRequest(String requestBody) {
-		return buildJsonPostRequest(JaideConstants.IMPROVE_URL, requestBody);
-	}
+    private HttpRequest buildImproveHttpRequest(String requestBody) {
+        return buildJsonPostRequest(JaideConstants.IMPROVE_URL, requestBody);
+    }
 
-	private HttpRequest buildTestGenerationHttpRequest(String requestBody) {
-		return buildJsonPostRequest(JaideConstants.TESTS_URL, requestBody);
-	}
+    private HttpRequest buildTestGenerationHttpRequest(String requestBody) {
+        return buildJsonPostRequest(JaideConstants.TESTS_URL, requestBody);
+    }
 
-	private HttpRequest buildErrorExplainHttpRequest(String requestBody) {
-		return buildJsonPostRequest(JaideConstants.EXPLAIN_ERROR_URL, requestBody);
-	}
+    private HttpRequest buildErrorExplainHttpRequest(String requestBody) {
+        return buildJsonPostRequest(JaideConstants.EXPLAIN_ERROR_URL, requestBody);
+    }
 
-	private HttpRequest buildJsonPostRequest(String url, String requestBody) {
-		return backendTransport.buildJsonPostRequest(url, requestBody);
-	}
+    private HttpRequest buildJsonPostRequest(String url, String requestBody) {
+        return backendTransport.buildJsonPostRequest(url, requestBody);
+    }
 
-	private String send(HttpRequest request) throws IOException, InterruptedException {
-		return backendTransport.send(request);
-	}
+    private String send(HttpRequest request) throws IOException, InterruptedException {
+        return backendTransport.send(request);
+    }
 
-	private JaideExplanation parseExplanation(String responseBody) throws IOException {
-		JaideExplainResponse explainResponse = objectMapper.readValue(
-				responseBody,
-				JaideExplainResponse.class
-		);
+    private JaideExplanation parseExplanation(String responseBody) throws IOException {
+        JaideExplainResponse explainResponse = objectMapper.readValue(
+                responseBody,
+                JaideExplainResponse.class
+        );
 
-		if (explainResponse.explanation() == null) {
-			return new JaideExplanation(
-					"Summary not found",
-					null,
-					null,
-					null,
-					null,
-					null,
-					null,
-					null,
-					null
-			);
-		}
+        if (explainResponse.explanation() == null) {
+            return new JaideExplanation(
+                    "Summary not found",
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+            );
+        }
 
-		return explainResponse.explanation();
-	}
+        return explainResponse.explanation();
+    }
 
-	private JaideImprovement parseImprovement(String responseBody) throws IOException {
-		JaideImproveResponse improveResponse = objectMapper.readValue(
-				responseBody,
-				JaideImproveResponse.class
-		);
+    private JaideImprovement parseImprovement(String responseBody) throws IOException {
+        JaideImproveResponse improveResponse = objectMapper.readValue(
+                responseBody,
+                JaideImproveResponse.class
+        );
 
-		if (improveResponse.improvement() == null) {
-			return new JaideImprovement(
-					"Improvement not found",
-					null,
-					null,
-					null,
-					null,
-					null
-			);
-		}
+        if (improveResponse.improvement() == null) {
+            return new JaideImprovement(
+                    "Improvement not found",
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+            );
+        }
 
-		return improveResponse.improvement();
-	}
+        return improveResponse.improvement();
+    }
 
-	private JaideTestGenerationResponse parseTestGenerationResponse(String responseBody)
-			throws IOException {
-		return objectMapper.readValue(responseBody, JaideTestGenerationResponse.class);
-	}
+    private JaideTestGenerationResponse parseTestGenerationResponse(String responseBody)
+            throws IOException {
+        return objectMapper.readValue(responseBody, JaideTestGenerationResponse.class);
+    }
 
-	private JaideErrorExplanation parseErrorExplanation(String responseBody) throws IOException {
-		JaideErrorExplainResponse errorExplainResponse = objectMapper.readValue(
-				responseBody,
-				JaideErrorExplainResponse.class
-		);
+    private JaideErrorExplanation parseErrorExplanation(String responseBody) throws IOException {
+        JaideErrorExplainResponse errorExplainResponse = objectMapper.readValue(
+                responseBody,
+                JaideErrorExplainResponse.class
+        );
 
-		if (errorExplainResponse.errorExplanation() == null) {
-			return new JaideErrorExplanation(
-					"Error explanation not found",
-					null,
-					null,
-					null,
-					null,
-					null
-			);
-		}
+        if (errorExplainResponse.errorExplanation() == null) {
+            return new JaideErrorExplanation(
+                    "Error explanation not found",
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+            );
+        }
 
-		return errorExplainResponse.errorExplanation();
-	}
+        return errorExplainResponse.errorExplanation();
+    }
 }
