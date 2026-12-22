@@ -11,7 +11,7 @@ import com.antonstrokov.j_aide.core.config.AiProperties;
 @EnableConfigurationProperties({AiProperties.class, AppProperties.class})
 public class JAideApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(JAideApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(JAideApplication.class, args);
+    }
 }
