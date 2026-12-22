@@ -26,133 +26,133 @@ import static org.springframework.test.web.servlet.setup.MockMvcBuilders.standal
 
 class HealthControllerTest {
 
-	private static final String MODEL = "jaide-test-model:custom";
-	private static final String MESSAGE = "Configured model is unavailable.";
+    private static final String MODEL = "jaide-test-model:custom";
+    private static final String MESSAGE = "Configured model is unavailable.";
 
-	private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
-	private AiProviderHealthService aiProviderHealthService;
-	private MockMvc mockMvc;
+    private AiProviderHealthService aiProviderHealthService;
+    private MockMvc mockMvc;
 
-	@BeforeEach
-	void setUp() {
-		aiProviderHealthService = mock(AiProviderHealthService.class);
+    @BeforeEach
+    void setUp() {
+        aiProviderHealthService = mock(AiProviderHealthService.class);
 
-		AiProviderHealthResult result = new AiProviderHealthResult(
-				AiProviderHealthStatus.READY,
-				AiProviderHealthStatus.READY,
-				AiProviderHealthStatus.FAILED,
-				"test-version",
-				12L,
-				MESSAGE,
-				AiProviderHealthDiagnosticCode.MODEL_NOT_FOUND,
-				MODEL
-		);
+        AiProviderHealthResult result = new AiProviderHealthResult(
+                AiProviderHealthStatus.READY,
+                AiProviderHealthStatus.READY,
+                AiProviderHealthStatus.FAILED,
+                "test-version",
+                12L,
+                MESSAGE,
+                AiProviderHealthDiagnosticCode.MODEL_NOT_FOUND,
+                MODEL
+        );
 
-		when(aiProviderHealthService.getHealthInfo()).thenReturn(result);
-		when(aiProviderHealthService.getSetupHealthInfo()).thenReturn(result);
+        when(aiProviderHealthService.getHealthInfo()).thenReturn(result);
+        when(aiProviderHealthService.getSetupHealthInfo()).thenReturn(result);
 
-		AiProperties properties = new AiProperties(
-				new AiProperties.Ollama(
-						"http://127.0.0.1:11434",
-						MODEL,
-						0.1,
-						60
-				),
-				new AiProperties.Limits(2000, 15000, 2000)
-		);
+        AiProperties properties = new AiProperties(
+                new AiProperties.Ollama(
+                        "http://127.0.0.1:11434",
+                        MODEL,
+                        0.1,
+                        60
+                ),
+                new AiProperties.Limits(2000, 15000, 2000)
+        );
 
-		HealthController controller = new HealthController(
-				mock(HealthService.class),
-				mock(AppProperties.class),
-				properties,
-				aiProviderHealthService
-		);
+        HealthController controller = new HealthController(
+                mock(HealthService.class),
+                mock(AppProperties.class),
+                properties,
+                aiProviderHealthService
+        );
 
-		mockMvc = standaloneSetup(controller).build();
-	}
+        mockMvc = standaloneSetup(controller).build();
+    }
 
-	@Test
-	void shouldKeepLegacyAiHealthResponseByDefault() throws Exception {
-		String json = mockMvc.perform(get("/ai/health"))
-				.andExpect(status().isOk())
-				.andReturn()
-				.getResponse()
-				.getContentAsString();
+    @Test
+    void shouldKeepLegacyAiHealthResponseByDefault() throws Exception {
+        String json = mockMvc.perform(get("/ai/health"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
 
-		assertLegacyHealthResponse(json);
+        assertLegacyHealthResponse(json);
 
-		verify(aiProviderHealthService).getSetupHealthInfo();
-		verify(aiProviderHealthService, never()).getHealthInfo();
-	}
+        verify(aiProviderHealthService).getSetupHealthInfo();
+        verify(aiProviderHealthService, never()).getHealthInfo();
+    }
 
-	@Test
-	void shouldIncludeDiagnosticsWhenExplicitlyRequested() throws Exception {
-		String json = mockMvc.perform(
-						get("/ai/health").param("diagnostics", "true")
-				)
-				.andExpect(status().isOk())
-				.andReturn()
-				.getResponse()
-				.getContentAsString();
+    @Test
+    void shouldIncludeDiagnosticsWhenExplicitlyRequested() throws Exception {
+        String json = mockMvc.perform(
+                        get("/ai/health").param("diagnostics", "true")
+                )
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
 
-		JsonNode response = objectMapper.readTree(json);
+        JsonNode response = objectMapper.readTree(json);
 
-		assertEquals(8, response.size());
-		assertEquals("READY", response.path("backendStatus").asText());
-		assertEquals("READY", response.path("providerStatus").asText());
-		assertEquals("FAILED", response.path("modelStatus").asText());
-		assertEquals(
-				"MODEL_NOT_FOUND",
-				response.path("diagnosticCode").asText()
-		);
-		assertEquals(MODEL, response.path("configuredModel").asText());
+        assertEquals(8, response.size());
+        assertEquals("READY", response.path("backendStatus").asText());
+        assertEquals("READY", response.path("providerStatus").asText());
+        assertEquals("FAILED", response.path("modelStatus").asText());
+        assertEquals(
+                "MODEL_NOT_FOUND",
+                response.path("diagnosticCode").asText()
+        );
+        assertEquals(MODEL, response.path("configuredModel").asText());
 
-		verify(aiProviderHealthService).getSetupHealthInfo();
-	}
+        verify(aiProviderHealthService).getSetupHealthInfo();
+    }
 
-	@Test
-	void shouldKeepLegacyHealthFieldsInBackendInfo() throws Exception {
-		String json = mockMvc.perform(get("/backend-info"))
-				.andExpect(status().isOk())
-				.andReturn()
-				.getResponse()
-				.getContentAsString();
+    @Test
+    void shouldKeepLegacyHealthFieldsInBackendInfo() throws Exception {
+        String json = mockMvc.perform(get("/backend-info"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
 
-		JsonNode health = objectMapper.readTree(json).path("health");
+        JsonNode health = objectMapper.readTree(json).path("health");
 
-		assertLegacyHealthResponse(health.toString());
+        assertLegacyHealthResponse(health.toString());
 
-		verify(aiProviderHealthService).getHealthInfo();
-		verify(aiProviderHealthService, never()).getSetupHealthInfo();
-	}
+        verify(aiProviderHealthService).getHealthInfo();
+        verify(aiProviderHealthService, never()).getSetupHealthInfo();
+    }
 
-	private void assertLegacyHealthResponse(String json)
-			throws JsonProcessingException {
-		assertEquals(6, objectMapper.readTree(json).size());
+    private void assertLegacyHealthResponse(String json)
+            throws JsonProcessingException {
+        assertEquals(6, objectMapper.readTree(json).size());
 
-		LegacyHealthResponse expected = new LegacyHealthResponse(
-				BackendHealthStatus.READY,
-				BackendHealthStatus.READY,
-				BackendHealthStatus.FAILED,
-				"test-version",
-				12L,
-				MESSAGE
-		);
+        LegacyHealthResponse expected = new LegacyHealthResponse(
+                BackendHealthStatus.READY,
+                BackendHealthStatus.READY,
+                BackendHealthStatus.FAILED,
+                "test-version",
+                12L,
+                MESSAGE
+        );
 
-		assertEquals(
-				expected,
-				objectMapper.readValue(json, LegacyHealthResponse.class)
-		);
-	}
+        assertEquals(
+                expected,
+                objectMapper.readValue(json, LegacyHealthResponse.class)
+        );
+    }
 
-	private record LegacyHealthResponse(
-			BackendHealthStatus backendStatus,
-			BackendHealthStatus providerStatus,
-			BackendHealthStatus modelStatus,
-			String providerVersion,
-			Long responseTimeMs,
-			String message
-	) {
-	}
+    private record LegacyHealthResponse(
+            BackendHealthStatus backendStatus,
+            BackendHealthStatus providerStatus,
+            BackendHealthStatus modelStatus,
+            String providerVersion,
+            Long responseTimeMs,
+            String message
+    ) {
+    }
 }
