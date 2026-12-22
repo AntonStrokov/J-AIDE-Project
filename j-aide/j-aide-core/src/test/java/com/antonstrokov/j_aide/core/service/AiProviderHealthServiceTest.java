@@ -29,185 +29,185 @@ import static org.mockito.Mockito.*;
 
 class AiProviderHealthServiceTest {
 
-	private static final String CONFIGURED_MODEL = "qwen2.5-coder:7b";
+    private static final String CONFIGURED_MODEL = "qwen2.5-coder:7b";
 
-	private OllamaClient ollamaClient;
-	private AiProviderHealthService service;
+    private OllamaClient ollamaClient;
+    private AiProviderHealthService service;
 
-	private static Stream<Arguments> invalidModelLists() {
-		return Stream.of(
-				Arguments.of(
-						"Missing response",
-						null
-				),
-				Arguments.of(
-						"Missing model list",
-						new OllamaTagsResponse(null)
-				),
-				Arguments.of(
-						"Null model entry",
-						new OllamaTagsResponse(Collections.singletonList(null))
-				),
-				Arguments.of(
-						"Model without name or identifier",
-						new OllamaTagsResponse(
-								List.of(mock(OllamaModelInfo.class))
-						)
-				)
-		);
-	}
+    private static Stream<Arguments> invalidModelLists() {
+        return Stream.of(
+                Arguments.of(
+                        "Missing response",
+                        null
+                ),
+                Arguments.of(
+                        "Missing model list",
+                        new OllamaTagsResponse(null)
+                ),
+                Arguments.of(
+                        "Null model entry",
+                        new OllamaTagsResponse(Collections.singletonList(null))
+                ),
+                Arguments.of(
+                        "Model without name or identifier",
+                        new OllamaTagsResponse(
+                                List.of(mock(OllamaModelInfo.class))
+                        )
+                )
+        );
+    }
 
-	@BeforeEach
-	void setUp() {
-		AiProperties properties = new AiProperties(
-				new AiProperties.Ollama(
-						"http://127.0.0.1:11434",
-						CONFIGURED_MODEL,
-						0.1,
-						60
-				),
-				new AiProperties.Limits(2000, 15000, 2000)
-		);
+    @BeforeEach
+    void setUp() {
+        AiProperties properties = new AiProperties(
+                new AiProperties.Ollama(
+                        "http://127.0.0.1:11434",
+                        CONFIGURED_MODEL,
+                        0.1,
+                        60
+                ),
+                new AiProperties.Limits(2000, 15000, 2000)
+        );
 
-		ollamaClient = mock(OllamaClient.class);
+        ollamaClient = mock(OllamaClient.class);
 
-		OllamaVersionResponse versionResponse =
-				mock(OllamaVersionResponse.class);
+        OllamaVersionResponse versionResponse =
+                mock(OllamaVersionResponse.class);
 
-		when(versionResponse.version()).thenReturn("test-version");
-		when(ollamaClient.getVersion()).thenReturn(versionResponse);
+        when(versionResponse.version()).thenReturn("test-version");
+        when(ollamaClient.getVersion()).thenReturn(versionResponse);
 
-		service = new AiProviderHealthService(ollamaClient, properties);
-	}
+        service = new AiProviderHealthService(ollamaClient, properties);
+    }
 
-	@Test
-	void shouldReportMissingModelWithoutTrialGeneration() {
-		when(ollamaClient.getModels())
-				.thenReturn(new OllamaTagsResponse(List.of()));
+    @Test
+    void shouldReportMissingModelWithoutTrialGeneration() {
+        when(ollamaClient.getModels())
+                .thenReturn(new OllamaTagsResponse(List.of()));
 
-		AiProviderHealthResult result = service.getSetupHealthInfo();
+        AiProviderHealthResult result = service.getSetupHealthInfo();
 
-		assertEquals(READY, result.backendStatus());
-		assertEquals(READY, result.providerStatus());
-		assertEquals(FAILED, result.modelStatus());
-		assertEquals(
-				AiProviderHealthDiagnosticCode.MODEL_NOT_FOUND,
-				result.diagnosticCode()
-		);
-		assertEquals(CONFIGURED_MODEL, result.configuredModel());
-		assertTrue(result.message().contains(CONFIGURED_MODEL));
+        assertEquals(READY, result.backendStatus());
+        assertEquals(READY, result.providerStatus());
+        assertEquals(FAILED, result.modelStatus());
+        assertEquals(
+                AiProviderHealthDiagnosticCode.MODEL_NOT_FOUND,
+                result.diagnosticCode()
+        );
+        assertEquals(CONFIGURED_MODEL, result.configuredModel());
+        assertTrue(result.message().contains(CONFIGURED_MODEL));
 
-		verify(ollamaClient).getModels();
-		verify(ollamaClient, never()).generate(anyString());
-	}
+        verify(ollamaClient).getModels();
+        verify(ollamaClient, never()).generate(anyString());
+    }
 
-	@ParameterizedTest(name = "{0}")
-	@MethodSource("invalidModelLists")
-	void shouldReportInvalidResponseWithoutClaimingModelIsMissing(
-			String scenario,
-			OllamaTagsResponse tagsResponse
-	) {
-		when(ollamaClient.getModels()).thenReturn(tagsResponse);
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("invalidModelLists")
+    void shouldReportInvalidResponseWithoutClaimingModelIsMissing(
+            String scenario,
+            OllamaTagsResponse tagsResponse
+    ) {
+        when(ollamaClient.getModels()).thenReturn(tagsResponse);
 
-		AiProviderHealthResult result = service.getSetupHealthInfo();
+        AiProviderHealthResult result = service.getSetupHealthInfo();
 
-		assertEquals(READY, result.backendStatus());
-		assertEquals(READY, result.providerStatus());
-		assertEquals(UNKNOWN, result.modelStatus());
-		assertEquals(
-				AiProviderHealthDiagnosticCode.INVALID_PROVIDER_RESPONSE,
-				result.diagnosticCode(),
-				scenario
-		);
-		assertEquals(CONFIGURED_MODEL, result.configuredModel());
+        assertEquals(READY, result.backendStatus());
+        assertEquals(READY, result.providerStatus());
+        assertEquals(UNKNOWN, result.modelStatus());
+        assertEquals(
+                AiProviderHealthDiagnosticCode.INVALID_PROVIDER_RESPONSE,
+                result.diagnosticCode(),
+                scenario
+        );
+        assertEquals(CONFIGURED_MODEL, result.configuredModel());
 
-		verify(ollamaClient, never()).generate(anyString());
-	}
+        verify(ollamaClient, never()).generate(anyString());
+    }
 
-	@Test
-	void shouldDistinguishTrialFailureFromMissingModel() {
-		OllamaModelInfo modelInfo = mock(OllamaModelInfo.class);
-		when(modelInfo.name()).thenReturn(CONFIGURED_MODEL);
+    @Test
+    void shouldDistinguishTrialFailureFromMissingModel() {
+        OllamaModelInfo modelInfo = mock(OllamaModelInfo.class);
+        when(modelInfo.name()).thenReturn(CONFIGURED_MODEL);
 
-		when(ollamaClient.getModels())
-				.thenReturn(new OllamaTagsResponse(List.of(modelInfo)));
-		when(ollamaClient.generate(anyString()))
-				.thenThrow(new RestClientException("Trial generation failed"));
+        when(ollamaClient.getModels())
+                .thenReturn(new OllamaTagsResponse(List.of(modelInfo)));
+        when(ollamaClient.generate(anyString()))
+                .thenThrow(new RestClientException("Trial generation failed"));
 
-		AiProviderHealthResult result = service.getSetupHealthInfo();
+        AiProviderHealthResult result = service.getSetupHealthInfo();
 
-		assertEquals(READY, result.providerStatus());
-		assertEquals(FAILED, result.modelStatus());
-		assertEquals(
-				AiProviderHealthDiagnosticCode.MODEL_TRIAL_FAILED,
-				result.diagnosticCode()
-		);
-		assertEquals(CONFIGURED_MODEL, result.configuredModel());
+        assertEquals(READY, result.providerStatus());
+        assertEquals(FAILED, result.modelStatus());
+        assertEquals(
+                AiProviderHealthDiagnosticCode.MODEL_TRIAL_FAILED,
+                result.diagnosticCode()
+        );
+        assertEquals(CONFIGURED_MODEL, result.configuredModel());
 
-		verify(ollamaClient).generate(anyString());
-	}
+        verify(ollamaClient).generate(anyString());
+    }
 
-	@ParameterizedTest(name = "versionRequestFails={0}, HTTP={1}")
-	@CsvSource({
-			"true, 404",
-			"true, 500",
-			"false, 404",
-			"false, 500"
-	})
-	void shouldReportHttpErrorForProviderRequests(
-			boolean versionRequestFails,
-			int statusCode
-	) {
-		HttpStatus status = HttpStatus.valueOf(statusCode);
-		RestClientResponseException exception = status.is4xxClientError()
-				? new HttpClientErrorException(status)
-				: new HttpServerErrorException(status);
+    @ParameterizedTest(name = "versionRequestFails={0}, HTTP={1}")
+    @CsvSource({
+            "true, 404",
+            "true, 500",
+            "false, 404",
+            "false, 500"
+    })
+    void shouldReportHttpErrorForProviderRequests(
+            boolean versionRequestFails,
+            int statusCode
+    ) {
+        HttpStatus status = HttpStatus.valueOf(statusCode);
+        RestClientResponseException exception = status.is4xxClientError()
+                ? new HttpClientErrorException(status)
+                : new HttpServerErrorException(status);
 
-		if (versionRequestFails) {
-			when(ollamaClient.getVersion()).thenThrow(exception);
-		} else {
-			when(ollamaClient.getModels()).thenThrow(exception);
-		}
+        if (versionRequestFails) {
+            when(ollamaClient.getVersion()).thenThrow(exception);
+        } else {
+            when(ollamaClient.getModels()).thenThrow(exception);
+        }
 
-		AiProviderHealthResult result = service.getSetupHealthInfo();
+        AiProviderHealthResult result = service.getSetupHealthInfo();
 
-		assertEquals(READY, result.backendStatus());
-		assertEquals(FAILED, result.providerStatus());
-		assertEquals(UNKNOWN, result.modelStatus());
-		assertEquals(
-				AiProviderHealthDiagnosticCode.PROVIDER_HTTP_ERROR,
-				result.diagnosticCode()
-		);
-		assertEquals(CONFIGURED_MODEL, result.configuredModel());
-		assertTrue(result.message().contains(String.valueOf(statusCode)));
+        assertEquals(READY, result.backendStatus());
+        assertEquals(FAILED, result.providerStatus());
+        assertEquals(UNKNOWN, result.modelStatus());
+        assertEquals(
+                AiProviderHealthDiagnosticCode.PROVIDER_HTTP_ERROR,
+                result.diagnosticCode()
+        );
+        assertEquals(CONFIGURED_MODEL, result.configuredModel());
+        assertTrue(result.message().contains(String.valueOf(statusCode)));
 
-		verify(ollamaClient, never()).generate(anyString());
+        verify(ollamaClient, never()).generate(anyString());
 
-		if (versionRequestFails) {
-			verify(ollamaClient, never()).getModels();
-		}
-	}
+        if (versionRequestFails) {
+            verify(ollamaClient, never()).getModels();
+        }
+    }
 
-	@Test
-	void shouldKeepProviderUnreachableForConnectionFailure() {
-		when(ollamaClient.getVersion())
-				.thenThrow(new ResourceAccessException(
-						"Connection failed",
-						new ConnectException("Connection refused")
-				));
+    @Test
+    void shouldKeepProviderUnreachableForConnectionFailure() {
+        when(ollamaClient.getVersion())
+                .thenThrow(new ResourceAccessException(
+                        "Connection failed",
+                        new ConnectException("Connection refused")
+                ));
 
-		AiProviderHealthResult result = service.getSetupHealthInfo();
+        AiProviderHealthResult result = service.getSetupHealthInfo();
 
-		assertEquals(READY, result.backendStatus());
-		assertEquals(FAILED, result.providerStatus());
-		assertEquals(UNKNOWN, result.modelStatus());
-		assertEquals(
-				AiProviderHealthDiagnosticCode.PROVIDER_UNREACHABLE,
-				result.diagnosticCode()
-		);
-		assertEquals(CONFIGURED_MODEL, result.configuredModel());
+        assertEquals(READY, result.backendStatus());
+        assertEquals(FAILED, result.providerStatus());
+        assertEquals(UNKNOWN, result.modelStatus());
+        assertEquals(
+                AiProviderHealthDiagnosticCode.PROVIDER_UNREACHABLE,
+                result.diagnosticCode()
+        );
+        assertEquals(CONFIGURED_MODEL, result.configuredModel());
 
-		verify(ollamaClient, never()).getModels();
-		verify(ollamaClient, never()).generate(anyString());
-	}
+        verify(ollamaClient, never()).getModels();
+        verify(ollamaClient, never()).generate(anyString());
+    }
 }
