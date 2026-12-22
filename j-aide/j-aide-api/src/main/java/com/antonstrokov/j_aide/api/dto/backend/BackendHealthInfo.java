@@ -7,16 +7,16 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class BackendHealthInfo {
-	private BackendHealthStatus backendStatus;
-	private BackendHealthStatus providerStatus;
-	private BackendHealthStatus modelStatus;
-	private String providerVersion;
-	private Long responseTimeMs;
-	private String message;
+    private BackendHealthStatus backendStatus;
+    private BackendHealthStatus providerStatus;
+    private BackendHealthStatus modelStatus;
+    private String providerVersion;
+    private Long responseTimeMs;
+    private String message;
 
-	@JsonInclude(JsonInclude.Include.NON_NULL)
-	private String diagnosticCode;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String diagnosticCode;
 
-	@JsonInclude(JsonInclude.Include.NON_NULL)
-	private String configuredModel;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String configuredModel;
 }

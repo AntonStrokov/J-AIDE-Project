@@ -6,6 +6,6 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class BackendEndpoints {
-	private String explainEndpoint;
-	private String improveEndpoint;
+    private String explainEndpoint;
+    private String improveEndpoint;
 }

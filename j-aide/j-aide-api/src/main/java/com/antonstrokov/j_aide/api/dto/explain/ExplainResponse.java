@@ -8,12 +8,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ExplainResponse {
 
-	private StructuredExplainResponse explanation;
-	private String rawJson;
-	private boolean success;
+    private StructuredExplainResponse explanation;
+    private String rawJson;
+    private boolean success;
 
-	private ExplainMetadata metadata;
-	private ExplainEffectiveContext effectiveContext;
-	private ExplainFileContext fileContext;
-	private ExplainRequestContext requestContext;
+    private ExplainMetadata metadata;
+    private ExplainEffectiveContext effectiveContext;
+    private ExplainFileContext fileContext;
+    private ExplainRequestContext requestContext;
 }

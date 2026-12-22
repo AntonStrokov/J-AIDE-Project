@@ -7,9 +7,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ImproveResponse {
 
-	private ImproveResult improvement;
-	private String rawJson;
-	private boolean success;
+    private ImproveResult improvement;
+    private String rawJson;
+    private boolean success;
 
-	private ImproveMetadata metadata;
+    private ImproveMetadata metadata;
 }

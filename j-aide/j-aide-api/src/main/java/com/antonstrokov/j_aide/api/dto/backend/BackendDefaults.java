@@ -6,6 +6,6 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class BackendDefaults {
-	private String defaultMode;
-	private String defaultLanguage;
+    private String defaultMode;
+    private String defaultLanguage;
 }

@@ -6,8 +6,8 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class ErrorExplainResponse {
-	private ErrorExplanation errorExplanation;
-	private String rawJson;
-	private boolean success;
-	private ErrorExplainMetadata metadata;
+    private ErrorExplanation errorExplanation;
+    private String rawJson;
+    private boolean success;
+    private ErrorExplainMetadata metadata;
 }

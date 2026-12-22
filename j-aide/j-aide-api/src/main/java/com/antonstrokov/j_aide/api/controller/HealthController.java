@@ -18,147 +18,147 @@ import java.util.Arrays;
 @RestController
 public class HealthController {
 
-	private final HealthService healthService;
-	private final AppProperties appProperties;
-	private final AiProperties aiProperties;
-	private final AiProviderHealthService aiProviderHealthService;
+    private final HealthService healthService;
+    private final AppProperties appProperties;
+    private final AiProperties aiProperties;
+    private final AiProviderHealthService aiProviderHealthService;
 
-	public HealthController(
-			HealthService healthService,
-			AppProperties appProperties,
-			AiProperties aiProperties,
-			AiProviderHealthService aiProviderHealthService
-	) {
-		this.healthService = healthService;
-		this.appProperties = appProperties;
-		this.aiProperties = aiProperties;
-		this.aiProviderHealthService = aiProviderHealthService;
-	}
+    public HealthController(
+            HealthService healthService,
+            AppProperties appProperties,
+            AiProperties aiProperties,
+            AiProviderHealthService aiProviderHealthService
+    ) {
+        this.healthService = healthService;
+        this.appProperties = appProperties;
+        this.aiProperties = aiProperties;
+        this.aiProviderHealthService = aiProviderHealthService;
+    }
 
-	@GetMapping("/ping")
-	public String ping() {
-		return healthService.getStatus();
-	}
+    @GetMapping("/ping")
+    public String ping() {
+        return healthService.getStatus();
+    }
 
-	@GetMapping("/explain")
-	public String explain() {
-		return healthService.explainStatus();
-	}
+    @GetMapping("/explain")
+    public String explain() {
+        return healthService.explainStatus();
+    }
 
-	@GetMapping("/backend-info")
-	public BackendInfoResponse backendInfo() {
-		BackendInfoResponse response = new BackendInfoResponse();
+    @GetMapping("/backend-info")
+    public BackendInfoResponse backendInfo() {
+        BackendInfoResponse response = new BackendInfoResponse();
 
-		BackendMetadata metadata = buildBackendMetadata();
-		response.setMetadata(metadata);
+        BackendMetadata metadata = buildBackendMetadata();
+        response.setMetadata(metadata);
 
-		BackendDefaults defaults = buildBackendDefaults();
-		response.setDefaults(defaults);
+        BackendDefaults defaults = buildBackendDefaults();
+        response.setDefaults(defaults);
 
-		BackendLlmInfo llmInfo = buildBackendLlmInfo();
-		response.setLlmInfo(llmInfo);
+        BackendLlmInfo llmInfo = buildBackendLlmInfo();
+        response.setLlmInfo(llmInfo);
 
-		BackendEndpoints endpoints = buildBackendEndpoints();
-		response.setEndpoints(endpoints);
+        BackendEndpoints endpoints = buildBackendEndpoints();
+        response.setEndpoints(endpoints);
 
-		BackendCapabilities capabilities = buildBackendCapabilities();
-		response.setCapabilities(capabilities);
+        BackendCapabilities capabilities = buildBackendCapabilities();
+        response.setCapabilities(capabilities);
 
-		AiProviderHealthResult healthResult =
-				aiProviderHealthService.getHealthInfo();
+        AiProviderHealthResult healthResult =
+                aiProviderHealthService.getHealthInfo();
 
-		BackendHealthInfo health = buildBackendHealthInfo(healthResult, false);
-		response.setHealth(health);
+        BackendHealthInfo health = buildBackendHealthInfo(healthResult, false);
+        response.setHealth(health);
 
-		return response;
-	}
+        return response;
+    }
 
-	@GetMapping("/ai/health")
-	public BackendHealthInfo aiHealth(
-			@RequestParam(name = "diagnostics", defaultValue = "false")
-			boolean includeDiagnostics
-	) {
-		AiProviderHealthResult healthResult =
-				aiProviderHealthService.getSetupHealthInfo();
+    @GetMapping("/ai/health")
+    public BackendHealthInfo aiHealth(
+            @RequestParam(name = "diagnostics", defaultValue = "false")
+            boolean includeDiagnostics
+    ) {
+        AiProviderHealthResult healthResult =
+                aiProviderHealthService.getSetupHealthInfo();
 
-		return buildBackendHealthInfo(healthResult, includeDiagnostics);
-	}
+        return buildBackendHealthInfo(healthResult, includeDiagnostics);
+    }
 
-	private BackendMetadata buildBackendMetadata() {
-		BackendMetadata metadata = new BackendMetadata();
-		metadata.setBackendName(appProperties.name());
-		metadata.setBackendVersion(appProperties.version());
-		metadata.setStatus("UP");
+    private BackendMetadata buildBackendMetadata() {
+        BackendMetadata metadata = new BackendMetadata();
+        metadata.setBackendName(appProperties.name());
+        metadata.setBackendVersion(appProperties.version());
+        metadata.setStatus("UP");
 
-		return metadata;
-	}
+        return metadata;
+    }
 
-	private BackendDefaults buildBackendDefaults() {
-		BackendDefaults defaults = new BackendDefaults();
-		defaults.setDefaultMode(ExplainMode.SMART.name());
-		defaults.setDefaultLanguage(SupportedLanguage.JAVA.name());
+    private BackendDefaults buildBackendDefaults() {
+        BackendDefaults defaults = new BackendDefaults();
+        defaults.setDefaultMode(ExplainMode.SMART.name());
+        defaults.setDefaultLanguage(SupportedLanguage.JAVA.name());
 
-		return defaults;
-	}
+        return defaults;
+    }
 
-	private BackendLlmInfo buildBackendLlmInfo() {
-		BackendLlmInfo llmInfo = new BackendLlmInfo();
-		llmInfo.setLlmProvider("OLLAMA");
-		llmInfo.setLlmModel(aiProperties.ollama().model());
+    private BackendLlmInfo buildBackendLlmInfo() {
+        BackendLlmInfo llmInfo = new BackendLlmInfo();
+        llmInfo.setLlmProvider("OLLAMA");
+        llmInfo.setLlmModel(aiProperties.ollama().model());
 
-		return llmInfo;
-	}
+        return llmInfo;
+    }
 
-	private BackendEndpoints buildBackendEndpoints() {
-		BackendEndpoints endpoints = new BackendEndpoints();
-		endpoints.setExplainEndpoint("/ai/explain");
-		endpoints.setImproveEndpoint("/ai/improve");
+    private BackendEndpoints buildBackendEndpoints() {
+        BackendEndpoints endpoints = new BackendEndpoints();
+        endpoints.setExplainEndpoint("/ai/explain");
+        endpoints.setImproveEndpoint("/ai/improve");
 
-		return endpoints;
-	}
+        return endpoints;
+    }
 
-	private BackendCapabilities buildBackendCapabilities() {
-		BackendCapabilities capabilities = new BackendCapabilities();
+    private BackendCapabilities buildBackendCapabilities() {
+        BackendCapabilities capabilities = new BackendCapabilities();
 
-		capabilities.setSupportedModes(Arrays.stream(ExplainMode.values())
-				.map(Enum::name)
-				.toList());
+        capabilities.setSupportedModes(Arrays.stream(ExplainMode.values())
+                .map(Enum::name)
+                .toList());
 
-		capabilities.setSupportedLanguages(Arrays.stream(SupportedLanguage.values())
-				.map(Enum::name)
-				.toList());
+        capabilities.setSupportedLanguages(Arrays.stream(SupportedLanguage.values())
+                .map(Enum::name)
+                .toList());
 
-		capabilities.setSupportedFeatures(Arrays.stream(SupportedFeature.values())
-				.map(Enum::name)
-				.toList());
+        capabilities.setSupportedFeatures(Arrays.stream(SupportedFeature.values())
+                .map(Enum::name)
+                .toList());
 
-		return capabilities;
-	}
+        return capabilities;
+    }
 
-	private BackendHealthInfo buildBackendHealthInfo(
-			AiProviderHealthResult healthResult,
-			boolean includeDiagnostics
-	) {
-		BackendHealthInfo health = new BackendHealthInfo();
+    private BackendHealthInfo buildBackendHealthInfo(
+            AiProviderHealthResult healthResult,
+            boolean includeDiagnostics
+    ) {
+        BackendHealthInfo health = new BackendHealthInfo();
 
-		health.setBackendStatus(
-				BackendHealthStatus.valueOf(healthResult.backendStatus().name())
-		);
-		health.setProviderStatus(
-				BackendHealthStatus.valueOf(healthResult.providerStatus().name())
-		);
-		health.setModelStatus(
-				BackendHealthStatus.valueOf(healthResult.modelStatus().name())
-		);
-		health.setProviderVersion(healthResult.providerVersion());
-		health.setResponseTimeMs(healthResult.responseTimeMs());
-		health.setMessage(healthResult.message());
+        health.setBackendStatus(
+                BackendHealthStatus.valueOf(healthResult.backendStatus().name())
+        );
+        health.setProviderStatus(
+                BackendHealthStatus.valueOf(healthResult.providerStatus().name())
+        );
+        health.setModelStatus(
+                BackendHealthStatus.valueOf(healthResult.modelStatus().name())
+        );
+        health.setProviderVersion(healthResult.providerVersion());
+        health.setResponseTimeMs(healthResult.responseTimeMs());
+        health.setMessage(healthResult.message());
 
-		if (includeDiagnostics) {
-			health.setDiagnosticCode(healthResult.diagnosticCode().name());
-			health.setConfiguredModel(healthResult.configuredModel());
-		}
+        if (includeDiagnostics) {
+            health.setDiagnosticCode(healthResult.diagnosticCode().name());
+            health.setConfiguredModel(healthResult.configuredModel());
+        }
 
-		return health;
-	}
+        return health;
+    }
 }

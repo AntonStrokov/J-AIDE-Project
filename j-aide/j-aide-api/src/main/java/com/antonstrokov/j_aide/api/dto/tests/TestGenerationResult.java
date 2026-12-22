@@ -8,10 +8,10 @@ import java.util.List;
 @Getter
 @Setter
 public class TestGenerationResult {
-	private String summary;
-	private String testCode;
-	private String testFramework;
-	private List<String> coveredScenarios;
-	private String riskHint;
-	private String confidence;
+    private String summary;
+    private String testCode;
+    private String testFramework;
+    private List<String> coveredScenarios;
+    private String riskHint;
+    private String confidence;
 }

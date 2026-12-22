@@ -7,16 +7,16 @@ import lombok.Setter;
 @Setter
 public class TestGenerationRequest {
 
-	private String code;
-	private String structuralContext;
-	private String surroundingContext;
-	private String mode;
-	private String language;
-	private String fileName;
-	private Integer lineStart;
-	private Integer lineEnd;
-	private String projectName;
-	private String moduleName;
-	private String pluginVersion;
-	private String ideVersion;
+    private String code;
+    private String structuralContext;
+    private String surroundingContext;
+    private String mode;
+    private String language;
+    private String fileName;
+    private Integer lineStart;
+    private Integer lineEnd;
+    private String projectName;
+    private String moduleName;
+    private String pluginVersion;
+    private String ideVersion;
 }

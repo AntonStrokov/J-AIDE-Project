@@ -4,8 +4,8 @@ import lombok.Data;
 
 @Data
 public class ErrorExplainMetadata {
-	private String traceId;
-	private String backendVersion;
-	private long responseTimeMs;
-	private Boolean retried;
+    private String traceId;
+    private String backendVersion;
+    private long responseTimeMs;
+    private Boolean retried;
 }

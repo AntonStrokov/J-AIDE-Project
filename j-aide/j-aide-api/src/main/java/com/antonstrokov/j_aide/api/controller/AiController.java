@@ -30,461 +30,464 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class AiController {
 
-	private static final Logger log = LoggerFactory.getLogger(AiController.class);
-	private final AiService aiService;
-	private final AppProperties appProperties;
+    private static final Logger log = LoggerFactory.getLogger(AiController.class);
+    private final AiService aiService;
+    private final AppProperties appProperties;
     private static final String EMPTY_CODE_MESSAGE = "Code is empty";
 
-	public AiController(AiService aiService, AppProperties appProperties) {
-		this.aiService = aiService;
-		this.appProperties = appProperties;
-	}
+    public AiController(AiService aiService, AppProperties appProperties) {
+        this.aiService = aiService;
+        this.appProperties = appProperties;
+    }
 
-	@PostMapping("/ai/explain")
-	public ExplainResponse explain(@RequestBody ExplainRequest request) {
-		long startTime = System.currentTimeMillis();
+    @PostMapping("/ai/explain")
+    public ExplainResponse explain(@RequestBody ExplainRequest request) {
+        long startTime = System.currentTimeMillis();
 
         String code = requireNonNullText(request.getCode(), EMPTY_CODE_MESSAGE);
 
         log.info("Received explain request, code length={}", code.length());
 
-		logExplainContext(request);
+        logExplainContext(request);
 
-		AiExplainResult result = aiService.explain(
+        AiExplainResult result = aiService.explain(
                 code,
-				request.getMode(),
-				request.getLanguage(),
-				request.getFileName(),
-				request.getLineStart(),
-				request.getLineEnd(),
-				request.getProjectName(),
-				request.getModuleName(),
-				request.getPluginVersion(),
-				request.getIdeVersion()
-		);
-
-		long responseTimeMs = calculateResponseTimeMs(startTime);
-
-		String traceId = getTraceId();
-
-		boolean success = isSuccess(result);
-
-		boolean supportedLanguage = isSupportedLanguage(result);
-
-		logExplainResult(result, success, responseTimeMs);
-
-		String backendVersion = getBackendVersion();
-
-		String lineRange = buildLineRange(request);
-
-		return buildExplainResponse(
-				request,
-				result,
-				traceId,
-				success,
-				supportedLanguage,
-				backendVersion,
-				lineRange,
-				responseTimeMs
-		);
-	}
-
-	@PostMapping("/ai/improve")
-	public ImproveResponse improve(@RequestBody ImproveRequest request) {
-		long startTime = System.currentTimeMillis();
-
-        String code = requireNonNullText(request.getCode(), EMPTY_CODE_MESSAGE);
-
-		log.info("Received improve request, code length={}", code.length());
-		logImproveContext(request);
-
-		AiImproveResult result = aiService.improve(
-				code,
-				request.getMode(),
-				request.getLanguage(),
-				request.getFileName(),
-				request.getLineStart(),
-				request.getLineEnd(),
-				request.getProjectName(),
-				request.getModuleName(),
-				request.getPluginVersion(),
-				request.getIdeVersion()
-		);
-
-		long responseTimeMs = calculateResponseTimeMs(startTime);
-
-		boolean success = result.getRawJson() == null;
-
-		logImproveResult(result, success, responseTimeMs);
-
-		ImproveResult improvement = new ImproveResult();
-		improvement.setSummary(result.getImprovement().getSummary());
-		improvement.setImprovedCode(result.getImprovement().getImprovedCode());
-		improvement.setChanges(result.getImprovement().getChanges());
-
-		if (result.getImprovement().getChangeFacts() != null) {
-			improvement.setChangeFacts(
-					result.getImprovement()
-							.getChangeFacts()
-							.stream()
-							.map(changeFact -> {
-								ImproveChangeFact mapped =
-										new ImproveChangeFact();
-
-								mapped.setOperation(
-										changeFact.getOperation()
-								);
-								mapped.setSymbolKind(
-										changeFact.getSymbolKind()
-								);
-								mapped.setBefore(
-										changeFact.getBefore()
-								);
-								mapped.setAfter(
-										changeFact.getAfter()
-								);
-
-								return mapped;
-							})
-							.toList()
-			);
-		}
-
-		improvement.setRiskHint(result.getImprovement().getRiskHint());
-		improvement.setConfidence(result.getImprovement().getConfidence());
-
-		ImproveMetadata metadata = new ImproveMetadata();
-		metadata.setTraceId(getTraceId());
-		metadata.setBackendVersion(getBackendVersion());
-		metadata.setResponseTimeMs(responseTimeMs);
-		metadata.setRetried(result.getRetried());
-
-		ImproveResponse response = new ImproveResponse();
-		response.setImprovement(improvement);
-		response.setRawJson(result.getRawJson());
-		response.setSuccess(success);
-		response.setMetadata(metadata);
-
-		return response;
-	}
-
-	@PostMapping("/ai/tests")
-	public TestGenerationResponse generateTests(@RequestBody TestGenerationRequest request) {
-		long startTime = System.currentTimeMillis();
-
-        String code = requireNonNullText(request.getCode(), EMPTY_CODE_MESSAGE);
-
-		log.info("Received test generation request, code length={}", code.length());
-		log.info(
-				"Test generation context: language={}, mode={}, fileName={}, lineStart={}, lineEnd={}, projectName={}, " +
-						"moduleName={}, pluginVersion={}, ideVersion={}",
+                request.getMode(),
                 request.getLanguage(),
-				request.getMode(),
-				request.getFileName(),
-				request.getLineStart(),
-				request.getLineEnd(),
-				request.getProjectName(),
-				request.getModuleName(),
-				request.getPluginVersion(),
-				request.getIdeVersion()
-		);
+                request.getFileName(),
+                request.getLineStart(),
+                request.getLineEnd(),
+                request.getProjectName(),
+                request.getModuleName(),
+                request.getPluginVersion(),
+                request.getIdeVersion()
+        );
 
-		AiTestGenerationResult result = aiService.generateTests(
-				code,
-				request.getStructuralContext(),
-				request.getMode(),
-				request.getLanguage(),
-				request.getFileName(),
-				request.getLineStart(),
-				request.getLineEnd(),
-				request.getProjectName(),
-				request.getModuleName(),
-				request.getPluginVersion(),
-				request.getIdeVersion()
-		);
+        long responseTimeMs = calculateResponseTimeMs(startTime);
 
-		long responseTimeMs = calculateResponseTimeMs(startTime);
+        String traceId = getTraceId();
 
-		boolean success = result.getRawJson() == null;
+        boolean success = isSuccess(result);
 
-		log.info(
-				"Test generation result: framework={}, confidence={}, success={}, responseTimeMs={}",
-				result.getTestResult().getTestFramework(),
-				result.getTestResult().getConfidence(),
-				success,
-				responseTimeMs
-		);
+        boolean supportedLanguage = isSupportedLanguage(result);
 
-		TestGenerationResult testResult = new TestGenerationResult();
-		testResult.setSummary(result.getTestResult().getSummary());
-		testResult.setTestCode(result.getTestResult().getTestCode());
-		testResult.setTestFramework(result.getTestResult().getTestFramework());
-		testResult.setCoveredScenarios(result.getTestResult().getCoveredScenarios());
-		testResult.setRiskHint(result.getTestResult().getRiskHint());
-		testResult.setConfidence(result.getTestResult().getConfidence());
+        logExplainResult(result, success, responseTimeMs);
 
-		TestGenerationMetadata metadata = new TestGenerationMetadata();
-		metadata.setTraceId(getTraceId());
-		metadata.setBackendVersion(getBackendVersion());
-		metadata.setResponseTimeMs(responseTimeMs);
-		metadata.setRetried(result.getRetried());
+        String backendVersion = getBackendVersion();
 
-		TestGenerationResponse response = new TestGenerationResponse();
-		response.setTestResult(testResult);
-		response.setRawJson(result.getRawJson());
-		response.setSuccess(success);
-		response.setMetadata(metadata);
+        String lineRange = buildLineRange(request);
 
-		return response;
-	}
+        return buildExplainResponse(
+                request,
+                result,
+                traceId,
+                success,
+                supportedLanguage,
+                backendVersion,
+                lineRange,
+                responseTimeMs
+        );
+    }
 
-	@PostMapping("/ai/explain-error")
-	public ErrorExplainResponse explainError(@RequestBody ErrorExplainRequest request) {
-		long startTime = System.currentTimeMillis();
+    @PostMapping("/ai/improve")
+    public ImproveResponse improve(@RequestBody ImproveRequest request) {
+        long startTime = System.currentTimeMillis();
+
+        String code = requireNonNullText(request.getCode(), EMPTY_CODE_MESSAGE);
+
+        log.info("Received improve request, code length={}", code.length());
+        logImproveContext(request);
+
+        AiImproveResult result = aiService.improve(
+                code,
+                request.getMode(),
+                request.getLanguage(),
+                request.getFileName(),
+                request.getLineStart(),
+                request.getLineEnd(),
+                request.getProjectName(),
+                request.getModuleName(),
+                request.getPluginVersion(),
+                request.getIdeVersion()
+        );
+
+        long responseTimeMs = calculateResponseTimeMs(startTime);
+
+        boolean success = result.getRawJson() == null;
+
+        logImproveResult(result, success, responseTimeMs);
+
+        ImproveResult improvement = new ImproveResult();
+        improvement.setSummary(result.getImprovement().getSummary());
+        improvement.setImprovedCode(result.getImprovement().getImprovedCode());
+        improvement.setChanges(result.getImprovement().getChanges());
+
+        if (result.getImprovement().getChangeFacts() != null) {
+            improvement.setChangeFacts(
+                    result.getImprovement()
+                            .getChangeFacts()
+                            .stream()
+                            .map(changeFact -> {
+                                ImproveChangeFact mapped =
+                                        new ImproveChangeFact();
+
+                                mapped.setOperation(
+                                        changeFact.getOperation()
+                                );
+                                mapped.setSymbolKind(
+                                        changeFact.getSymbolKind()
+                                );
+                                mapped.setBefore(
+                                        changeFact.getBefore()
+                                );
+                                mapped.setAfter(
+                                        changeFact.getAfter()
+                                );
+
+                                return mapped;
+                            })
+                            .toList()
+            );
+        }
+
+        improvement.setRiskHint(result.getImprovement().getRiskHint());
+        improvement.setConfidence(result.getImprovement().getConfidence());
+
+        ImproveMetadata metadata = new ImproveMetadata();
+        metadata.setTraceId(getTraceId());
+        metadata.setBackendVersion(getBackendVersion());
+        metadata.setResponseTimeMs(responseTimeMs);
+        metadata.setRetried(result.getRetried());
+
+        ImproveResponse response = new ImproveResponse();
+        response.setImprovement(improvement);
+        response.setRawJson(result.getRawJson());
+        response.setSuccess(success);
+        response.setMetadata(metadata);
+
+        return response;
+    }
+
+    @PostMapping("/ai/tests")
+    public TestGenerationResponse generateTests(@RequestBody TestGenerationRequest request) {
+        long startTime = System.currentTimeMillis();
+
+        String code = requireNonNullText(request.getCode(), EMPTY_CODE_MESSAGE);
+
+        log.info("Received test generation request, code length={}", code.length());
+        log.info(
+                "Test generation context: language={}, mode={}, fileName={}, lineStart={}, lineEnd={}, " +
+                        "projectName={}, " +
+                        "moduleName={}, pluginVersion={}, ideVersion={}",
+                request.getLanguage(),
+                request.getMode(),
+                request.getFileName(),
+                request.getLineStart(),
+                request.getLineEnd(),
+                request.getProjectName(),
+                request.getModuleName(),
+                request.getPluginVersion(),
+                request.getIdeVersion()
+        );
+
+        AiTestGenerationResult result = aiService.generateTests(
+                code,
+                request.getStructuralContext(),
+                request.getMode(),
+                request.getLanguage(),
+                request.getFileName(),
+                request.getLineStart(),
+                request.getLineEnd(),
+                request.getProjectName(),
+                request.getModuleName(),
+                request.getPluginVersion(),
+                request.getIdeVersion()
+        );
+
+        long responseTimeMs = calculateResponseTimeMs(startTime);
+
+        boolean success = result.getRawJson() == null;
+
+        log.info(
+                "Test generation result: framework={}, confidence={}, success={}, responseTimeMs={}",
+                result.getTestResult().getTestFramework(),
+                result.getTestResult().getConfidence(),
+                success,
+                responseTimeMs
+        );
+
+        TestGenerationResult testResult = new TestGenerationResult();
+        testResult.setSummary(result.getTestResult().getSummary());
+        testResult.setTestCode(result.getTestResult().getTestCode());
+        testResult.setTestFramework(result.getTestResult().getTestFramework());
+        testResult.setCoveredScenarios(result.getTestResult().getCoveredScenarios());
+        testResult.setRiskHint(result.getTestResult().getRiskHint());
+        testResult.setConfidence(result.getTestResult().getConfidence());
+
+        TestGenerationMetadata metadata = new TestGenerationMetadata();
+        metadata.setTraceId(getTraceId());
+        metadata.setBackendVersion(getBackendVersion());
+        metadata.setResponseTimeMs(responseTimeMs);
+        metadata.setRetried(result.getRetried());
+
+        TestGenerationResponse response = new TestGenerationResponse();
+        response.setTestResult(testResult);
+        response.setRawJson(result.getRawJson());
+        response.setSuccess(success);
+        response.setMetadata(metadata);
+
+        return response;
+    }
+
+    @PostMapping("/ai/explain-error")
+    public ErrorExplainResponse explainError(@RequestBody ErrorExplainRequest request) {
+        long startTime = System.currentTimeMillis();
 
         String errorText = requireNonNullText(request.getErrorText(), "Error text is empty");
 
-		log.info("Received error explanation request, errorText length={}", errorText.length());
+        log.info("Received error explanation request, errorText length={}", errorText.length());
 
-		logErrorExplainContext(request);
+        logErrorExplainContext(request);
 
-		AiErrorExplainResult result = aiService.explainError(
+        AiErrorExplainResult result = aiService.explainError(
                 errorText,
-				request.getMode(),
-				request.getLanguage(),
-				request.getFileName(),
-				request.getLineStart(),
-				request.getLineEnd(),
-				request.getProjectName(),
-				request.getModuleName(),
-				request.getPluginVersion(),
-				request.getIdeVersion()
-		);
+                request.getMode(),
+                request.getLanguage(),
+                request.getFileName(),
+                request.getLineStart(),
+                request.getLineEnd(),
+                request.getProjectName(),
+                request.getModuleName(),
+                request.getPluginVersion(),
+                request.getIdeVersion()
+        );
 
-		long responseTimeMs = calculateResponseTimeMs(startTime);
+        long responseTimeMs = calculateResponseTimeMs(startTime);
 
-		boolean success = result.getRawJson() == null;
+        boolean success = result.getRawJson() == null;
 
-		logErrorExplainResult(result, success, responseTimeMs);
+        logErrorExplainResult(result, success, responseTimeMs);
 
-		ErrorExplanation errorExplanation = new ErrorExplanation();
-		errorExplanation.setSummary(result.getErrorExplanation().getSummary());
-		errorExplanation.setLikelyCause(result.getErrorExplanation().getLikelyCause());
-		errorExplanation.setWhereToLook(result.getErrorExplanation().getWhereToLook());
-		errorExplanation.setSuggestedFixes(result.getErrorExplanation().getSuggestedFixes());
-		errorExplanation.setRiskHint(result.getErrorExplanation().getRiskHint());
-		errorExplanation.setConfidence(result.getErrorExplanation().getConfidence());
+        ErrorExplanation errorExplanation = new ErrorExplanation();
+        errorExplanation.setSummary(result.getErrorExplanation().getSummary());
+        errorExplanation.setLikelyCause(result.getErrorExplanation().getLikelyCause());
+        errorExplanation.setWhereToLook(result.getErrorExplanation().getWhereToLook());
+        errorExplanation.setSuggestedFixes(result.getErrorExplanation().getSuggestedFixes());
+        errorExplanation.setRiskHint(result.getErrorExplanation().getRiskHint());
+        errorExplanation.setConfidence(result.getErrorExplanation().getConfidence());
 
-		ErrorExplainMetadata metadata = new ErrorExplainMetadata();
-		metadata.setTraceId(getTraceId());
-		metadata.setBackendVersion(getBackendVersion());
-		metadata.setResponseTimeMs(responseTimeMs);
-		metadata.setRetried(result.getRetried());
+        ErrorExplainMetadata metadata = new ErrorExplainMetadata();
+        metadata.setTraceId(getTraceId());
+        metadata.setBackendVersion(getBackendVersion());
+        metadata.setResponseTimeMs(responseTimeMs);
+        metadata.setRetried(result.getRetried());
 
-		ErrorExplainResponse response = new ErrorExplainResponse();
-		response.setErrorExplanation(errorExplanation);
-		response.setRawJson(result.getRawJson());
-		response.setSuccess(success);
-		response.setMetadata(metadata);
+        ErrorExplainResponse response = new ErrorExplainResponse();
+        response.setErrorExplanation(errorExplanation);
+        response.setRawJson(result.getRawJson());
+        response.setSuccess(success);
+        response.setMetadata(metadata);
 
-		return response;
-	}
+        return response;
+    }
 
-	private ExplainResponse buildExplainResponse(
-			ExplainRequest request,
-			AiExplainResult result,
-			String traceId,
-			boolean success,
-			boolean supportedLanguage,
-			String backendVersion,
-			String lineRange,
-			long responseTimeMs
-	) {
-		ExplainResponse response = new ExplainResponse();
+    private ExplainResponse buildExplainResponse(
+            ExplainRequest request,
+            AiExplainResult result,
+            String traceId,
+            boolean success,
+            boolean supportedLanguage,
+            String backendVersion,
+            String lineRange,
+            long responseTimeMs
+    ) {
+        ExplainResponse response = new ExplainResponse();
 
-		response.setExplanation(result.getExplanation());
-		response.setRawJson(result.getRawJson());
-		response.setSuccess(success);
+        response.setExplanation(result.getExplanation());
+        response.setRawJson(result.getRawJson());
+        response.setSuccess(success);
 
-		ExplainMetadata metadata = buildMetadata(
-				traceId,
-				backendVersion,
-				responseTimeMs,
-				result.getRetried()
-		);
+        ExplainMetadata metadata = buildMetadata(
+                traceId,
+                backendVersion,
+                responseTimeMs,
+                result.getRetried()
+        );
 
-		response.setMetadata(metadata);
+        response.setMetadata(metadata);
 
-		ExplainEffectiveContext effectiveContext = buildEffectiveContext(
-				result,
-				supportedLanguage
-		);
+        ExplainEffectiveContext effectiveContext = buildEffectiveContext(
+                result,
+                supportedLanguage
+        );
 
-		response.setEffectiveContext(effectiveContext);
+        response.setEffectiveContext(effectiveContext);
 
-		ExplainFileContext fileContext = buildFileContext(request, lineRange);
-		response.setFileContext(fileContext);
+        ExplainFileContext fileContext = buildFileContext(request, lineRange);
+        response.setFileContext(fileContext);
 
-		ExplainRequestContext requestContext = buildRequestContext(request);
-		response.setRequestContext(requestContext);
+        ExplainRequestContext requestContext = buildRequestContext(request);
+        response.setRequestContext(requestContext);
 
-		return response;
+        return response;
 
-	}
+    }
 
 
-	private String buildLineRange(ExplainRequest request) {
-		return (request.getLineStart() != null && request.getLineEnd() != null)
-				? request.getLineStart() + "-" + request.getLineEnd()
-				: null;
-	}
+    private String buildLineRange(ExplainRequest request) {
+        return (request.getLineStart() != null && request.getLineEnd() != null)
+                ? request.getLineStart() + "-" + request.getLineEnd()
+                : null;
+    }
 
-	private boolean isSuccess(AiExplainResult result) {
-		return result.getRawJson() == null;
-	}
+    private boolean isSuccess(AiExplainResult result) {
+        return result.getRawJson() == null;
+    }
 
-	private boolean isSupportedLanguage(AiExplainResult result) {
-		return !"plain_text".equals(result.getLanguage());
-	}
+    private boolean isSupportedLanguage(AiExplainResult result) {
+        return !"plain_text".equals(result.getLanguage());
+    }
 
-	private String getBackendVersion() {
-		return appProperties.version();
-	}
+    private String getBackendVersion() {
+        return appProperties.version();
+    }
 
-	private String getTraceId() {
-		return MDC.get("traceId");
-	}
+    private String getTraceId() {
+        return MDC.get("traceId");
+    }
 
-	private void logExplainContext(ExplainRequest request) {
-		log.info(
-				"Explain context: language={}, mode={}, fileName={}, lineStart={}, lineEnd={}, projectName={}, " +
-						"moduleName={}, pluginVersion={}, ideVersion={}",
-				request.getLanguage(),
-				request.getMode(),
-				request.getFileName(),
-				request.getLineStart(),
-				request.getLineEnd(),
-				request.getProjectName(),
-				request.getModuleName(),
-				request.getPluginVersion(),
-				request.getIdeVersion()
-		);
-	}
+    private void logExplainContext(ExplainRequest request) {
+        log.info(
+                "Explain context: language={}, mode={}, fileName={}, lineStart={}, lineEnd={}, projectName={}, " +
+                        "moduleName={}, pluginVersion={}, ideVersion={}",
+                request.getLanguage(),
+                request.getMode(),
+                request.getFileName(),
+                request.getLineStart(),
+                request.getLineEnd(),
+                request.getProjectName(),
+                request.getModuleName(),
+                request.getPluginVersion(),
+                request.getIdeVersion()
+        );
+    }
 
-	private void logImproveContext(ImproveRequest request) {
-		log.info(
-				"Improve context: language={}, mode={}, fileName={}, lineStart={}, lineEnd={}, projectName={}, moduleName={}, pluginVersion={}, ideVersion={}",
-				request.getLanguage(),
-				request.getMode(),
-				request.getFileName(),
-				request.getLineStart(),
-				request.getLineEnd(),
-				request.getProjectName(),
-				request.getModuleName(),
-				request.getPluginVersion(),
-				request.getIdeVersion()
-		);
-	}
+    private void logImproveContext(ImproveRequest request) {
+        log.info(
+                "Improve context: language={}, mode={}, fileName={}, lineStart={}, lineEnd={}, projectName={}, " +
+                        "moduleName={}, pluginVersion={}, ideVersion={}",
+                request.getLanguage(),
+                request.getMode(),
+                request.getFileName(),
+                request.getLineStart(),
+                request.getLineEnd(),
+                request.getProjectName(),
+                request.getModuleName(),
+                request.getPluginVersion(),
+                request.getIdeVersion()
+        );
+    }
 
-	private void logErrorExplainContext(ErrorExplainRequest request) {
-		log.info(
-				"Error explanation context: language={}, mode={}, fileName={}, lineStart={}, lineEnd={}, projectName={}, moduleName={}, pluginVersion={}, ideVersion={}",
-				request.getLanguage(),
-				request.getMode(),
-				request.getFileName(),
-				request.getLineStart(),
-				request.getLineEnd(),
-				request.getProjectName(),
-				request.getModuleName(),
-				request.getPluginVersion(),
-				request.getIdeVersion()
-		);
-	}
+    private void logErrorExplainContext(ErrorExplainRequest request) {
+        log.info(
+                "Error explanation context: language={}, mode={}, fileName={}, lineStart={}, lineEnd={}, " +
+                        "projectName={}, moduleName={}, pluginVersion={}, ideVersion={}",
+                request.getLanguage(),
+                request.getMode(),
+                request.getFileName(),
+                request.getLineStart(),
+                request.getLineEnd(),
+                request.getProjectName(),
+                request.getModuleName(),
+                request.getPluginVersion(),
+                request.getIdeVersion()
+        );
+    }
 
-	private void logExplainResult(AiExplainResult result, boolean success, long responseTimeMs) {
-		log.info(
-				"Explain result: complexity={}, confidence={}, success={}, responseTimeMs={}",
-				result.getExplanation().getComplexity(),
-				result.getExplanation().getConfidence(),
-				success,
-				responseTimeMs
-		);
-	}
+    private void logExplainResult(AiExplainResult result, boolean success, long responseTimeMs) {
+        log.info(
+                "Explain result: complexity={}, confidence={}, success={}, responseTimeMs={}",
+                result.getExplanation().getComplexity(),
+                result.getExplanation().getConfidence(),
+                success,
+                responseTimeMs
+        );
+    }
 
-	private void logImproveResult(AiImproveResult result, boolean success, long responseTimeMs) {
-		log.info(
-				"Improve result: confidence={}, success={}, responseTimeMs={}",
-				result.getImprovement().getConfidence(),
-				success,
-				responseTimeMs
-		);
-	}
+    private void logImproveResult(AiImproveResult result, boolean success, long responseTimeMs) {
+        log.info(
+                "Improve result: confidence={}, success={}, responseTimeMs={}",
+                result.getImprovement().getConfidence(),
+                success,
+                responseTimeMs
+        );
+    }
 
-	private void logErrorExplainResult(AiErrorExplainResult result, boolean success, long responseTimeMs) {
-		log.info(
-				"Error explanation result: confidence={}, success={}, responseTimeMs={}",
-				result.getErrorExplanation().getConfidence(),
-				success,
-				responseTimeMs
-		);
-	}
+    private void logErrorExplainResult(AiErrorExplainResult result, boolean success, long responseTimeMs) {
+        log.info(
+                "Error explanation result: confidence={}, success={}, responseTimeMs={}",
+                result.getErrorExplanation().getConfidence(),
+                success,
+                responseTimeMs
+        );
+    }
 
-	private long calculateResponseTimeMs(long startTime) {
-		return System.currentTimeMillis() - startTime;
-	}
+    private long calculateResponseTimeMs(long startTime) {
+        return System.currentTimeMillis() - startTime;
+    }
 
-	private ExplainMetadata buildMetadata(
-			String traceId,
-			String backendVersion,
-			long responseTimeMs,
-			Boolean retried
-	) {
-		ExplainMetadata metadata = new ExplainMetadata();
-		metadata.setTraceId(traceId);
-		metadata.setBackendVersion(backendVersion);
-		metadata.setResponseTimeMs(responseTimeMs);
-		metadata.setRetried(retried);
+    private ExplainMetadata buildMetadata(
+            String traceId,
+            String backendVersion,
+            long responseTimeMs,
+            Boolean retried
+    ) {
+        ExplainMetadata metadata = new ExplainMetadata();
+        metadata.setTraceId(traceId);
+        metadata.setBackendVersion(backendVersion);
+        metadata.setResponseTimeMs(responseTimeMs);
+        metadata.setRetried(retried);
 
-		return metadata;
-	}
+        return metadata;
+    }
 
-	private ExplainEffectiveContext buildEffectiveContext(
-			AiExplainResult result,
-			boolean supportedLanguage
-	) {
-		ExplainEffectiveContext effectiveContext = new ExplainEffectiveContext();
-		effectiveContext.setMode(result.getMode());
-		effectiveContext.setLanguage(result.getLanguage());
-		effectiveContext.setSupportedLanguage(supportedLanguage);
+    private ExplainEffectiveContext buildEffectiveContext(
+            AiExplainResult result,
+            boolean supportedLanguage
+    ) {
+        ExplainEffectiveContext effectiveContext = new ExplainEffectiveContext();
+        effectiveContext.setMode(result.getMode());
+        effectiveContext.setLanguage(result.getLanguage());
+        effectiveContext.setSupportedLanguage(supportedLanguage);
 
-		return effectiveContext;
-	}
+        return effectiveContext;
+    }
 
-	private ExplainFileContext buildFileContext(
-			ExplainRequest request,
-			String lineRange
-	) {
-		ExplainFileContext fileContext = new ExplainFileContext();
-		fileContext.setFileName(request.getFileName());
-		fileContext.setLineRange(lineRange);
-		fileContext.setProjectName(request.getProjectName());
-		fileContext.setModuleName(request.getModuleName());
+    private ExplainFileContext buildFileContext(
+            ExplainRequest request,
+            String lineRange
+    ) {
+        ExplainFileContext fileContext = new ExplainFileContext();
+        fileContext.setFileName(request.getFileName());
+        fileContext.setLineRange(lineRange);
+        fileContext.setProjectName(request.getProjectName());
+        fileContext.setModuleName(request.getModuleName());
 
-		return fileContext;
-	}
+        return fileContext;
+    }
 
-	private ExplainRequestContext buildRequestContext(ExplainRequest request) {
-		ExplainRequestContext requestContext = new ExplainRequestContext();
-		requestContext.setRequestLanguage(request.getLanguage());
-		requestContext.setRequestMode(request.getMode());
-		requestContext.setRequestFileName(request.getFileName());
-		requestContext.setRequestProjectName(request.getProjectName());
-		requestContext.setRequestModuleName(request.getModuleName());
-		requestContext.setRequestPluginVersion(request.getPluginVersion());
-		requestContext.setRequestIdeVersion(request.getIdeVersion());
+    private ExplainRequestContext buildRequestContext(ExplainRequest request) {
+        ExplainRequestContext requestContext = new ExplainRequestContext();
+        requestContext.setRequestLanguage(request.getLanguage());
+        requestContext.setRequestMode(request.getMode());
+        requestContext.setRequestFileName(request.getFileName());
+        requestContext.setRequestProjectName(request.getProjectName());
+        requestContext.setRequestModuleName(request.getModuleName());
+        requestContext.setRequestPluginVersion(request.getPluginVersion());
+        requestContext.setRequestIdeVersion(request.getIdeVersion());
 
-		return requestContext;
-	}
+        return requestContext;
+    }
 
     private static String requireNonNullText(String text, String errorMessage) {
         if (text == null) {

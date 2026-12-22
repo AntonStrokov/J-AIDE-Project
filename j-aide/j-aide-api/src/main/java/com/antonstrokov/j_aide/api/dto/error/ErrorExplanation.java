@@ -6,10 +6,10 @@ import java.util.List;
 
 @Data
 public class ErrorExplanation {
-	private String summary;
-	private String likelyCause;
-	private String whereToLook;
-	private List<String> suggestedFixes;
-	private String riskHint;
-	private String confidence;
+    private String summary;
+    private String likelyCause;
+    private String whereToLook;
+    private List<String> suggestedFixes;
+    private String riskHint;
+    private String confidence;
 }

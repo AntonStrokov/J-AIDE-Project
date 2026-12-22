@@ -6,11 +6,11 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class ExplainRequestContext {
-	private String requestLanguage;
-	private String requestMode;
-	private String requestFileName;
-	private String requestProjectName;
-	private String requestModuleName;
-	private String requestPluginVersion;
-	private String requestIdeVersion;
+    private String requestLanguage;
+    private String requestMode;
+    private String requestFileName;
+    private String requestProjectName;
+    private String requestModuleName;
+    private String requestPluginVersion;
+    private String requestIdeVersion;
 }

@@ -6,7 +6,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class ExplainEffectiveContext {
-	private String mode;
-	private String language;
-	private boolean supportedLanguage;
+    private String mode;
+    private String language;
+    private boolean supportedLanguage;
 }

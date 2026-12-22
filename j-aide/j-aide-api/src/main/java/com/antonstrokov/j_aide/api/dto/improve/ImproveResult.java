@@ -8,10 +8,10 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 public class ImproveResult {
-	private String summary;
-	private String improvedCode;
-	private List<String> changes;
-	private List<ImproveChangeFact> changeFacts;
-	private String riskHint;
-	private String confidence;
+    private String summary;
+    private String improvedCode;
+    private List<String> changes;
+    private List<ImproveChangeFact> changeFacts;
+    private String riskHint;
+    private String confidence;
 }

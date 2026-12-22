@@ -7,8 +7,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ImproveChangeFact {
 
-	private String operation;
-	private String symbolKind;
-	private String before;
-	private String after;
+    private String operation;
+    private String symbolKind;
+    private String before;
+    private String after;
 }

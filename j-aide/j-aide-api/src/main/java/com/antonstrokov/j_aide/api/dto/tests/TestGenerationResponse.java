@@ -6,8 +6,8 @@ import lombok.Setter;
 @Getter
 @Setter
 public class TestGenerationResponse {
-	private TestGenerationResult testResult;
-	private String rawJson;
-	private boolean success;
-	private TestGenerationMetadata metadata;
+    private TestGenerationResult testResult;
+    private String rawJson;
+    private boolean success;
+    private TestGenerationMetadata metadata;
 }

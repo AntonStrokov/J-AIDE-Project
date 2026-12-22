@@ -8,7 +8,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 public class BackendCapabilities {
-	private List<String> supportedModes;
-	private List<String> supportedLanguages;
-	private List<String> supportedFeatures;
+    private List<String> supportedModes;
+    private List<String> supportedLanguages;
+    private List<String> supportedFeatures;
 }

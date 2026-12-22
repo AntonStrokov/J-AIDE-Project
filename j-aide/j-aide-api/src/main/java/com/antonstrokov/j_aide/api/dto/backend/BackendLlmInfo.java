@@ -6,6 +6,6 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class BackendLlmInfo {
-	private String llmProvider;
-	private String llmModel;
+    private String llmProvider;
+    private String llmModel;
 }
