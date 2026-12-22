@@ -6,335 +6,335 @@ import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 import java.util.List;
 
 public class JaideImprovementSemanticValidationServiceTest
-		extends BasePlatformTestCase {
+        extends BasePlatformTestCase {
 
-	public void testShouldConfirmRealJavaMethodRename() {
-		JaideImprovementSemanticValidationService service =
-				new JaideImprovementSemanticValidationService();
+    public void testShouldConfirmRealJavaMethodRename() {
+        JaideImprovementSemanticValidationService service =
+                new JaideImprovementSemanticValidationService();
 
-		String originalCode = """
-				class Example {
-				    void main() {
-				    }
-				}
-				""";
+        String originalCode = """
+                class Example {
+                    void main() {
+                    }
+                }
+                """;
 
-		String improvedCode = """
-				class Example {
-				    void executeProgram() {
-				    }
-				}
-				""";
+        String improvedCode = """
+                class Example {
+                    void executeProgram() {
+                    }
+                }
+                """;
 
-		JaideChangeVerificationResult result =
-				service.verifyJavaMethodRename(
-						getProject(),
-						originalCode,
-						improvedCode,
-						"main",
-						"executeProgram"
-				);
+        JaideChangeVerificationResult result =
+                service.verifyJavaMethodRename(
+                        getProject(),
+                        originalCode,
+                        improvedCode,
+                        "main",
+                        "executeProgram"
+                );
 
-		assertEquals(
-				JaideChangeVerificationResult.CONSISTENT,
-				result
-		);
-	}
+        assertEquals(
+                JaideChangeVerificationResult.CONSISTENT,
+                result
+        );
+    }
 
-	public void testShouldRejectClaimedRenameWhenOriginalMethodStillExists() {
-		JaideImprovementSemanticValidationService service =
-				new JaideImprovementSemanticValidationService();
+    public void testShouldRejectClaimedRenameWhenOriginalMethodStillExists() {
+        JaideImprovementSemanticValidationService service =
+                new JaideImprovementSemanticValidationService();
 
-		String originalCode = """
-				class Example {
-				    void main() {
-				        System.out.println("Hello");
-				    }
-				}
-				""";
+        String originalCode = """
+                class Example {
+                    void main() {
+                        System.out.println("Hello");
+                    }
+                }
+                """;
 
-		String improvedCode = """
-				class Example {
-				    void main() {
-				        System.out.println("Hello, world!");
-				    }
-				}
-				""";
+        String improvedCode = """
+                class Example {
+                    void main() {
+                        System.out.println("Hello, world!");
+                    }
+                }
+                """;
 
-		JaideChangeVerificationResult result =
-				service.verifyJavaMethodRename(
-						getProject(),
-						originalCode,
-						improvedCode,
-						"main",
-						"executeProgram"
-				);
+        JaideChangeVerificationResult result =
+                service.verifyJavaMethodRename(
+                        getProject(),
+                        originalCode,
+                        improvedCode,
+                        "main",
+                        "executeProgram"
+                );
 
-		assertEquals(
-				JaideChangeVerificationResult.INCONSISTENT,
-				result
-		);
-	}
+        assertEquals(
+                JaideChangeVerificationResult.INCONSISTENT,
+                result
+        );
+    }
 
-	public void testShouldNotVerifyAmbiguousOverloadedMethodRename() {
-		JaideImprovementSemanticValidationService service =
-				new JaideImprovementSemanticValidationService();
+    public void testShouldNotVerifyAmbiguousOverloadedMethodRename() {
+        JaideImprovementSemanticValidationService service =
+                new JaideImprovementSemanticValidationService();
 
-		String originalCode = """
-				class Example {
-				    void main() {
-				    }
+        String originalCode = """
+                class Example {
+                    void main() {
+                    }
 
-				    void main(int value) {
-				    }
-				}
-				""";
+                    void main(int value) {
+                    }
+                }
+                """;
 
-		String improvedCode = """
-				class Example {
-				    void executeProgram() {
-				    }
+        String improvedCode = """
+                class Example {
+                    void executeProgram() {
+                    }
 
-				    void main(int value) {
-				    }
-				}
-				""";
+                    void main(int value) {
+                    }
+                }
+                """;
 
-		JaideChangeVerificationResult result =
-				service.verifyJavaMethodRename(
-						getProject(),
-						originalCode,
-						improvedCode,
-						"main",
-						"executeProgram"
-				);
+        JaideChangeVerificationResult result =
+                service.verifyJavaMethodRename(
+                        getProject(),
+                        originalCode,
+                        improvedCode,
+                        "main",
+                        "executeProgram"
+                );
 
-		assertEquals(
-				JaideChangeVerificationResult.NOT_VERIFIABLE,
-				result
-		);
-	}
+        assertEquals(
+                JaideChangeVerificationResult.NOT_VERIFIABLE,
+                result
+        );
+    }
 
-	public void testShouldVerifySingleStructuredJavaMethodRenameFact() {
-		JaideImprovementSemanticValidationService service =
-				new JaideImprovementSemanticValidationService();
+    public void testShouldVerifySingleStructuredJavaMethodRenameFact() {
+        JaideImprovementSemanticValidationService service =
+                new JaideImprovementSemanticValidationService();
 
-		String originalCode = """
-                        class Example {
-                            void main() {
-                            }
-                        }
-                        """;
+        String originalCode = """
+                class Example {
+                    void main() {
+                    }
+                }
+                """;
 
-		String improvedCode = """
-                        class Example {
-                            void executeProgram() {
-                            }
-                        }
-                        """;
+        String improvedCode = """
+                class Example {
+                    void executeProgram() {
+                    }
+                }
+                """;
 
-		JaideChangeVerificationResult result =
-				service.verifyJavaChangeFacts(
-						getProject(),
-						originalCode,
-						improvedCode,
-						List.of(
-								new JaideImproveChangeFact(
-										"rename",
-										"method",
-										"main",
-										"executeProgram"
-								)
-						)
-				);
+        JaideChangeVerificationResult result =
+                service.verifyJavaChangeFacts(
+                        getProject(),
+                        originalCode,
+                        improvedCode,
+                        List.of(
+                                new JaideImproveChangeFact(
+                                        "rename",
+                                        "method",
+                                        "main",
+                                        "executeProgram"
+                                )
+                        )
+                );
 
-		assertEquals(
-				JaideChangeVerificationResult.CONSISTENT,
-				result
-		);
-	}
+        assertEquals(
+                JaideChangeVerificationResult.CONSISTENT,
+                result
+        );
+    }
 
-	public void testShouldVerifyMultipleConsistentStructuredJavaMethodRenameFacts() {
-		JaideImprovementSemanticValidationService service =
-				new JaideImprovementSemanticValidationService();
+    public void testShouldVerifyMultipleConsistentStructuredJavaMethodRenameFacts() {
+        JaideImprovementSemanticValidationService service =
+                new JaideImprovementSemanticValidationService();
 
-		String originalCode = """
-                        class Example {
-                            void main() {
-                            }
+        String originalCode = """
+                class Example {
+                    void main() {
+                    }
 
-                            int load() {
-                                return 1;
-                            }
-                        }
-                        """;
+                    int load() {
+                        return 1;
+                    }
+                }
+                """;
 
-		String improvedCode = """
-                        class Example {
-                            void executeProgram() {
-                            }
+        String improvedCode = """
+                class Example {
+                    void executeProgram() {
+                    }
 
-                            int loadData() {
-                                return 1;
-                            }
-                        }
-                        """;
+                    int loadData() {
+                        return 1;
+                    }
+                }
+                """;
 
-		JaideChangeVerificationResult result =
-				service.verifyJavaChangeFacts(
-						getProject(),
-						originalCode,
-						improvedCode,
-						List.of(
-								new JaideImproveChangeFact(
-										"rename",
-										"method",
-										"main",
-										"executeProgram"
-								),
-								new JaideImproveChangeFact(
-										"rename",
-										"method",
-										"load",
-										"loadData"
-								)
-						)
-				);
+        JaideChangeVerificationResult result =
+                service.verifyJavaChangeFacts(
+                        getProject(),
+                        originalCode,
+                        improvedCode,
+                        List.of(
+                                new JaideImproveChangeFact(
+                                        "rename",
+                                        "method",
+                                        "main",
+                                        "executeProgram"
+                                ),
+                                new JaideImproveChangeFact(
+                                        "rename",
+                                        "method",
+                                        "load",
+                                        "loadData"
+                                )
+                        )
+                );
 
-		assertEquals(
-				JaideChangeVerificationResult.CONSISTENT,
-				result
-		);
-	}
+        assertEquals(
+                JaideChangeVerificationResult.CONSISTENT,
+                result
+        );
+    }
 
-	public void testShouldReturnInconsistentWhenAnyStructuredFactIsInconsistent() {
-		JaideImprovementSemanticValidationService service =
-				new JaideImprovementSemanticValidationService();
+    public void testShouldReturnInconsistentWhenAnyStructuredFactIsInconsistent() {
+        JaideImprovementSemanticValidationService service =
+                new JaideImprovementSemanticValidationService();
 
-		String originalCode = """
-                        class Example {
-                            void main() {
-                            }
+        String originalCode = """
+                class Example {
+                    void main() {
+                    }
 
-                            int load() {
-                                return 1;
-                            }
-                        }
-                        """;
+                    int load() {
+                        return 1;
+                    }
+                }
+                """;
 
-		String improvedCode = """
-                        class Example {
-                            void executeProgram() {
-                            }
+        String improvedCode = """
+                class Example {
+                    void executeProgram() {
+                    }
 
-                            int load() {
-                                return 2;
-                            }
-                        }
-                        """;
+                    int load() {
+                        return 2;
+                    }
+                }
+                """;
 
-		JaideChangeVerificationResult result =
-				service.verifyJavaChangeFacts(
-						getProject(),
-						originalCode,
-						improvedCode,
-						List.of(
-								new JaideImproveChangeFact(
-										"rename",
-										"method",
-										"main",
-										"executeProgram"
-								),
-								new JaideImproveChangeFact(
-										"rename",
-										"method",
-										"load",
-										"loadData"
-								)
-						)
-				);
+        JaideChangeVerificationResult result =
+                service.verifyJavaChangeFacts(
+                        getProject(),
+                        originalCode,
+                        improvedCode,
+                        List.of(
+                                new JaideImproveChangeFact(
+                                        "rename",
+                                        "method",
+                                        "main",
+                                        "executeProgram"
+                                ),
+                                new JaideImproveChangeFact(
+                                        "rename",
+                                        "method",
+                                        "load",
+                                        "loadData"
+                                )
+                        )
+                );
 
-		assertEquals(
-				JaideChangeVerificationResult.INCONSISTENT,
-				result
-		);
-	}
+        assertEquals(
+                JaideChangeVerificationResult.INCONSISTENT,
+                result
+        );
+    }
 
-	public void testShouldNotVerifyUnsupportedStructuredChangeFact() {
-		JaideImprovementSemanticValidationService service =
-				new JaideImprovementSemanticValidationService();
+    public void testShouldNotVerifyUnsupportedStructuredChangeFact() {
+        JaideImprovementSemanticValidationService service =
+                new JaideImprovementSemanticValidationService();
 
-		String originalCode = """
-                        class Example {
-                            void main() {
-                            }
-                        }
-                        """;
+        String originalCode = """
+                class Example {
+                    void main() {
+                    }
+                }
+                """;
 
-		String improvedCode = """
-                        class Example {
-                            void executeProgram() {
-                            }
-                        }
-                        """;
+        String improvedCode = """
+                class Example {
+                    void executeProgram() {
+                    }
+                }
+                """;
 
-		JaideChangeVerificationResult result =
-				service.verifyJavaChangeFacts(
-						getProject(),
-						originalCode,
-						improvedCode,
-						List.of(
-								new JaideImproveChangeFact(
-										"move",
-										"method",
-										"main",
-										"executeProgram"
-								)
-						)
-				);
+        JaideChangeVerificationResult result =
+                service.verifyJavaChangeFacts(
+                        getProject(),
+                        originalCode,
+                        improvedCode,
+                        List.of(
+                                new JaideImproveChangeFact(
+                                        "move",
+                                        "method",
+                                        "main",
+                                        "executeProgram"
+                                )
+                        )
+                );
 
-		assertEquals(
-				JaideChangeVerificationResult.NOT_VERIFIABLE,
-				result
-		);
-	}
+        assertEquals(
+                JaideChangeVerificationResult.NOT_VERIFIABLE,
+                result
+        );
+    }
 
-	public void testShouldNotVerifyMissingStructuredChangeFacts() {
-		JaideImprovementSemanticValidationService service =
-				new JaideImprovementSemanticValidationService();
+    public void testShouldNotVerifyMissingStructuredChangeFacts() {
+        JaideImprovementSemanticValidationService service =
+                new JaideImprovementSemanticValidationService();
 
-		String originalCode = """
-                        class Example {
-                            void main() {
-                            }
-                        }
-                        """;
+        String originalCode = """
+                class Example {
+                    void main() {
+                    }
+                }
+                """;
 
-		String improvedCode = """
-                        class Example {
-                            void executeProgram() {
-                            }
-                        }
-                        """;
+        String improvedCode = """
+                class Example {
+                    void executeProgram() {
+                    }
+                }
+                """;
 
-		assertEquals(
-				JaideChangeVerificationResult.NOT_VERIFIABLE,
-				service.verifyJavaChangeFacts(
-						getProject(),
-						originalCode,
-						improvedCode,
-						null
-				)
-		);
+        assertEquals(
+                JaideChangeVerificationResult.NOT_VERIFIABLE,
+                service.verifyJavaChangeFacts(
+                        getProject(),
+                        originalCode,
+                        improvedCode,
+                        null
+                )
+        );
 
-		assertEquals(
-				JaideChangeVerificationResult.NOT_VERIFIABLE,
-				service.verifyJavaChangeFacts(
-						getProject(),
-						originalCode,
-						improvedCode,
-						List.of()
-				)
-		);
-	}
+        assertEquals(
+                JaideChangeVerificationResult.NOT_VERIFIABLE,
+                service.verifyJavaChangeFacts(
+                        getProject(),
+                        originalCode,
+                        improvedCode,
+                        List.of()
+                )
+        );
+    }
 }

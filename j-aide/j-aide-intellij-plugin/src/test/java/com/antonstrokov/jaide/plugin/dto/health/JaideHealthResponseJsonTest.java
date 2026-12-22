@@ -12,12 +12,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 class JaideHealthResponseJsonTest {
 
-	private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
-	@Test
-	void shouldReadDiagnosticCodeAndConfiguredModel()
-			throws JsonProcessingException {
-		String json = """
+    @Test
+    void shouldReadDiagnosticCodeAndConfiguredModel()
+            throws JsonProcessingException {
+        String json = """
                 {
                   "backendStatus": "READY",
                   "providerStatus": "READY",
@@ -30,20 +30,20 @@ class JaideHealthResponseJsonTest {
                 }
                 """;
 
-		JaideHealthResponse response =
-				objectMapper.readValue(json, JaideHealthResponse.class);
+        JaideHealthResponse response =
+                objectMapper.readValue(json, JaideHealthResponse.class);
 
-		assertEquals(READY, response.backendStatus());
-		assertEquals(READY, response.providerStatus());
-		assertEquals(FAILED, response.modelStatus());
-		assertEquals("MODEL_NOT_FOUND", response.diagnosticCode());
-		assertEquals("qwen2.5-coder:7b", response.configuredModel());
-	}
+        assertEquals(READY, response.backendStatus());
+        assertEquals(READY, response.providerStatus());
+        assertEquals(FAILED, response.modelStatus());
+        assertEquals("MODEL_NOT_FOUND", response.diagnosticCode());
+        assertEquals("qwen2.5-coder:7b", response.configuredModel());
+    }
 
-	@Test
-	void shouldReadOlderResponseWithoutDiagnosticFields()
-			throws JsonProcessingException {
-		String json = """
+    @Test
+    void shouldReadOlderResponseWithoutDiagnosticFields()
+            throws JsonProcessingException {
+        String json = """
                 {
                   "backendStatus": "READY",
                   "providerStatus": "READY",
@@ -54,20 +54,20 @@ class JaideHealthResponseJsonTest {
                 }
                 """;
 
-		JaideHealthResponse response =
-				objectMapper.readValue(json, JaideHealthResponse.class);
+        JaideHealthResponse response =
+                objectMapper.readValue(json, JaideHealthResponse.class);
 
-		assertEquals(READY, response.backendStatus());
-		assertEquals(READY, response.providerStatus());
-		assertEquals(READY, response.modelStatus());
-		assertNull(response.diagnosticCode());
-		assertNull(response.configuredModel());
-	}
+        assertEquals(READY, response.backendStatus());
+        assertEquals(READY, response.providerStatus());
+        assertEquals(READY, response.modelStatus());
+        assertNull(response.diagnosticCode());
+        assertNull(response.configuredModel());
+    }
 
-	@Test
-	void shouldAcceptUnknownDiagnosticCodeAndAdditionalFields()
-			throws JsonProcessingException {
-		String json = """
+    @Test
+    void shouldAcceptUnknownDiagnosticCodeAndAdditionalFields()
+            throws JsonProcessingException {
+        String json = """
                 {
                   "backendStatus": "READY",
                   "providerStatus": "READY",
@@ -83,11 +83,11 @@ class JaideHealthResponseJsonTest {
                 }
                 """;
 
-		JaideHealthResponse response =
-				objectMapper.readValue(json, JaideHealthResponse.class);
+        JaideHealthResponse response =
+                objectMapper.readValue(json, JaideHealthResponse.class);
 
-		assertEquals(UNKNOWN, response.modelStatus());
-		assertEquals("FUTURE_DIAGNOSTIC_CODE", response.diagnosticCode());
-		assertEquals("qwen2.5-coder:7b", response.configuredModel());
-	}
+        assertEquals(UNKNOWN, response.modelStatus());
+        assertEquals("FUTURE_DIAGNOSTIC_CODE", response.diagnosticCode());
+        assertEquals("qwen2.5-coder:7b", response.configuredModel());
+    }
 }

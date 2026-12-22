@@ -8,34 +8,34 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class JaideTestGenerationRequestFactoryTest {
 
-	private final JaideTestGenerationRequestFactory factory =
-			new JaideTestGenerationRequestFactory();
+    private final JaideTestGenerationRequestFactory factory =
+            new JaideTestGenerationRequestFactory();
 
-	@Test
-	void shouldUseProvidedStructuralContext() {
-		JaideEditorContext context = new JaideEditorContext(
-				"fun add(a: Int, b: Int): Int = a + b",
-				"Calculator.kt",
-				"kotlin",
-				2,
-				2,
-				20,
-				57,
-				"demo-project",
-				"demo-module",
-				"2026.2",
-				null
-		);
+    @Test
+    void shouldUseProvidedStructuralContext() {
+        JaideEditorContext context = new JaideEditorContext(
+                "fun add(a: Int, b: Int): Int = a + b",
+                "Calculator.kt",
+                "kotlin",
+                2,
+                2,
+                20,
+                57,
+                "demo-project",
+                "demo-module",
+                "2026.2",
+                null
+        );
 
-		String structuralContext = """
+        String structuralContext = """
                 package com.example
                 class Calculator
                 """;
 
-		JaideTestGenerationRequest request =
-				factory.create(context, structuralContext);
+        JaideTestGenerationRequest request =
+                factory.create(context, structuralContext);
 
-		assertEquals(structuralContext, request.structuralContext());
-		assertEquals("", request.surroundingContext());
-	}
+        assertEquals(structuralContext, request.structuralContext());
+        assertEquals("", request.surroundingContext());
+    }
 }

@@ -7,11 +7,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class JaideImproveResponseDeserializationTest {
 
-	private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
-	@Test
-	void shouldDeserializeStructuredChangeFacts() throws Exception {
-		String json = """
+    @Test
+    void shouldDeserializeStructuredChangeFacts() throws Exception {
+        String json = """
                 {
                   "improvement": {
                     "summary": "Improved method name",
@@ -34,50 +34,50 @@ class JaideImproveResponseDeserializationTest {
                 }
                 """;
 
-		JaideImproveResponse response =
-				objectMapper.readValue(
-						json,
-						JaideImproveResponse.class
-				);
+        JaideImproveResponse response =
+                objectMapper.readValue(
+                        json,
+                        JaideImproveResponse.class
+                );
 
-		assertNotNull(response.improvement());
-		assertNotNull(response.improvement().changeFacts());
-		assertEquals(
-				1,
-				response.improvement().changeFacts().size()
-		);
+        assertNotNull(response.improvement());
+        assertNotNull(response.improvement().changeFacts());
+        assertEquals(
+                1,
+                response.improvement().changeFacts().size()
+        );
 
-		JaideImproveChangeFact changeFact =
-				response.improvement().changeFacts().getFirst();
+        JaideImproveChangeFact changeFact =
+                response.improvement().changeFacts().getFirst();
 
-		assertEquals("rename", changeFact.operation());
-		assertEquals("method", changeFact.symbolKind());
-		assertEquals("main", changeFact.before());
-		assertEquals("executeProgram", changeFact.after());
-	}
+        assertEquals("rename", changeFact.operation());
+        assertEquals("method", changeFact.symbolKind());
+        assertEquals("main", changeFact.before());
+        assertEquals("executeProgram", changeFact.after());
+    }
 
-	@Test
-	void shouldAllowMissingStructuredChangeFacts() throws Exception {
-		String json = """
-            {
-              "improvement": {
-                "summary": "Improved code",
-                "improvedCode": "class Example {}",
-                "changes": [],
-                "riskHint": "none",
-                "confidence": "high"
-              },
-              "success": true
-            }
-            """;
+    @Test
+    void shouldAllowMissingStructuredChangeFacts() throws Exception {
+        String json = """
+                {
+                  "improvement": {
+                    "summary": "Improved code",
+                    "improvedCode": "class Example {}",
+                    "changes": [],
+                    "riskHint": "none",
+                    "confidence": "high"
+                  },
+                  "success": true
+                }
+                """;
 
-		JaideImproveResponse response =
-				objectMapper.readValue(
-						json,
-						JaideImproveResponse.class
-				);
+        JaideImproveResponse response =
+                objectMapper.readValue(
+                        json,
+                        JaideImproveResponse.class
+                );
 
-		assertNotNull(response.improvement());
-		assertNull(response.improvement().changeFacts());
-	}
+        assertNotNull(response.improvement());
+        assertNull(response.improvement().changeFacts());
+    }
 }
