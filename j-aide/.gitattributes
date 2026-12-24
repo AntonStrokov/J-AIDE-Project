@@ -1,2 +1,3 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
+j-aide-core/src/main/resources/prompts/*.txt text eol=lf whitespace=-blank-at-eol
