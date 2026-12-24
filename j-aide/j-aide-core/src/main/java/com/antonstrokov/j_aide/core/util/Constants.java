@@ -67,6 +67,15 @@ public final class Constants {
     public static final String MAX_ERROR_LENGTH_LOG = "Configured maxErrorTextLength={}";
     public static final String MAX_STRUCTURAL_CONTEXT_LENGTH_LOG = "Configured maxStructuralContextLength={}";
 
+    public static final String EXPLAIN_OPERATION = "explain";
+    public static final String IMPROVE_OPERATION = "improve";
+    public static final String TEST_GENERATION_OPERATION = "test generation";
+    public static final String ERROR_EXPLANATION_OPERATION = "error explanation";
+    public static final String RETRY_DISABLED_LOG = "AI {} response parsing failed, returning fallback without retry";
+    public static final String RETRY_FIRST_FAILURE_LOG = "First AI {} response parsing failed, retrying once";
+    public static final String RETRY_SUCCESS_LOG = "Retry succeeded and returned valid structured {} response";
+    public static final String RETRY_FAILURE_LOG = "AI {} retry also failed, returning fallback";
+
     private Constants() {
     }
 }
