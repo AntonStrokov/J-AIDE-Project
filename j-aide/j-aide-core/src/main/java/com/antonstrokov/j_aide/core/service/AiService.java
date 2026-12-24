@@ -20,7 +20,6 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Locale;
 
-import static com.antonstrokov.j_aide.core.util.Constants.BLANK_FIELD_MESSAGE;
 import static com.antonstrokov.j_aide.core.util.Constants.DEFAULT_RISK_HINT;
 import static com.antonstrokov.j_aide.core.util.Constants.ERROR_FALLBACK_CAUSE;
 import static com.antonstrokov.j_aide.core.util.Constants.ERROR_FALLBACK_FIX;
@@ -30,14 +29,9 @@ import static com.antonstrokov.j_aide.core.util.Constants.FIELD_COMPLEXITY;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_CONFIDENCE;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_COVERED_SCENARIOS;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_DETAILS;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_FILE_NAME;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_IDE_VERSION;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_IMPROVED_CODE;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_INPUT_TYPE;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_LIKELY_CAUSE;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_MODULE_NAME;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_PLUGIN_VERSION;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_PROJECT_NAME;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_RISK_HINT;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_SUGGESTED_FIXES;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_SUMMARY;
@@ -59,12 +53,12 @@ public class AiService {
 
     private static final Logger LOG = LoggerFactory.getLogger(AiService.class);
     private final OllamaChatModel model;
-    private final AiProperties aiProperties;
+    private final AiRequestValidator requestValidator;
     private final ObjectMapper objectMapper;
 
     public AiService(OllamaChatModel model, AiProperties aiProperties, ObjectMapper objectMapper) {
         this.model = model;
-        this.aiProperties = aiProperties;
+        this.requestValidator = new AiRequestValidator(aiProperties);
         this.objectMapper = objectMapper;
     }
 
@@ -240,7 +234,7 @@ public class AiService {
             String pluginVersion,
             String ideVersion) {
 
-        validateAiRequestInput(
+        requestValidator.validateAiRequestInput(
                 code,
                 fileName,
                 lineStart,
@@ -292,7 +286,7 @@ public class AiService {
             String pluginVersion,
             String ideVersion
     ) {
-        validateAiRequestInput(
+        requestValidator.validateAiRequestInput(
                 code,
                 fileName,
                 lineStart,
@@ -344,7 +338,7 @@ public class AiService {
             String pluginVersion,
             String ideVersion
     ) {
-        validateAiRequestInput(
+        requestValidator.validateAiRequestInput(
                 code,
                 fileName,
                 lineStart,
@@ -355,7 +349,7 @@ public class AiService {
                 ideVersion
         );
 
-        validateStructuralContext(structuralContext);
+        requestValidator.validateStructuralContext(structuralContext);
 
         final String effectiveMode = resolveMode(mode);
 
@@ -398,13 +392,10 @@ public class AiService {
             String pluginVersion,
             String ideVersion
     ) {
-        validateErrorText(errorText);
-        validateLineRange(lineStart, lineEnd);
-        validateOptionalTextField(fileName, FIELD_FILE_NAME);
-        validateOptionalTextField(projectName, FIELD_PROJECT_NAME);
-        validateOptionalTextField(moduleName, FIELD_MODULE_NAME);
-        validateOptionalTextField(pluginVersion, FIELD_PLUGIN_VERSION);
-        validateOptionalTextField(ideVersion, FIELD_IDE_VERSION);
+        requestValidator.validateErrorRequestInput(
+                errorText, fileName, lineStart, lineEnd,
+                projectName, moduleName, pluginVersion, ideVersion
+        );
 
         final String effectiveMode = resolveMode(mode);
 
@@ -447,91 +438,6 @@ public class AiService {
             case "javascript", "js" -> SupportedLanguage.JAVASCRIPT;
             default -> SupportedLanguage.PLAIN_TEXT;
         };
-    }
-
-    private void validateOptionalTextField(String value, String fieldName) {
-        if (value != null && value.isBlank()) {
-            throw new IllegalArgumentException(BLANK_FIELD_MESSAGE.formatted(fieldName));
-        }
-    }
-
-    private void validateLineRange(Integer lineStart, Integer lineEnd) {
-        if (lineStart != null && lineStart < 1) {
-            throw new IllegalArgumentException("lineStart must be >= 1");
-        }
-
-        if (lineEnd != null && lineEnd < 1) {
-            throw new IllegalArgumentException("lineEnd must be >= 1");
-        }
-
-        if (lineStart != null && lineEnd != null && lineStart > lineEnd) {
-            throw new IllegalArgumentException("lineStart must be <= lineEnd");
-        }
-    }
-
-    private void validateCode(String code) {
-        if (code == null || code.isBlank()) {
-            throw new IllegalArgumentException("Code is empty");
-        }
-
-        final int maxCodeLength = aiProperties.limits().codeMaxLength();
-
-        LOG.info("Configured maxCodeLength={}", maxCodeLength);
-
-        if (code.length() > maxCodeLength) {
-            throw new IllegalArgumentException("Code is too long");
-        }
-    }
-
-    private void validateErrorText(String errorText) {
-        if (errorText == null || errorText.isBlank()) {
-            throw new IllegalArgumentException("Error text is empty");
-        }
-
-        final int maxErrorLength = aiProperties.limits().errorMaxLength();
-
-        LOG.info("Configured maxErrorTextLength={}", maxErrorLength);
-
-        if (errorText.length() > maxErrorLength) {
-            throw new IllegalArgumentException("Error text is too long");
-        }
-    }
-
-    private void validateStructuralContext(String structuralContext) {
-        if (structuralContext == null || structuralContext.isBlank()) {
-            return;
-        }
-
-        final int maxStructuralContextLength =
-                aiProperties.limits().structuralContextMaxLength();
-
-        LOG.info(
-                "Configured maxStructuralContextLength={}",
-                maxStructuralContextLength
-        );
-
-        if (structuralContext.length() > maxStructuralContextLength) {
-            throw new IllegalArgumentException("Structural context is too long");
-        }
-    }
-
-    private void validateAiRequestInput(
-            String code,
-            String fileName,
-            Integer lineStart,
-            Integer lineEnd,
-            String projectName,
-            String moduleName,
-            String pluginVersion,
-            String ideVersion
-    ) {
-        validateCode(code);
-        validateLineRange(lineStart, lineEnd);
-        validateOptionalTextField(fileName, FIELD_FILE_NAME);
-        validateOptionalTextField(projectName, FIELD_PROJECT_NAME);
-        validateOptionalTextField(moduleName, FIELD_MODULE_NAME);
-        validateOptionalTextField(pluginVersion, FIELD_PLUGIN_VERSION);
-        validateOptionalTextField(ideVersion, FIELD_IDE_VERSION);
     }
 
     private void validateRequiredAiField(String value, String fieldName) {

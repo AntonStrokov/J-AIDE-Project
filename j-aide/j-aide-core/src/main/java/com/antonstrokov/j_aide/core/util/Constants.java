@@ -61,6 +61,12 @@ public final class Constants {
     public static final String JSON_SUMMARY_START = "{\"summary\"";
     public static final char JSON_CLOSING_BRACE = '}';
 
+    public static final int MIN_LINE_NUMBER = 1;
+    public static final String MIN_LINE_NUMBER_MESSAGE = "%s must be >= %s";
+    public static final String MAX_CODE_LENGTH_LOG = "Configured maxCodeLength={}";
+    public static final String MAX_ERROR_LENGTH_LOG = "Configured maxErrorTextLength={}";
+    public static final String MAX_STRUCTURAL_CONTEXT_LENGTH_LOG = "Configured maxStructuralContextLength={}";
+
     private Constants() {
     }
 }
