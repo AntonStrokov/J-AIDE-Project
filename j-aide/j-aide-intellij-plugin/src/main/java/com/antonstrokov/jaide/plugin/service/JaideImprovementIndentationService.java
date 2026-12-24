@@ -10,9 +10,9 @@ public class JaideImprovementIndentationService {
         final String originalIndent = commonIndent(originalCode);
         final String improvedIndent = commonIndent(improvedCode);
 
-        if (originalIndent.isEmpty()
-                || !originalIndent.startsWith(improvedIndent)
-                || originalIndent.equals(improvedIndent)) {
+        if (originalIndent.isEmpty() ||
+                !originalIndent.startsWith(improvedIndent) ||
+                originalIndent.equals(improvedIndent)) {
             return improvedCode;
         }
 
@@ -34,9 +34,9 @@ public class JaideImprovementIndentationService {
 
             int indentEnd = 0;
 
-            while (indentEnd < line.length()
-                    && (line.charAt(indentEnd) == ' '
-                    || line.charAt(indentEnd) == '\t')) {
+            while (indentEnd < line.length() &&
+                    (line.charAt(indentEnd) == ' ' ||
+                    line.charAt(indentEnd) == '\t')) {
                 indentEnd++;
             }
 

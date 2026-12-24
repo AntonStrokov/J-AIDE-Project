@@ -116,8 +116,8 @@ public class JaideJavaTestSourceValidationService {
                         final PsiElement resolved =
                                 reference.resolve();
 
-                        return resolved == null
-                                || !PsiManager.getInstance(project)
+                        return resolved == null ||
+                                !PsiManager.getInstance(project)
                                 .areElementsEquivalent(
                                         sourceClass,
                                         resolved

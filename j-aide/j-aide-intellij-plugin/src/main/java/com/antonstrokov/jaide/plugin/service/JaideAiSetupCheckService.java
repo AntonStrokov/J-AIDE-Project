@@ -71,8 +71,8 @@ public class JaideAiSetupCheckService {
             response = healthCall.call();
         } catch (Exception exception) {
             log.warn(
-                    "AI setup backend check failed: "
-                            + exception.getMessage(),
+                    "AI setup backend check failed: " +
+                            exception.getMessage(),
                     exception
             );
 
@@ -82,22 +82,22 @@ public class JaideAiSetupCheckService {
         }
 
         log.info(
-                "AI setup check completed, backendStatus="
-                        + response.backendStatus()
-                        + ", providerStatus="
-                        + response.providerStatus()
-                        + ", modelStatus="
-                        + response.modelStatus()
-                        + ", responseTimeMs="
-                        + response.responseTimeMs()
+                "AI setup check completed, backendStatus=" +
+                        response.backendStatus() +
+                        ", providerStatus=" +
+                        response.providerStatus() +
+                        ", modelStatus=" +
+                        response.modelStatus() +
+                        ", responseTimeMs=" +
+                        response.responseTimeMs()
         );
 
         try {
             resultConsumer.accept(response);
         } catch (RuntimeException exception) {
             log.warn(
-                    "AI setup result update failed: "
-                            + exception.getMessage(),
+                    "AI setup result update failed: " +
+                            exception.getMessage(),
                     exception
             );
             throw exception;

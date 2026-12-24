@@ -49,11 +49,11 @@ public class ExplainRuntimeErrorAction extends AnAction {
         final boolean requiresTextValidation =
                 errorInput.source() != JaideRuntimeErrorInputSource.CONSOLE_SELECTION;
 
-        if (requiresTextValidation
-                && !inputValidationService.looksLikeErrorText(errorInput.errorText())) {
-            log.warn("Explain runtime error action stopped: input does not look like error text, source="
-                    + errorInput.source()
-                    + ", textLength=" + errorInput.errorText().length());
+        if (requiresTextValidation &&
+                !inputValidationService.looksLikeErrorText(errorInput.errorText())) {
+            log.warn("Explain runtime error action stopped: input does not look like error text, source=" +
+                    errorInput.source() +
+                    ", textLength=" + errorInput.errorText().length());
 
             notificationService.showWarning(
                     e.getProject(),
@@ -62,11 +62,11 @@ public class ExplainRuntimeErrorAction extends AnAction {
             return;
         }
 
-        log.info("Runtime error input extracted, source=" + errorInput.source()
-                + ", fileName=" + errorInput.fileName()
-                + ", errorTextLength=" + errorInput.errorText().length()
-                + ", lineStart=" + errorInput.lineStart()
-                + ", lineEnd=" + errorInput.lineEnd());
+        log.info("Runtime error input extracted, source=" + errorInput.source() +
+                ", fileName=" + errorInput.fileName() +
+                ", errorTextLength=" + errorInput.errorText().length() +
+                ", lineStart=" + errorInput.lineStart() +
+                ", lineEnd=" + errorInput.lineEnd());
 
         new Task.Backgroundable(e.getProject(), JaideConstants.EXPLAIN_ERROR_TASK_TITLE, false) {
             @Override

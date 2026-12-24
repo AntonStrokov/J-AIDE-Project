@@ -159,9 +159,9 @@ class AiProviderHealthServiceTest {
             int statusCode
     ) {
         final HttpStatus status = HttpStatus.valueOf(statusCode);
-        final RestClientResponseException exception = status.is4xxClientError()
-                ? new HttpClientErrorException(status)
-                : new HttpServerErrorException(status);
+        final RestClientResponseException exception = status.is4xxClientError() ?
+                new HttpClientErrorException(status) :
+                new HttpServerErrorException(status);
 
         if (versionRequestFails) {
             when(ollamaClient.getVersion()).thenThrow(exception);

@@ -9,8 +9,8 @@ public final class JaideNotificationMessages {
             "Please select error text or copy stack trace to clipboard first";
 
     public static final String USE_EXPLAIN_SELECTED_CODE_FOR_SOURCE_CODE =
-            "Selected text does not look like an error, stack trace, or log. "
-                    + "Use J-Aide: Explain Selected Code for source code.";
+            "Selected text does not look like an error, stack trace, or log. " +
+                    "Use J-Aide: Explain Selected Code for source code.";
 
     public static final String EMPTY_IMPROVEMENT_RECEIVED =
             "J-Aide received an empty improvement. Please try again.";

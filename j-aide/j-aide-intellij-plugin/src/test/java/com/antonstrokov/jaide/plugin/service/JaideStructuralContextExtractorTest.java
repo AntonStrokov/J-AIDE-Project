@@ -212,8 +212,8 @@ class JaideStructuralContextExtractorTest
                 0
         );
 
-        final int selectionEnd = methodStart
-                + "int add(int a, int b);".length();
+        final int selectionEnd = methodStart +
+                "int add(int a, int b);".length();
 
         final JaideStructuralContextExtractor extractor =
                 new JaideStructuralContextExtractor();

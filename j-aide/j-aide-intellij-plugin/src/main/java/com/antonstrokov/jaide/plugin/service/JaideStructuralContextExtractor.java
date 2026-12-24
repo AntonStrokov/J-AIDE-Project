@@ -37,9 +37,9 @@ public class JaideStructuralContextExtractor {
             int selectionStart,
             int selectionEnd
     ) {
-        if (selectionStart < 0
-                || selectionEnd <= selectionStart
-                || selectionEnd > document.getTextLength()) {
+        if (selectionStart < 0 ||
+                selectionEnd <= selectionStart ||
+                selectionEnd > document.getTextLength()) {
             return "";
         }
 
@@ -118,14 +118,14 @@ public class JaideStructuralContextExtractor {
             UMethod uMethod
     ) {
         final String packageName = uFile.getPackageName();
-        final String packageLine = packageName.isBlank()
-                ? ""
-                : "package " + packageName + "\n";
+        final String packageLine = packageName.isBlank() ?
+                "" :
+                "package " + packageName + "\n";
 
-        final String classContext = packageLine
-                + resolveClassKind(uClass)
-                + " "
-                + uClass.getName();
+        final String classContext = packageLine +
+                resolveClassKind(uClass) +
+                " " +
+                uClass.getName();
 
         if (uMethod == null) {
             return classContext;
@@ -136,23 +136,23 @@ public class JaideStructuralContextExtractor {
                 .map(this::formatParameter)
                 .collect(Collectors.joining(", "));
 
-        final String returnType = uMethod.getReturnType() == null
-                ? ""
-                : uMethod.getReturnType().getPresentableText() + " ";
+        final String returnType = uMethod.getReturnType() == null ?
+                "" :
+                uMethod.getReturnType().getPresentableText() + " ";
 
-        return classContext
-                + "\n"
-                + returnType
-                + uMethod.getName()
-                + "("
-                + parameters
-                + ")";
+        return classContext +
+                "\n" +
+                returnType +
+                uMethod.getName() +
+                "(" +
+                parameters +
+                ")";
     }
 
     private String formatParameter(UParameter parameter) {
-        return parameter.getType().getPresentableText()
-                + " "
-                + parameter.getName();
+        return parameter.getType().getPresentableText() +
+                " " +
+                parameter.getName();
     }
 
     private String resolveClassKind(UClass uClass) {

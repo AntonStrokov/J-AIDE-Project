@@ -59,10 +59,10 @@ public class GenerateTestsSelectedCodeAction extends JaideSelectedCodeAction {
             return;
         }
 
-        log.info("Generate tests context extracted, fileName=" + context.fileName()
-                + ", selectedCodeLength=" + context.selectedCode().length()
-                + ", lineStart=" + context.lineStart()
-                + ", lineEnd=" + context.lineEnd());
+        log.info("Generate tests context extracted, fileName=" + context.fileName() +
+                ", selectedCodeLength=" + context.selectedCode().length() +
+                ", lineStart=" + context.lineStart() +
+                ", lineEnd=" + context.lineEnd());
 
         new Task.Backgroundable(e.getProject(), JaideConstants.GENERATE_TESTS_TASK_TITLE, false) {
             @Override
@@ -77,8 +77,8 @@ public class GenerateTestsSelectedCodeAction extends JaideSelectedCodeAction {
                             context.selectionEnd()
                     );
 
-                    log.info("Structural context extracted, length="
-                            + structuralContext.length());
+                    log.info("Structural context extracted, length=" +
+                            structuralContext.length());
 
                     log.info("Creating test generation request");
 
@@ -94,14 +94,14 @@ public class GenerateTestsSelectedCodeAction extends JaideSelectedCodeAction {
                             result == null || validationService.isBlankTestCode(result.testCode());
 
                     if (!response.success() || blankTestCode) {
-                        log.warn("Generate tests action stopped: responseSuccess="
-                                + response.success() + ", blankTestCode=" + blankTestCode);
+                        log.warn("Generate tests action stopped: responseSuccess=" +
+                                response.success() + ", blankTestCode=" + blankTestCode);
 
                         notificationService.showWarning(
                                 e.getProject(),
-                                response.success()
-                                        ? JaideNotificationMessages.EMPTY_GENERATED_TEST_RECEIVED
-                                        : JaideNotificationMessages.TEST_GENERATION_RESPONSE_NOT_STRUCTURED
+                                response.success() ?
+                                        JaideNotificationMessages.EMPTY_GENERATED_TEST_RECEIVED :
+                                        JaideNotificationMessages.TEST_GENERATION_RESPONSE_NOT_STRUCTURED
                         );
                         return;
                     }
@@ -178,8 +178,8 @@ public class GenerateTestsSelectedCodeAction extends JaideSelectedCodeAction {
                             new JaideLastGeneratedTest(result.testCode())
                     );
 
-                    log.info("Test generation response processed, testCodeLength="
-                            + getLength(result.testCode()));
+                    log.info("Test generation response processed, testCodeLength=" +
+                            getLength(result.testCode()));
 
                     toolWindowService.open(e.getProject());
                     JaideToolWindowFactory.updateTestGeneration(

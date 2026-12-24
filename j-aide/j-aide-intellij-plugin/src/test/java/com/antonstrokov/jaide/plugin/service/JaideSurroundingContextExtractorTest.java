@@ -34,9 +34,9 @@ class JaideSurroundingContextExtractorTest {
                 2000
         );
 
-        final String expected = documentText.substring(0, selectionStart)
-                + "<SELECTED_CODE>"
-                + documentText.substring(selectionEnd);
+        final String expected = documentText.substring(0, selectionStart) +
+                "<SELECTED_CODE>" +
+                documentText.substring(selectionEnd);
 
         assertEquals(expected, surroundingContext);
     }

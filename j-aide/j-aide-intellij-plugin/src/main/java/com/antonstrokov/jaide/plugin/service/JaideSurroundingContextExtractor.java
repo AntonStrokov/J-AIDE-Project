@@ -14,9 +14,9 @@ public class JaideSurroundingContextExtractor {
             return "";
         }
 
-        if (selectionStart < 0
-                || selectionEnd < selectionStart
-                || selectionEnd > documentText.length()) {
+        if (selectionStart < 0 ||
+                selectionEnd < selectionStart ||
+                selectionEnd > documentText.length()) {
             throw new IllegalArgumentException("Invalid selection range");
         }
 

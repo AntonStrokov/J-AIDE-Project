@@ -335,9 +335,9 @@ public class AiController {
 
 
     private String buildLineRange(ExplainRequest request) {
-        return (request.getLineStart() != null && request.getLineEnd() != null)
-                ? request.getLineStart() + "-" + request.getLineEnd()
-                : null;
+        return (request.getLineStart() != null && request.getLineEnd() != null) ?
+                request.getLineStart() + "-" + request.getLineEnd() :
+                null;
     }
 
     private boolean isSuccess(AiExplainResult result) {

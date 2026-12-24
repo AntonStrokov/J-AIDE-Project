@@ -49,9 +49,9 @@ public final class JaideWrapLayout extends FlowLayout {
             }
 
             final int horizontalInsets =
-                    insets.left
-                            + insets.right
-                            + getHgap() * 2;
+                    insets.left +
+                            insets.right +
+                            getHgap() * 2;
 
             final int availableRowWidth =
                     targetWidth - horizontalInsets;
@@ -66,16 +66,16 @@ public final class JaideWrapLayout extends FlowLayout {
                     continue;
                 }
 
-                final Dimension componentSize = usePreferredSize
-                        ? component.getPreferredSize()
-                        : component.getMinimumSize();
+                final Dimension componentSize = usePreferredSize ?
+                        component.getPreferredSize() :
+                        component.getMinimumSize();
 
                 final boolean requiresNewRow =
-                        rowWidth > 0
-                                && rowWidth
-                                + getHgap()
-                                + componentSize.width
-                                > availableRowWidth;
+                        rowWidth > 0 &&
+                                rowWidth +
+                                getHgap() +
+                                componentSize.width >
+                                availableRowWidth;
 
                 if (requiresNewRow) {
                     addRow(
@@ -109,9 +109,9 @@ public final class JaideWrapLayout extends FlowLayout {
 
             layoutSize.width += horizontalInsets;
             layoutSize.height +=
-                    insets.top
-                            + insets.bottom
-                            + getVgap() * 2;
+                    insets.top +
+                            insets.bottom +
+                            getVgap() * 2;
 
             return layoutSize;
         }

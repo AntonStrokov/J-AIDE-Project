@@ -161,9 +161,9 @@ public final class JaideToolWindowController {
     }
 
     private void renderExplanation() {
-        if (previewContainer == null
-                || explanationPreviewPanel == null
-                || latestExplanation == null) {
+        if (previewContainer == null ||
+                explanationPreviewPanel == null ||
+                latestExplanation == null) {
             return;
         }
 
@@ -183,9 +183,9 @@ public final class JaideToolWindowController {
     }
 
     private void renderErrorExplanation() {
-        if (previewContainer == null
-                || errorExplanationPreviewPanel == null
-                || latestErrorExplanation == null) {
+        if (previewContainer == null ||
+                errorExplanationPreviewPanel == null ||
+                latestErrorExplanation == null) {
             return;
         }
 
@@ -211,10 +211,10 @@ public final class JaideToolWindowController {
     }
 
     private void renderImprovement() {
-        if (previewContainer == null
-                || improvePreviewPanel == null
-                || latestImprovement == null
-                || latestOriginalCode == null) {
+        if (previewContainer == null ||
+                improvePreviewPanel == null ||
+                latestImprovement == null ||
+                latestOriginalCode == null) {
             return;
         }
 
@@ -242,9 +242,9 @@ public final class JaideToolWindowController {
     }
 
     private void renderTestGeneration() {
-        if (previewContainer == null
-                || testGenerationPreviewPanel == null
-                || latestTestGenerationResult == null) {
+        if (previewContainer == null ||
+                testGenerationPreviewPanel == null ||
+                latestTestGenerationResult == null) {
             return;
         }
 
@@ -300,8 +300,8 @@ public final class JaideToolWindowController {
     }
 
     private void renderAiHealth() {
-        if (previewContainer == null
-                || aiHealthPreviewPanel == null) {
+        if (previewContainer == null ||
+                aiHealthPreviewPanel == null) {
             return;
         }
 

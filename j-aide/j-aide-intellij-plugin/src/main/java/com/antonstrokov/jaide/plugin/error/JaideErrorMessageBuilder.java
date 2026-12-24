@@ -14,9 +14,9 @@ public class JaideErrorMessageBuilder {
         if (ex instanceof JaideBackendException backendException) {
             final String message = buildBackendErrorMessage(backendException);
             final String traceId = backendException.traceId();
-            return traceId == null || traceId.isBlank()
-                    ? message
-                    : message + "\nRequest ID: " + traceId;
+            return traceId == null || traceId.isBlank() ?
+                    message :
+                    message + "\nRequest ID: " + traceId;
         }
 
         if (ex instanceof HttpTimeoutException) {
@@ -28,9 +28,9 @@ public class JaideErrorMessageBuilder {
         final String causeMessage = cause == null ? null : cause.getMessage();
 
         if (containsConnectionRefused(message) || containsConnectionRefused(causeMessage)) {
-            return "J-Aide backend is not available. Please start the backend on "
-                    + JaideConstants.BACKEND_BASE_URL
-                    + ".";
+            return "J-Aide backend is not available. Please start the backend on " +
+                    JaideConstants.BACKEND_BASE_URL +
+                    ".";
         }
 
         if (message == null || message.isBlank()) {

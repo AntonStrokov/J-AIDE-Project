@@ -55,17 +55,17 @@ public class JaideBackendTransport {
         final int statusCode = response.statusCode();
 
         if (statusCode < 200 || statusCode >= 300) {
-            log.warn("Backend returned error response, statusCode=" + statusCode
-                    + ", responseTimeMs=" + responseTimeMs
-                    + ", responseBodyLength=" + getLength(response.body()));
+            log.warn("Backend returned error response, statusCode=" + statusCode +
+                    ", responseTimeMs=" + responseTimeMs +
+                    ", responseBodyLength=" + getLength(response.body()));
 
             final String traceId = response.headers().firstValue("X-Trace-Id").orElse(null);
             throw new JaideBackendException(statusCode, response.body(), traceId);
         }
 
-        log.info("Backend returned successful response, statusCode=" + statusCode
-                + ", responseTimeMs=" + responseTimeMs
-                + ", responseBodyLength=" + getLength(response.body()));
+        log.info("Backend returned successful response, statusCode=" + statusCode +
+                ", responseTimeMs=" + responseTimeMs +
+                ", responseBodyLength=" + getLength(response.body()));
 
         return response.body();
     }

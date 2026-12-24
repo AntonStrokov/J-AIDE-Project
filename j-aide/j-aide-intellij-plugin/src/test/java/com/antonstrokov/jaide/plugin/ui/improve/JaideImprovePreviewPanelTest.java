@@ -45,13 +45,13 @@ public class JaideImprovePreviewPanelTest extends BasePlatformTestCase {
             Component component,
             String expectedText
     ) {
-        if (component instanceof JLabel label
-                && expectedText.equals(label.getText())) {
+        if (component instanceof JLabel label &&
+                expectedText.equals(label.getText())) {
             return true;
         }
 
-        if (component instanceof JTextArea textArea
-                && expectedText.equals(textArea.getText())) {
+        if (component instanceof JTextArea textArea &&
+                expectedText.equals(textArea.getText())) {
             return true;
         }
 

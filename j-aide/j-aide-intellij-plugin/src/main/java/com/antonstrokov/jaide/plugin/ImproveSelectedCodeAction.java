@@ -54,10 +54,10 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
         final boolean javaSource =
                 e.getData(CommonDataKeys.PSI_FILE) instanceof PsiJavaFile;
 
-        log.info("Improve context extracted, fileName=" + context.fileName()
-                + ", selectedCodeLength=" + context.selectedCode().length()
-                + ", lineStart=" + context.lineStart()
-                + ", lineEnd=" + context.lineEnd());
+        log.info("Improve context extracted, fileName=" + context.fileName() +
+                ", selectedCodeLength=" + context.selectedCode().length() +
+                ", lineStart=" + context.lineStart() +
+                ", lineEnd=" + context.lineEnd());
 
         new Task.Backgroundable(e.getProject(), JaideConstants.IMPROVE_TASK_TITLE, false) {
             @Override
@@ -71,8 +71,8 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
 
                     JaideImprovement improvement = JaideBackendClient.getInstance().improve(request);
 
-                    log.info("Improve response processed, improvedCodeLength="
-                            + getLength(improvement.improvedCode()));
+                    log.info("Improve response processed, improvedCodeLength=" +
+                            getLength(improvement.improvedCode()));
 
                     if (validationService.isBlankImprovedCode(improvement.improvedCode())) {
                         log.warn("Improve action stopped: blank improved code detected");
@@ -102,9 +102,9 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
                     }
 
                     if (validationService.isNoOpImprovement(context.selectedCode(), improvement.improvedCode())) {
-                        log.warn("Improve action stopped: no-op improvement detected, selectedCodeLength="
-                                + context.selectedCode().length()
-                                + ", improvedCodeLength=" + getLength(improvement.improvedCode()));
+                        log.warn("Improve action stopped: no-op improvement detected, selectedCodeLength=" +
+                                context.selectedCode().length() +
+                                ", improvedCodeLength=" + getLength(improvement.improvedCode()));
 
                         notificationService.showWarning(
                                 e.getProject(),
@@ -117,8 +117,8 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
                     if (validationService.hasMarkdownCodeFence(improvement.improvedCode())) {
                         log.warn(
                                 "Improve action stopped: markdown code fence detected in improved code, " +
-                                        "improvedCodeLength="
-                                        + getLength(improvement.improvedCode()));
+                                        "improvedCodeLength=" +
+                                        getLength(improvement.improvedCode()));
 
                         notificationService.showWarning(
                                 e.getProject(),
@@ -129,8 +129,8 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
                     }
 
                     if (validationService.hasNoChangeDescriptions(improvement.changes())) {
-                        log.warn("Improve action stopped: missing change descriptions, improvedCodeLength="
-                                + getLength(improvement.improvedCode()));
+                        log.warn("Improve action stopped: missing change descriptions, improvedCodeLength=" +
+                                getLength(improvement.improvedCode()));
 
                         notificationService.showWarning(
                                 e.getProject(),
@@ -141,18 +141,18 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
                     }
 
                     final JaideChangeVerificationResult verificationResult =
-                            javaSource
-                                    ? semanticValidationService.verifyJavaChangeFacts(
+                            javaSource ?
+                                    semanticValidationService.verifyJavaChangeFacts(
                                     e.getProject(),
                                     context.selectedCode(),
                                     improvement.improvedCode(),
                                     improvement.changeFacts()
-                            )
-                                    : JaideChangeVerificationResult.NOT_VERIFIABLE;
+                            ) :
+                                    JaideChangeVerificationResult.NOT_VERIFIABLE;
 
                     log.info(
-                            "Improve semantic verification result="
-                                    + verificationResult
+                            "Improve semantic verification result=" +
+                                    verificationResult
                     );
 
                     log.info("Storing latest improvement");

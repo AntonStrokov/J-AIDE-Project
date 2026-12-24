@@ -31,9 +31,9 @@ public class JaideImprovementSemanticValidationService {
         boolean hasNotVerifiableFact = false;
 
         for (JaideImproveChangeFact changeFact : changeFacts) {
-            if (changeFact == null
-                    || !"rename".equals(changeFact.operation())
-                    || !"method".equals(changeFact.symbolKind())) {
+            if (changeFact == null ||
+                    !"rename".equals(changeFact.operation()) ||
+                    !"method".equals(changeFact.symbolKind())) {
                 hasNotVerifiableFact = true;
                 continue;
             }
@@ -56,9 +56,9 @@ public class JaideImprovementSemanticValidationService {
             }
         }
 
-        return hasNotVerifiableFact
-                ? JaideChangeVerificationResult.NOT_VERIFIABLE
-                : JaideChangeVerificationResult.CONSISTENT;
+        return hasNotVerifiableFact ?
+                JaideChangeVerificationResult.NOT_VERIFIABLE :
+                JaideChangeVerificationResult.CONSISTENT;
     }
 
     public JaideChangeVerificationResult verifyJavaMethodRename(
@@ -68,16 +68,16 @@ public class JaideImprovementSemanticValidationService {
             String before,
             String after
     ) {
-        if (project == null
-                || originalCode == null
-                || originalCode.isBlank()
-                || improvedCode == null
-                || improvedCode.isBlank()
-                || before == null
-                || before.isBlank()
-                || after == null
-                || after.isBlank()
-                || before.equals(after)) {
+        if (project == null ||
+                originalCode == null ||
+                originalCode.isBlank() ||
+                improvedCode == null ||
+                improvedCode.isBlank() ||
+                before == null ||
+                before.isBlank() ||
+                after == null ||
+                after.isBlank() ||
+                before.equals(after)) {
             return JaideChangeVerificationResult.NOT_VERIFIABLE;
         }
 
@@ -94,10 +94,10 @@ public class JaideImprovementSemanticValidationService {
                     improvedCode
             );
 
-            if (originalFile == null
-                    || improvedFile == null
-                    || hasSyntaxErrors(originalFile)
-                    || hasSyntaxErrors(improvedFile)) {
+            if (originalFile == null ||
+                    improvedFile == null ||
+                    hasSyntaxErrors(originalFile) ||
+                    hasSyntaxErrors(improvedFile)) {
                 return JaideChangeVerificationResult.NOT_VERIFIABLE;
             }
 
@@ -127,17 +127,17 @@ public class JaideImprovementSemanticValidationService {
             final PsiMethod[] improvedAfter =
                     improvedClass.findMethodsByName(after, false);
 
-            if (originalBefore.length == 1
-                    && originalAfter.length == 0
-                    && improvedBefore.length == 1
-                    && improvedAfter.length == 0) {
+            if (originalBefore.length == 1 &&
+                    originalAfter.length == 0 &&
+                    improvedBefore.length == 1 &&
+                    improvedAfter.length == 0) {
                 return JaideChangeVerificationResult.INCONSISTENT;
             }
 
-            if (originalBefore.length != 1
-                    || originalAfter.length != 0
-                    || improvedBefore.length != 0
-                    || improvedAfter.length != 1) {
+            if (originalBefore.length != 1 ||
+                    originalAfter.length != 0 ||
+                    improvedBefore.length != 0 ||
+                    improvedAfter.length != 1) {
                 return JaideChangeVerificationResult.NOT_VERIFIABLE;
             }
 
@@ -182,8 +182,8 @@ public class JaideImprovementSemanticValidationService {
             PsiMethod originalMethod,
             PsiMethod improvedMethod
     ) {
-        if (originalMethod.isConstructor()
-                || improvedMethod.isConstructor()) {
+        if (originalMethod.isConstructor() ||
+                improvedMethod.isConstructor()) {
             return false;
         }
 

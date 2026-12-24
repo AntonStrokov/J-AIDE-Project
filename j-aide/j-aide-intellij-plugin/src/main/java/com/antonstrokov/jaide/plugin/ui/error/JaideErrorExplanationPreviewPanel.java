@@ -112,8 +112,8 @@ public class JaideErrorExplanationPreviewPanel extends JPanel {
     }
 
     private String normalizeSectionValue(String value) {
-        if (value == null || value.isBlank()
-                || JaideUiLabels.NOT_PROVIDED.equalsIgnoreCase(value.trim())) {
+        if (value == null || value.isBlank() ||
+                JaideUiLabels.NOT_PROVIDED.equalsIgnoreCase(value.trim())) {
             return JaideUiLabels.NOT_PROVIDED_BY_MODEL;
         }
 

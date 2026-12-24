@@ -8,8 +8,8 @@ public class JaideImprovementValidationService {
         final String normalizedOriginalCode = normalizeCode(originalCode);
         final String normalizedImprovedCode = normalizeCode(improvedCode);
 
-        return !normalizedOriginalCode.isBlank()
-                && normalizedOriginalCode.equals(normalizedImprovedCode);
+        return !normalizedOriginalCode.isBlank() &&
+                normalizedOriginalCode.equals(normalizedImprovedCode);
     }
 
     public boolean hasMarkdownCodeFence(String improvedCode) {

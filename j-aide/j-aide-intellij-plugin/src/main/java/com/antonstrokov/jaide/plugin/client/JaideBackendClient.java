@@ -118,8 +118,8 @@ public final class JaideBackendClient implements Disposable {
 
         final String responseBody = send(httpRequest);
 
-        log.info("AI health response received, responseBodyLength="
-                + responseBody.length());
+        log.info("AI health response received, responseBodyLength=" +
+                responseBody.length());
 
         return objectMapper.readValue(
                 responseBody,

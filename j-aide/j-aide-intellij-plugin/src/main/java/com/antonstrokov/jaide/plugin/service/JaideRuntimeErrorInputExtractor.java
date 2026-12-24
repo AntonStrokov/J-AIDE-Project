@@ -22,14 +22,14 @@ public class JaideRuntimeErrorInputExtractor {
         final JaideEditorContext context = contextExtractor.extract(event);
 
         if (context != null) {
-            log.info("Runtime error input extracted from editor selection, fileName=" + context.fileName()
-                    + ", textLength=" + context.selectedCode().length()
-                    + ", lineStart=" + context.lineStart()
-                    + ", lineEnd=" + context.lineEnd());
+            log.info("Runtime error input extracted from editor selection, fileName=" + context.fileName() +
+                    ", textLength=" + context.selectedCode().length() +
+                    ", lineStart=" + context.lineStart() +
+                    ", lineEnd=" + context.lineEnd());
             final JaideRuntimeErrorInputSource source =
-                    event.getData(CommonDataKeys.PSI_FILE) == null
-                            ? JaideRuntimeErrorInputSource.CONSOLE_SELECTION
-                            : JaideRuntimeErrorInputSource.EDITOR_SELECTION;
+                    event.getData(CommonDataKeys.PSI_FILE) == null ?
+                            JaideRuntimeErrorInputSource.CONSOLE_SELECTION :
+                            JaideRuntimeErrorInputSource.EDITOR_SELECTION;
 
             return new JaideRuntimeErrorInput(
                     context.selectedCode(),

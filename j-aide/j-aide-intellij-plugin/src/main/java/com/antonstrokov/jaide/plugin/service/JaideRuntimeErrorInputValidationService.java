@@ -15,11 +15,11 @@ public class JaideRuntimeErrorInputValidationService {
 
             // Java compiler errors
             "^.*\\.java:\\d+:\\s+(?:error|warning):",
-            "^\\s*java:\\s+(?:cannot find symbol|cannot resolve symbol|incompatible types"
-                    + "|package\\s+.+\\s+does not exist|method does not override"
-                    + "|class, interface, enum, or record expected|illegal character"
-                    + "|illegal unicode escape|preview feature|source option"
-                    + "|target option|release version)",
+            "^\\s*java:\\s+(?:cannot find symbol|cannot resolve symbol|incompatible types" +
+                    "|package\\s+.+\\s+does not exist|method does not override" +
+                    "|class, interface, enum, or record expected|illegal character" +
+                    "|illegal unicode escape|preview feature|source option" +
+                    "|target option|release version)",
             "^\\s*cannot resolve symbol\\s+['\"].+['\"]\\s*$",
 
             // Maven errors
@@ -78,20 +78,20 @@ public class JaideRuntimeErrorInputValidationService {
 
         // Scan only the first 32 KB to avoid expensive validation on very large logs.
         final String textToCheck =
-                text.length() > JaideConstants.MAX_RUNTIME_ERROR_VALIDATION_TEXT_LENGTH
-                        ? text.substring(
+                text.length() > JaideConstants.MAX_RUNTIME_ERROR_VALIDATION_TEXT_LENGTH ?
+                        text.substring(
                         0,
                         JaideConstants.MAX_RUNTIME_ERROR_VALIDATION_TEXT_LENGTH
-                )
-                        : text;
+                ) :
+                        text;
 
-        return STRUCTURED_ERROR_PATTERN.matcher(textToCheck).find()
-                || looksLikeCannotFindSymbolError(textToCheck);
+        return STRUCTURED_ERROR_PATTERN.matcher(textToCheck).find() ||
+                looksLikeCannotFindSymbolError(textToCheck);
     }
 
     private boolean looksLikeCannotFindSymbolError(String text) {
-        return CANNOT_FIND_SYMBOL_PATTERN.matcher(text).find()
-                && SYMBOL_DETAILS_PATTERN.matcher(text).find()
-                && LOCATION_DETAILS_PATTERN.matcher(text).find();
+        return CANNOT_FIND_SYMBOL_PATTERN.matcher(text).find() &&
+                SYMBOL_DETAILS_PATTERN.matcher(text).find() &&
+                LOCATION_DETAILS_PATTERN.matcher(text).find();
     }
 }

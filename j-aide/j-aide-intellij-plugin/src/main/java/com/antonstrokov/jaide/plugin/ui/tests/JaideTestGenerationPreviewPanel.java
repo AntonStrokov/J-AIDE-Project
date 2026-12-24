@@ -90,8 +90,8 @@ public class JaideTestGenerationPreviewPanel extends JPanel {
     }
 
     private void addTextSection(String title, String value) {
-        if (value == null || value.isBlank()
-                || JaideUiLabels.NOT_PROVIDED.equalsIgnoreCase(value.trim())) {
+        if (value == null || value.isBlank() ||
+                JaideUiLabels.NOT_PROVIDED.equalsIgnoreCase(value.trim())) {
             return;
         }
 
@@ -199,9 +199,9 @@ public class JaideTestGenerationPreviewPanel extends JPanel {
     }
 
     private int calculateCodeContentHeight(String code) {
-        final int lineCount = code == null || code.isBlank()
-                ? JaidePreviewLayout.DEFAULT_LINE_COUNT
-                : code.split("\\R", -1).length;
+        final int lineCount = code == null || code.isBlank() ?
+                JaidePreviewLayout.DEFAULT_LINE_COUNT :
+                code.split("\\R", -1).length;
 
         final int lineHeight = EditorColorsManager.getInstance()
                 .getGlobalScheme()

@@ -24,9 +24,9 @@ public class JaideDiffViewerService {
             String improvedCode,
             String fileName
     ) {
-        log.info("Show improve diff started, fileName=" + fileName
-                + ", originalCodeLength=" + getLength(originalCode)
-                + ", improvedCodeLength=" + getLength(improvedCode));
+        log.info("Show improve diff started, fileName=" + fileName +
+                ", originalCodeLength=" + getLength(originalCode) +
+                ", improvedCodeLength=" + getLength(improvedCode));
 
         if (project == null) {
             log.warn("Show improve diff stopped: project is null");

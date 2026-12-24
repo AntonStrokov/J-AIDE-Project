@@ -35,9 +35,9 @@ public class JaideEditorContextExtractor {
 
         final String projectName = project == null ? null : project.getName();
 
-        final Module module = virtualFile == null || project == null
-                ? null
-                : ModuleUtilCore.findModuleForFile(virtualFile, project);
+        final Module module = virtualFile == null || project == null ?
+                null :
+                ModuleUtilCore.findModuleForFile(virtualFile, project);
 
         final String moduleName = module == null ? null : module.getName();
 

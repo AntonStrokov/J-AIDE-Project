@@ -37,13 +37,13 @@ public class JaideApplyImprovementService {
 
         final Document document = improvement.document();
 
-        log.info("Latest improvement loaded, fileName=" + improvement.fileName()
-                + ", projectName=" + improvement.projectName()
-                + ", moduleName=" + improvement.moduleName()
-                + ", originalCodeLength=" + getLength(improvement.originalCode())
-                + ", improvedCodeLength=" + getLength(improvement.improvedCode())
-                + ", selectionStart=" + improvement.selectionStart()
-                + ", selectionEnd=" + improvement.selectionEnd());
+        log.info("Latest improvement loaded, fileName=" + improvement.fileName() +
+                ", projectName=" + improvement.projectName() +
+                ", moduleName=" + improvement.moduleName() +
+                ", originalCodeLength=" + getLength(improvement.originalCode()) +
+                ", improvedCodeLength=" + getLength(improvement.improvedCode()) +
+                ", selectionStart=" + improvement.selectionStart() +
+                ", selectionEnd=" + improvement.selectionEnd());
 
         if (document == null) {
             log.warn("Apply stopped: original document is null");
@@ -52,9 +52,9 @@ public class JaideApplyImprovementService {
         }
 
         if (!isValidSelectionRange(document, improvement)) {
-            log.warn("Apply stopped: invalid selection range, documentLength=" + document.getTextLength()
-                    + ", selectionStart=" + improvement.selectionStart()
-                    + ", selectionEnd=" + improvement.selectionEnd());
+            log.warn("Apply stopped: invalid selection range, documentLength=" + document.getTextLength() +
+                    ", selectionStart=" + improvement.selectionStart() +
+                    ", selectionEnd=" + improvement.selectionEnd());
 
             notificationService.showWarning(
                     project,
@@ -104,9 +104,9 @@ public class JaideApplyImprovementService {
         final int selectionEnd = improvement.selectionEnd();
         final int documentLength = document.getTextLength();
 
-        return selectionStart >= 0
-                && selectionEnd >= selectionStart
-                && selectionEnd <= documentLength;
+        return selectionStart >= 0 &&
+                selectionEnd >= selectionStart &&
+                selectionEnd <= documentLength;
     }
 
     private boolean isOriginalCodeStillPresent(Document document, JaideLastImprovement improvement) {

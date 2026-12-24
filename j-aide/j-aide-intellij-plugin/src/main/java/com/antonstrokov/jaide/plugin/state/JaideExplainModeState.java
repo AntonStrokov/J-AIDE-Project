@@ -24,9 +24,9 @@ public final class JaideExplainModeState {
     }
 
     public static void setCurrentMode(JaideExplainMode mode) {
-        final JaideExplainMode modeToStore = mode == null
-                ? JaideExplainMode.SMART
-                : mode;
+        final JaideExplainMode modeToStore = mode == null ?
+                JaideExplainMode.SMART :
+                mode;
 
         PropertiesComponent.getInstance().setValue(EXPLAIN_MODE_KEY, modeToStore.name());
     }

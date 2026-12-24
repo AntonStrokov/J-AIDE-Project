@@ -44,12 +44,12 @@ public class JaideTestGenerationConsentService {
 
     private static boolean askUser(Project project) {
         final String message =
-                "Selected code, package/class names and method signature "
-                        + "(possibly outside selection), project/module/file names, "
-                        + "and line numbers go to "
-                        + JaideConstants.BACKEND_BASE_URL
-                        + " and its configured AI provider. Plugin/IDE versions go to "
-                        + "the backend. Approval is saved for this project.";
+                "Selected code, package/class names and method signature " +
+                        "(possibly outside selection), project/module/file names, " +
+                        "and line numbers go to " +
+                        JaideConstants.BACKEND_BASE_URL +
+                        " and its configured AI provider. Plugin/IDE versions go to " +
+                        "the backend. Approval is saved for this project.";
 
         return MessageDialogBuilder
                 .yesNo("Generate Tests: Data Sharing", message)

@@ -38,10 +38,10 @@ public class ExplainSelectedCodeAction extends JaideSelectedCodeAction {
             return;
         }
 
-        log.info("Explain context extracted, fileName=" + context.fileName()
-                + ", selectedCodeLength=" + context.selectedCode().length()
-                + ", lineStart=" + context.lineStart()
-                + ", lineEnd=" + context.lineEnd());
+        log.info("Explain context extracted, fileName=" + context.fileName() +
+                ", selectedCodeLength=" + context.selectedCode().length() +
+                ", lineStart=" + context.lineStart() +
+                ", lineEnd=" + context.lineEnd());
 
         new Task.Backgroundable(e.getProject(), JaideConstants.EXPLAIN_TASK_TITLE, false) {
             @Override

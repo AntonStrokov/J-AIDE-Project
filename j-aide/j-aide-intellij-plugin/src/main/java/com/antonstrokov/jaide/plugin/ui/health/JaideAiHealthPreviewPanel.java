@@ -120,10 +120,10 @@ public final class JaideAiHealthPreviewPanel extends JPanel {
     }
 
     private boolean isFullyReady(JaideHealthResponse response) {
-        return response != null
-                && response.backendStatus() == JaideHealthStatus.READY
-                && response.providerStatus() == JaideHealthStatus.READY
-                && response.modelStatus() == JaideHealthStatus.READY;
+        return response != null &&
+                response.backendStatus() == JaideHealthStatus.READY &&
+                response.providerStatus() == JaideHealthStatus.READY &&
+                response.modelStatus() == JaideHealthStatus.READY;
     }
 
     private void addRetryButton(Runnable retryAction) {
@@ -151,8 +151,8 @@ public final class JaideAiHealthPreviewPanel extends JPanel {
         final JBLabel label = new JBLabel(title.toUpperCase());
         label.setFont(label.getFont().deriveFont(
                 Font.BOLD,
-                label.getFont().getSize()
-                        + JaidePreviewLayout.TITLE_FONT_SIZE_DELTA
+                label.getFont().getSize() +
+                        JaidePreviewLayout.TITLE_FONT_SIZE_DELTA
         ));
         label.setForeground(JaideUiColors.PREVIEW_TITLE_FOREGROUND);
         label.setAlignmentX(LEFT_ALIGNMENT);
@@ -208,8 +208,8 @@ public final class JaideAiHealthPreviewPanel extends JPanel {
         final JBLabel titleLabel = new JBLabel(title.toUpperCase());
         titleLabel.setFont(titleLabel.getFont().deriveFont(
                 Font.BOLD,
-                titleLabel.getFont().getSize()
-                        + JaidePreviewLayout.SECTION_TITLE_FONT_SIZE_DELTA
+                titleLabel.getFont().getSize() +
+                        JaidePreviewLayout.SECTION_TITLE_FONT_SIZE_DELTA
         ));
         titleLabel.setForeground(
                 JaideUiColors.PREVIEW_SECTION_TITLE_FOREGROUND
