@@ -12,7 +12,6 @@ import com.antonstrokov.j_aide.core.dto.tests.AiTestGenerationResult;
 import com.antonstrokov.j_aide.core.dto.tests.StructuredTestGenerationResponse;
 import com.antonstrokov.j_aide.core.util.JsonResponseNormalizer;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import dev.langchain4j.model.input.PromptTemplate;
 import dev.langchain4j.model.ollama.OllamaChatModel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,7 +19,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 import static com.antonstrokov.j_aide.core.util.Constants.BLANK_FIELD_MESSAGE;
 import static com.antonstrokov.j_aide.core.util.Constants.DEFAULT_RISK_HINT;
@@ -28,25 +26,19 @@ import static com.antonstrokov.j_aide.core.util.Constants.ERROR_FALLBACK_CAUSE;
 import static com.antonstrokov.j_aide.core.util.Constants.ERROR_FALLBACK_FIX;
 import static com.antonstrokov.j_aide.core.util.Constants.ERROR_FALLBACK_RISK;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_CHANGES;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_CODE;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_COMPLEXITY;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_CONFIDENCE;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_COVERED_SCENARIOS;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_DETAILS;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_ERROR_TEXT;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_FILE_NAME;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_IDE_VERSION;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_IMPROVED_CODE;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_INPUT_TYPE;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_LANGUAGE;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_LIKELY_CAUSE;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_LINE_END;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_LINE_START;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_MODULE_NAME;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_PLUGIN_VERSION;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_PROJECT_NAME;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_RISK_HINT;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_STRUCTURAL_CONTEXT;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_SUGGESTED_FIXES;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_SUMMARY;
 import static com.antonstrokov.j_aide.core.util.Constants.FIELD_TEST_CODE;
@@ -56,9 +48,7 @@ import static com.antonstrokov.j_aide.core.util.Constants.IMPROVE_FALLBACK_RISK;
 import static com.antonstrokov.j_aide.core.util.Constants.JAVA_LANGUAGE;
 import static com.antonstrokov.j_aide.core.util.Constants.LOW_CONFIDENCE;
 import static com.antonstrokov.j_aide.core.util.Constants.MISSING_AI_FIELD_MESSAGE;
-import static com.antonstrokov.j_aide.core.util.Constants.NOT_PROVIDED;
 import static com.antonstrokov.j_aide.core.util.Constants.RAW_RESPONSE_HINT;
-import static com.antonstrokov.j_aide.core.util.Constants.RETRY_PROMPT_TEMPLATE;
 import static com.antonstrokov.j_aide.core.util.Constants.SMART_MODE;
 import static com.antonstrokov.j_aide.core.util.Constants.TEST_FALLBACK_RISK;
 import static com.antonstrokov.j_aide.core.util.Constants.UNKNOWN_VALUE;
@@ -158,10 +148,6 @@ public class AiService {
         validateStructuredErrorExplanationResponse(structured);
 
         return structured;
-    }
-
-    private String buildRetryPrompt(String prompt) {
-        return RETRY_PROMPT_TEMPLATE.formatted(prompt);
     }
 
     private AiExplainResult buildFallbackResult(String rawResponse, String effectiveMode, String effectiveLanguage) {
@@ -270,7 +256,7 @@ public class AiService {
         final SupportedLanguage resolvedLanguage = resolveLanguage(language);
         final String effectiveLanguage = resolvedLanguage.name().toLowerCase(Locale.ROOT);
 
-        final String prompt = buildPrompt(
+        final String prompt = AiPromptBuilder.buildPrompt(
                 effectiveMode,
                 code,
                 effectiveLanguage,
@@ -322,7 +308,7 @@ public class AiService {
         final SupportedLanguage resolvedLanguage = resolveLanguage(language);
         final String effectiveLanguage = resolvedLanguage.name().toLowerCase(Locale.ROOT);
 
-        final String prompt = buildImprovePrompt(
+        final String prompt = AiPromptBuilder.buildImprovePrompt(
                 code,
                 effectiveLanguage,
                 fileName,
@@ -376,7 +362,7 @@ public class AiService {
         final SupportedLanguage resolvedLanguage = resolveLanguage(language);
         final String effectiveLanguage = resolvedLanguage.name().toLowerCase(Locale.ROOT);
 
-        final String prompt = buildTestGenerationPrompt(
+        final String prompt = AiPromptBuilder.buildTestGenerationPrompt(
                 code,
                 structuralContext,
                 effectiveLanguage,
@@ -425,7 +411,7 @@ public class AiService {
         final SupportedLanguage resolvedLanguage = resolveLanguage(language);
         final String effectiveLanguage = resolvedLanguage.name().toLowerCase(Locale.ROOT);
 
-        final String prompt = buildErrorExplainPrompt(
+        final String prompt = AiPromptBuilder.buildErrorExplainPrompt(
                 errorText,
                 effectiveLanguage,
                 fileName,
@@ -559,106 +545,6 @@ public class AiService {
         return JsonResponseNormalizer.normalizeJsonCandidate(response);
     }
 
-    private String buildPrompt(
-            String effectiveMode,
-            String code,
-            String effectiveLanguage,
-            String fileName,
-            Integer lineStart,
-            Integer lineEnd,
-            String projectName,
-            String moduleName
-    ) {
-        final PromptTemplate template = AiPromptTemplates.resolveTemplate(effectiveMode);
-
-        return template.apply(Map.of(
-                FIELD_CODE, code,
-                FIELD_LANGUAGE, effectiveLanguage,
-                FIELD_FILE_NAME, safeText(fileName),
-                FIELD_LINE_START, safeNumber(lineStart),
-                FIELD_LINE_END, safeNumber(lineEnd),
-                FIELD_PROJECT_NAME, safeText(projectName),
-                FIELD_MODULE_NAME, safeText(moduleName)
-        )).text();
-    }
-
-    private String buildImprovePrompt(
-            String code,
-            String effectiveLanguage,
-            String fileName,
-            Integer lineStart,
-            Integer lineEnd,
-            String projectName,
-            String moduleName
-    ) {
-        final PromptTemplate template = AiPromptTemplates.resolveImproveTemplate();
-
-        return template.apply(Map.of(
-                FIELD_CODE, code,
-                FIELD_LANGUAGE, effectiveLanguage,
-                FIELD_FILE_NAME, safeText(fileName),
-                FIELD_LINE_START, safeNumber(lineStart),
-                FIELD_LINE_END, safeNumber(lineEnd),
-                FIELD_PROJECT_NAME, safeText(projectName),
-                FIELD_MODULE_NAME, safeText(moduleName)
-        )).text();
-    }
-
-    private String buildTestGenerationPrompt(
-            String code,
-            String structuralContext,
-            String effectiveLanguage,
-            String fileName,
-            Integer lineStart,
-            Integer lineEnd,
-            String projectName,
-            String moduleName
-    ) {
-        final PromptTemplate template =
-                AiPromptTemplates.resolveTestGenerationTemplate(effectiveLanguage);
-
-        return template.apply(Map.of(
-                FIELD_CODE, code,
-                FIELD_STRUCTURAL_CONTEXT, safeText(structuralContext),
-                FIELD_LANGUAGE, effectiveLanguage,
-                FIELD_FILE_NAME, safeText(fileName),
-                FIELD_LINE_START, safeNumber(lineStart),
-                FIELD_LINE_END, safeNumber(lineEnd),
-                FIELD_PROJECT_NAME, safeText(projectName),
-                FIELD_MODULE_NAME, safeText(moduleName)
-        )).text();
-    }
-
-    private String buildErrorExplainPrompt(
-            String errorText,
-            String effectiveLanguage,
-            String fileName,
-            Integer lineStart,
-            Integer lineEnd,
-            String projectName,
-            String moduleName
-    ) {
-        final PromptTemplate template = AiPromptTemplates.resolveErrorExplainTemplate();
-
-        return template.apply(Map.of(
-                FIELD_ERROR_TEXT, errorText,
-                FIELD_LANGUAGE, effectiveLanguage,
-                FIELD_FILE_NAME, safeText(fileName),
-                FIELD_LINE_START, safeNumber(lineStart),
-                FIELD_LINE_END, safeNumber(lineEnd),
-                FIELD_PROJECT_NAME, safeText(projectName),
-                FIELD_MODULE_NAME, safeText(moduleName)
-        )).text();
-    }
-
-    private String safeText(String value) {
-        return value == null ? NOT_PROVIDED : value;
-    }
-
-    private String safeNumber(Integer value) {
-        return value == null ? NOT_PROVIDED : value.toString();
-    }
-
     private AiExplainResult parseWithRetry(
             String response,
             String prompt,
@@ -681,7 +567,7 @@ public class AiService {
             String retryResponse = null;
 
             try {
-                final String retryPrompt = buildRetryPrompt(prompt);
+                final String retryPrompt = AiPromptBuilder.buildRetryPrompt(prompt);
 
                 retryResponse = askModel(retryPrompt);
 
@@ -726,7 +612,7 @@ public class AiService {
             String retryResponse = null;
 
             try {
-                final String retryPrompt = buildRetryPrompt(prompt);
+                final String retryPrompt = AiPromptBuilder.buildRetryPrompt(prompt);
 
                 retryResponse = askModel(retryPrompt);
 
@@ -775,7 +661,7 @@ public class AiService {
             String retryResponse = null;
 
             try {
-                final String retryPrompt = buildRetryPrompt(prompt);
+                final String retryPrompt = AiPromptBuilder.buildRetryPrompt(prompt);
 
                 retryResponse = askModel(retryPrompt);
 
@@ -825,7 +711,7 @@ public class AiService {
             String retryResponse = null;
 
             try {
-                final String retryPrompt = buildRetryPrompt(prompt);
+                final String retryPrompt = AiPromptBuilder.buildRetryPrompt(prompt);
 
                 retryResponse = askModel(retryPrompt);
 
