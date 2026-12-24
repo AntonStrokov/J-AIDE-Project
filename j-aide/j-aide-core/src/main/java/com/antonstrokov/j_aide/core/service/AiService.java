@@ -21,10 +21,52 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import static com.antonstrokov.j_aide.core.util.Constants.BLANK_FIELD_MESSAGE;
+import static com.antonstrokov.j_aide.core.util.Constants.DEFAULT_RISK_HINT;
+import static com.antonstrokov.j_aide.core.util.Constants.ERROR_FALLBACK_CAUSE;
+import static com.antonstrokov.j_aide.core.util.Constants.ERROR_FALLBACK_FIX;
+import static com.antonstrokov.j_aide.core.util.Constants.ERROR_FALLBACK_RISK;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_CHANGES;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_CODE;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_COMPLEXITY;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_CONFIDENCE;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_COVERED_SCENARIOS;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_DETAILS;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_ERROR_TEXT;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_FILE_NAME;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_IDE_VERSION;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_IMPROVED_CODE;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_INPUT_TYPE;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_LANGUAGE;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_LIKELY_CAUSE;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_LINE_END;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_LINE_START;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_MODULE_NAME;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_PLUGIN_VERSION;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_PROJECT_NAME;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_RISK_HINT;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_STRUCTURAL_CONTEXT;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_SUGGESTED_FIXES;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_SUMMARY;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_TEST_CODE;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_TEST_FRAMEWORK;
+import static com.antonstrokov.j_aide.core.util.Constants.FIELD_WHERE_TO_LOOK;
+import static com.antonstrokov.j_aide.core.util.Constants.IMPROVE_FALLBACK_RISK;
+import static com.antonstrokov.j_aide.core.util.Constants.JAVA_LANGUAGE;
+import static com.antonstrokov.j_aide.core.util.Constants.LOW_CONFIDENCE;
+import static com.antonstrokov.j_aide.core.util.Constants.MISSING_AI_FIELD_MESSAGE;
+import static com.antonstrokov.j_aide.core.util.Constants.NOT_PROVIDED;
+import static com.antonstrokov.j_aide.core.util.Constants.RAW_RESPONSE_HINT;
+import static com.antonstrokov.j_aide.core.util.Constants.RETRY_PROMPT_TEMPLATE;
+import static com.antonstrokov.j_aide.core.util.Constants.SMART_MODE;
+import static com.antonstrokov.j_aide.core.util.Constants.TEST_FALLBACK_RISK;
+import static com.antonstrokov.j_aide.core.util.Constants.UNKNOWN_VALUE;
+import static com.antonstrokov.j_aide.core.util.Constants.UNSTRUCTURED_RESPONSE_SUMMARY;
+
 @Service
 public class AiService {
 
-    private static final Logger log = LoggerFactory.getLogger(AiService.class);
+    private static final Logger LOG = LoggerFactory.getLogger(AiService.class);
     private final OllamaChatModel model;
     private final AiProperties aiProperties;
     private final ObjectMapper objectMapper;
@@ -36,47 +78,47 @@ public class AiService {
     }
 
     private void validateStructuredResponse(StructuredExplainResponse structured) {
-        validateRequiredAiField(structured.getSummary(), "summary");
-        validateRequiredAiField(structured.getDetails(), "details");
-        validateRequiredAiField(structured.getComplexity(), "complexity");
-        validateRequiredAiField(structured.getInputType(), "inputType");
+        validateRequiredAiField(structured.getSummary(), FIELD_SUMMARY);
+        validateRequiredAiField(structured.getDetails(), FIELD_DETAILS);
+        validateRequiredAiField(structured.getComplexity(), FIELD_COMPLEXITY);
+        validateRequiredAiField(structured.getInputType(), FIELD_INPUT_TYPE);
     }
 
     private void validateStructuredImproveResponse(StructuredImproveResponse structured) {
-        validateRequiredAiField(structured.getSummary(), "summary");
-        validateRequiredAiField(structured.getImprovedCode(), "improvedCode");
-        validateRequiredAiField(structured.getRiskHint(), "riskHint");
-        validateRequiredAiField(structured.getConfidence(), "confidence");
+        validateRequiredAiField(structured.getSummary(), FIELD_SUMMARY);
+        validateRequiredAiField(structured.getImprovedCode(), FIELD_IMPROVED_CODE);
+        validateRequiredAiField(structured.getRiskHint(), FIELD_RISK_HINT);
+        validateRequiredAiField(structured.getConfidence(), FIELD_CONFIDENCE);
 
         if (structured.getChanges() == null) {
-            throw new RuntimeException("Invalid AI JSON structure: changes is missing");
+            throw new RuntimeException(MISSING_AI_FIELD_MESSAGE.formatted(FIELD_CHANGES));
         }
     }
 
     private void validateStructuredTestGenerationResponse(StructuredTestGenerationResponse structured) {
-        validateRequiredAiField(structured.getSummary(), "summary");
-        validateRequiredAiField(structured.getTestCode(), "testCode");
-        validateRequiredAiField(structured.getTestFramework(), "testFramework");
-        validateRequiredAiField(structured.getConfidence(), "confidence");
+        validateRequiredAiField(structured.getSummary(), FIELD_SUMMARY);
+        validateRequiredAiField(structured.getTestCode(), FIELD_TEST_CODE);
+        validateRequiredAiField(structured.getTestFramework(), FIELD_TEST_FRAMEWORK);
+        validateRequiredAiField(structured.getConfidence(), FIELD_CONFIDENCE);
 
         if (structured.getRiskHint() == null || structured.getRiskHint().isBlank()) {
-            structured.setRiskHint("Явных рисков не обнаружено");
+            structured.setRiskHint(DEFAULT_RISK_HINT);
         }
 
         if (structured.getCoveredScenarios() == null) {
-            throw new RuntimeException("Invalid AI JSON structure: coveredScenarios is missing");
+            throw new RuntimeException(MISSING_AI_FIELD_MESSAGE.formatted(FIELD_COVERED_SCENARIOS));
         }
     }
 
     private void validateStructuredErrorExplanationResponse(StructuredErrorExplanationResponse structured) {
-        validateRequiredAiField(structured.getSummary(), "summary");
-        validateRequiredAiField(structured.getLikelyCause(), "likelyCause");
-        validateRequiredAiField(structured.getWhereToLook(), "whereToLook");
-        validateRequiredAiField(structured.getRiskHint(), "riskHint");
-        validateRequiredAiField(structured.getConfidence(), "confidence");
+        validateRequiredAiField(structured.getSummary(), FIELD_SUMMARY);
+        validateRequiredAiField(structured.getLikelyCause(), FIELD_LIKELY_CAUSE);
+        validateRequiredAiField(structured.getWhereToLook(), FIELD_WHERE_TO_LOOK);
+        validateRequiredAiField(structured.getRiskHint(), FIELD_RISK_HINT);
+        validateRequiredAiField(structured.getConfidence(), FIELD_CONFIDENCE);
 
         if (structured.getSuggestedFixes() == null) {
-            throw new RuntimeException("Invalid AI JSON structure: suggestedFixes is missing");
+            throw new RuntimeException(MISSING_AI_FIELD_MESSAGE.formatted(FIELD_SUGGESTED_FIXES));
         }
     }
 
@@ -133,18 +175,15 @@ public class AiService {
     }
 
     private String buildRetryPrompt(String prompt) {
-        return prompt + "\n\n" +
-                "Твой предыдущий ответ был невалидным.\n" +
-                "Исправь его и верни только корректный JSON строго по указанной структуре.\n" +
-                "Без markdown, без ``` и без пояснений.";
+        return RETRY_PROMPT_TEMPLATE.formatted(prompt);
     }
 
     private AiExplainResult buildFallbackResult(String rawResponse, String effectiveMode, String effectiveLanguage) {
         final StructuredExplainResponse fallback = new StructuredExplainResponse();
-        fallback.setSummary("Не удалось структурировать ответ AI");
+        fallback.setSummary(UNSTRUCTURED_RESPONSE_SUMMARY);
         fallback.setDetails(rawResponse);
-        fallback.setComplexity("unknown");
-        fallback.setSuggestion("Проверь сырой ответ модели в rawJson");
+        fallback.setComplexity(UNKNOWN_VALUE);
+        fallback.setSuggestion(RAW_RESPONSE_HINT);
 
         return new AiExplainResult(fallback, rawResponse, effectiveMode, effectiveLanguage, false);
     }
@@ -152,11 +191,11 @@ public class AiService {
     private AiImproveResult buildImproveFallbackResult(String rawResponse, String effectiveMode,
                                                        String effectiveLanguage) {
         final StructuredImproveResponse fallback = new StructuredImproveResponse();
-        fallback.setSummary("Не удалось структурировать ответ AI");
+        fallback.setSummary(UNSTRUCTURED_RESPONSE_SUMMARY);
         fallback.setImprovedCode("");
-        fallback.setChanges(List.of("Проверь сырой ответ модели в rawJson"));
-        fallback.setRiskHint("Улучшенный код не был применён, потому что ответ AI не удалось распарсить");
-        fallback.setConfidence("low");
+        fallback.setChanges(List.of(RAW_RESPONSE_HINT));
+        fallback.setRiskHint(IMPROVE_FALLBACK_RISK);
+        fallback.setConfidence(LOW_CONFIDENCE);
 
         return new AiImproveResult(fallback, rawResponse, effectiveMode, effectiveLanguage, false);
     }
@@ -167,12 +206,12 @@ public class AiService {
             String effectiveLanguage
     ) {
         final StructuredTestGenerationResponse fallback = new StructuredTestGenerationResponse();
-        fallback.setSummary("Не удалось структурировать ответ AI");
+        fallback.setSummary(UNSTRUCTURED_RESPONSE_SUMMARY);
         fallback.setTestCode("");
-        fallback.setTestFramework("unknown");
-        fallback.setCoveredScenarios(List.of("Проверь сырой ответ модели в rawJson"));
-        fallback.setRiskHint("Тестовый код не был сгенерирован надёжно, потому что ответ AI не удалось распарсить");
-        fallback.setConfidence("low");
+        fallback.setTestFramework(UNKNOWN_VALUE);
+        fallback.setCoveredScenarios(List.of(RAW_RESPONSE_HINT));
+        fallback.setRiskHint(TEST_FALLBACK_RISK);
+        fallback.setConfidence(LOW_CONFIDENCE);
 
         return new AiTestGenerationResult(fallback, rawResponse, effectiveMode, effectiveLanguage, false);
     }
@@ -180,13 +219,12 @@ public class AiService {
     private AiErrorExplainResult buildErrorExplainFallbackResult(String rawResponse, String effectiveMode,
                                                                  String effectiveLanguage) {
         final StructuredErrorExplanationResponse fallback = new StructuredErrorExplanationResponse();
-        fallback.setSummary("Не удалось структурировать ответ AI");
-        fallback.setLikelyCause("Ответ AI не удалось распарсить в ожидаемую JSON-структуру");
-        fallback.setWhereToLook("Проверь сырой ответ модели в rawJson");
-        fallback.setSuggestedFixes(List.of("Повтори запрос или уточни текст ошибки"));
-        fallback.setRiskHint("Ошибка не была проанализирована надёжно, потому что ответ AI не удалось " +
-                "структурировать");
-        fallback.setConfidence("low");
+        fallback.setSummary(UNSTRUCTURED_RESPONSE_SUMMARY);
+        fallback.setLikelyCause(ERROR_FALLBACK_CAUSE);
+        fallback.setWhereToLook(RAW_RESPONSE_HINT);
+        fallback.setSuggestedFixes(List.of(ERROR_FALLBACK_FIX));
+        fallback.setRiskHint(ERROR_FALLBACK_RISK);
+        fallback.setConfidence(LOW_CONFIDENCE);
 
         return new AiErrorExplainResult(fallback, rawResponse, effectiveMode, effectiveLanguage, false);
     }
@@ -390,11 +428,11 @@ public class AiService {
     ) {
         validateErrorText(errorText);
         validateLineRange(lineStart, lineEnd);
-        validateOptionalTextField(fileName, "fileName");
-        validateOptionalTextField(projectName, "projectName");
-        validateOptionalTextField(moduleName, "moduleName");
-        validateOptionalTextField(pluginVersion, "pluginVersion");
-        validateOptionalTextField(ideVersion, "ideVersion");
+        validateOptionalTextField(fileName, FIELD_FILE_NAME);
+        validateOptionalTextField(projectName, FIELD_PROJECT_NAME);
+        validateOptionalTextField(moduleName, FIELD_MODULE_NAME);
+        validateOptionalTextField(pluginVersion, FIELD_PLUGIN_VERSION);
+        validateOptionalTextField(ideVersion, FIELD_IDE_VERSION);
 
         final String effectiveMode = resolveMode(mode);
 
@@ -430,7 +468,7 @@ public class AiService {
         }
 
         return switch (language.toLowerCase(Locale.ROOT)) {
-            case "java" -> SupportedLanguage.JAVA;
+            case JAVA_LANGUAGE -> SupportedLanguage.JAVA;
             case "kotlin" -> SupportedLanguage.KOTLIN;
             case "sql" -> SupportedLanguage.SQL;
             case "xml" -> SupportedLanguage.XML;
@@ -441,7 +479,7 @@ public class AiService {
 
     private void validateOptionalTextField(String value, String fieldName) {
         if (value != null && value.isBlank()) {
-            throw new IllegalArgumentException(fieldName + " must not be blank");
+            throw new IllegalArgumentException(BLANK_FIELD_MESSAGE.formatted(fieldName));
         }
     }
 
@@ -466,7 +504,7 @@ public class AiService {
 
         final int maxCodeLength = aiProperties.limits().codeMaxLength();
 
-        log.info("Configured maxCodeLength={}", maxCodeLength);
+        LOG.info("Configured maxCodeLength={}", maxCodeLength);
 
         if (code.length() > maxCodeLength) {
             throw new IllegalArgumentException("Code is too long");
@@ -480,7 +518,7 @@ public class AiService {
 
         final int maxErrorLength = aiProperties.limits().errorMaxLength();
 
-        log.info("Configured maxErrorTextLength={}", maxErrorLength);
+        LOG.info("Configured maxErrorTextLength={}", maxErrorLength);
 
         if (errorText.length() > maxErrorLength) {
             throw new IllegalArgumentException("Error text is too long");
@@ -495,7 +533,7 @@ public class AiService {
         final int maxStructuralContextLength =
                 aiProperties.limits().structuralContextMaxLength();
 
-        log.info(
+        LOG.info(
                 "Configured maxStructuralContextLength={}",
                 maxStructuralContextLength
         );
@@ -517,16 +555,16 @@ public class AiService {
     ) {
         validateCode(code);
         validateLineRange(lineStart, lineEnd);
-        validateOptionalTextField(fileName, "fileName");
-        validateOptionalTextField(projectName, "projectName");
-        validateOptionalTextField(moduleName, "moduleName");
-        validateOptionalTextField(pluginVersion, "pluginVersion");
-        validateOptionalTextField(ideVersion, "ideVersion");
+        validateOptionalTextField(fileName, FIELD_FILE_NAME);
+        validateOptionalTextField(projectName, FIELD_PROJECT_NAME);
+        validateOptionalTextField(moduleName, FIELD_MODULE_NAME);
+        validateOptionalTextField(pluginVersion, FIELD_PLUGIN_VERSION);
+        validateOptionalTextField(ideVersion, FIELD_IDE_VERSION);
     }
 
     private void validateRequiredAiField(String value, String fieldName) {
         if (value == null || value.isBlank()) {
-            throw new RuntimeException("Invalid AI JSON structure: " + fieldName + " is missing");
+            throw new RuntimeException(MISSING_AI_FIELD_MESSAGE.formatted(fieldName));
         }
     }
 
@@ -548,13 +586,13 @@ public class AiService {
         final PromptTemplate template = AiPromptTemplates.resolveTemplate(effectiveMode);
 
         return template.apply(Map.of(
-                "code", code,
-                "language", effectiveLanguage,
-                "fileName", safeText(fileName),
-                "lineStart", safeNumber(lineStart),
-                "lineEnd", safeNumber(lineEnd),
-                "projectName", safeText(projectName),
-                "moduleName", safeText(moduleName)
+                FIELD_CODE, code,
+                FIELD_LANGUAGE, effectiveLanguage,
+                FIELD_FILE_NAME, safeText(fileName),
+                FIELD_LINE_START, safeNumber(lineStart),
+                FIELD_LINE_END, safeNumber(lineEnd),
+                FIELD_PROJECT_NAME, safeText(projectName),
+                FIELD_MODULE_NAME, safeText(moduleName)
         )).text();
     }
 
@@ -570,13 +608,13 @@ public class AiService {
         final PromptTemplate template = AiPromptTemplates.resolveImproveTemplate();
 
         return template.apply(Map.of(
-                "code", code,
-                "language", effectiveLanguage,
-                "fileName", safeText(fileName),
-                "lineStart", safeNumber(lineStart),
-                "lineEnd", safeNumber(lineEnd),
-                "projectName", safeText(projectName),
-                "moduleName", safeText(moduleName)
+                FIELD_CODE, code,
+                FIELD_LANGUAGE, effectiveLanguage,
+                FIELD_FILE_NAME, safeText(fileName),
+                FIELD_LINE_START, safeNumber(lineStart),
+                FIELD_LINE_END, safeNumber(lineEnd),
+                FIELD_PROJECT_NAME, safeText(projectName),
+                FIELD_MODULE_NAME, safeText(moduleName)
         )).text();
     }
 
@@ -594,14 +632,14 @@ public class AiService {
                 AiPromptTemplates.resolveTestGenerationTemplate(effectiveLanguage);
 
         return template.apply(Map.of(
-                "code", code,
-                "structuralContext", safeText(structuralContext),
-                "language", effectiveLanguage,
-                "fileName", safeText(fileName),
-                "lineStart", safeNumber(lineStart),
-                "lineEnd", safeNumber(lineEnd),
-                "projectName", safeText(projectName),
-                "moduleName", safeText(moduleName)
+                FIELD_CODE, code,
+                FIELD_STRUCTURAL_CONTEXT, safeText(structuralContext),
+                FIELD_LANGUAGE, effectiveLanguage,
+                FIELD_FILE_NAME, safeText(fileName),
+                FIELD_LINE_START, safeNumber(lineStart),
+                FIELD_LINE_END, safeNumber(lineEnd),
+                FIELD_PROJECT_NAME, safeText(projectName),
+                FIELD_MODULE_NAME, safeText(moduleName)
         )).text();
     }
 
@@ -617,22 +655,22 @@ public class AiService {
         final PromptTemplate template = AiPromptTemplates.resolveErrorExplainTemplate();
 
         return template.apply(Map.of(
-                "errorText", errorText,
-                "language", effectiveLanguage,
-                "fileName", safeText(fileName),
-                "lineStart", safeNumber(lineStart),
-                "lineEnd", safeNumber(lineEnd),
-                "projectName", safeText(projectName),
-                "moduleName", safeText(moduleName)
+                FIELD_ERROR_TEXT, errorText,
+                FIELD_LANGUAGE, effectiveLanguage,
+                FIELD_FILE_NAME, safeText(fileName),
+                FIELD_LINE_START, safeNumber(lineStart),
+                FIELD_LINE_END, safeNumber(lineEnd),
+                FIELD_PROJECT_NAME, safeText(projectName),
+                FIELD_MODULE_NAME, safeText(moduleName)
         )).text();
     }
 
     private String safeText(String value) {
-        return value == null ? "not provided" : value;
+        return value == null ? NOT_PROVIDED : value;
     }
 
     private String safeNumber(Integer value) {
-        return value == null ? "not provided" : value.toString();
+        return value == null ? NOT_PROVIDED : value.toString();
     }
 
     private AiExplainResult parseWithRetry(
@@ -647,12 +685,12 @@ public class AiService {
 
         } catch (Exception e) {
             if (!shouldRetry) {
-                log.warn("AI response parsing failed, returning fallback without retry", e);
+                LOG.warn("AI response parsing failed, returning fallback without retry", e);
 
                 return buildFallbackResult(response, effectiveMode, effectiveLanguage);
             }
 
-            log.warn("First AI response parsing failed, retrying once", e);
+            LOG.warn("First AI response parsing failed, retrying once", e);
 
             String retryResponse = null;
 
@@ -664,12 +702,12 @@ public class AiService {
                 final AiExplainResult retryResult = tryParseResponse(retryResponse, effectiveMode, effectiveLanguage);
                 retryResult.setRetried(true);
 
-                log.info("Retry succeeded and returned valid structured response");
+                LOG.info("Retry succeeded and returned valid structured response");
 
                 return retryResult;
 
             } catch (Exception retryException) {
-                log.warn("Retry also failed, returning fallback", retryException);
+                LOG.warn("Retry also failed, returning fallback", retryException);
 
                 return buildFallbackResult(
                         retryResponse != null ? retryResponse : response,
@@ -692,12 +730,12 @@ public class AiService {
 
         } catch (Exception e) {
             if (!shouldRetry) {
-                log.warn("AI improve response parsing failed, returning fallback without retry", e);
+                LOG.warn("AI improve response parsing failed, returning fallback without retry", e);
 
                 return buildImproveFallbackResult(response, effectiveMode, effectiveLanguage);
             }
 
-            log.warn("First AI improve response parsing failed, retrying once", e);
+            LOG.warn("First AI improve response parsing failed, retrying once", e);
 
             String retryResponse = null;
 
@@ -713,12 +751,12 @@ public class AiService {
                 );
                 retryResult.setRetried(true);
 
-                log.info("Retry succeeded and returned valid structured improve response");
+                LOG.info("Retry succeeded and returned valid structured improve response");
 
                 return retryResult;
 
             } catch (Exception retryException) {
-                log.warn("Improve retry also failed, returning fallback", retryException);
+                LOG.warn("Improve retry also failed, returning fallback", retryException);
 
                 return buildImproveFallbackResult(
                         retryResponse != null ? retryResponse : response,
@@ -741,12 +779,12 @@ public class AiService {
 
         } catch (Exception e) {
             if (!shouldRetry) {
-                log.warn("AI test generation response parsing failed, returning fallback without retry", e);
+                LOG.warn("AI test generation response parsing failed, returning fallback without retry", e);
 
                 return buildTestGenerationFallbackResult(response, effectiveMode, effectiveLanguage);
             }
 
-            log.warn("First AI test generation response parsing failed, retrying once", e);
+            LOG.warn("First AI test generation response parsing failed, retrying once", e);
 
             String retryResponse = null;
 
@@ -762,12 +800,12 @@ public class AiService {
                 );
                 retryResult.setRetried(true);
 
-                log.info("Retry succeeded and returned valid structured test generation response");
+                LOG.info("Retry succeeded and returned valid structured test generation response");
 
                 return retryResult;
 
             } catch (Exception retryException) {
-                log.warn("Test generation retry also failed, returning fallback", retryException);
+                LOG.warn("Test generation retry also failed, returning fallback", retryException);
 
                 return buildTestGenerationFallbackResult(
                         retryResponse != null ? retryResponse : response,
@@ -791,12 +829,12 @@ public class AiService {
 
         } catch (Exception e) {
             if (!shouldRetry) {
-                log.warn("AI error explanation response parsing failed, returning fallback without retry", e);
+                LOG.warn("AI error explanation response parsing failed, returning fallback without retry", e);
 
                 return buildErrorExplainFallbackResult(response, effectiveMode, effectiveLanguage);
             }
 
-            log.warn("First AI error explanation response parsing failed, retrying once", e);
+            LOG.warn("First AI error explanation response parsing failed, retrying once", e);
 
             String retryResponse = null;
 
@@ -812,12 +850,12 @@ public class AiService {
                 );
                 retryResult.setRetried(true);
 
-                log.info("Retry succeeded and returned valid structured error explanation response");
+                LOG.info("Retry succeeded and returned valid structured error explanation response");
 
                 return retryResult;
 
             } catch (Exception retryException) {
-                log.warn("Error explanation retry also failed, returning fallback", retryException);
+                LOG.warn("Error explanation retry also failed, returning fallback", retryException);
 
                 return buildErrorExplainFallbackResult(
                         retryResponse != null ? retryResponse : response,
@@ -829,10 +867,10 @@ public class AiService {
     }
 
     private String resolveMode(String mode) {
-        return (mode == null || mode.isBlank()) ? "SMART" : mode.toUpperCase();
+        return (mode == null || mode.isBlank()) ? SMART_MODE : mode.toUpperCase();
     }
 
     private boolean shouldRetry(String effectiveMode) {
-        return "SMART".equals(effectiveMode);
+        return SMART_MODE.equals(effectiveMode);
     }
 }

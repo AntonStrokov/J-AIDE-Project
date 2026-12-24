@@ -7,6 +7,10 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 
+import static com.antonstrokov.j_aide.core.util.Constants.DEEP_MODE;
+import static com.antonstrokov.j_aide.core.util.Constants.FAST_MODE;
+import static com.antonstrokov.j_aide.core.util.Constants.JAVA_LANGUAGE;
+
 public final class AiPromptTemplates {
 
     public static final PromptTemplate FAST_TEMPLATE = loadTemplate("fast.txt");
@@ -18,9 +22,6 @@ public final class AiPromptTemplates {
     public static final PromptTemplate ERROR_EXPLAIN_TEMPLATE = loadTemplate("error.txt");
 
     private static final String RESOURCE_PATH = "/prompts/%s";
-    private static final String JAVA_LANGUAGE = "java";
-    private static final String FAST_MODE = "FAST";
-    private static final String DEEP_MODE = "DEEP";
 
     public static PromptTemplate resolveImproveTemplate() {
         return IMPROVE_TEMPLATE;
