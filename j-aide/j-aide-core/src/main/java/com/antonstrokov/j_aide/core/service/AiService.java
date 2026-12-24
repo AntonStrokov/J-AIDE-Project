@@ -20,28 +20,12 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Locale;
 
-import static com.antonstrokov.j_aide.core.util.Constants.DEFAULT_RISK_HINT;
 import static com.antonstrokov.j_aide.core.util.Constants.ERROR_FALLBACK_CAUSE;
 import static com.antonstrokov.j_aide.core.util.Constants.ERROR_FALLBACK_FIX;
 import static com.antonstrokov.j_aide.core.util.Constants.ERROR_FALLBACK_RISK;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_CHANGES;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_COMPLEXITY;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_CONFIDENCE;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_COVERED_SCENARIOS;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_DETAILS;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_IMPROVED_CODE;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_INPUT_TYPE;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_LIKELY_CAUSE;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_RISK_HINT;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_SUGGESTED_FIXES;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_SUMMARY;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_TEST_CODE;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_TEST_FRAMEWORK;
-import static com.antonstrokov.j_aide.core.util.Constants.FIELD_WHERE_TO_LOOK;
 import static com.antonstrokov.j_aide.core.util.Constants.IMPROVE_FALLBACK_RISK;
 import static com.antonstrokov.j_aide.core.util.Constants.JAVA_LANGUAGE;
 import static com.antonstrokov.j_aide.core.util.Constants.LOW_CONFIDENCE;
-import static com.antonstrokov.j_aide.core.util.Constants.MISSING_AI_FIELD_MESSAGE;
 import static com.antonstrokov.j_aide.core.util.Constants.RAW_RESPONSE_HINT;
 import static com.antonstrokov.j_aide.core.util.Constants.SMART_MODE;
 import static com.antonstrokov.j_aide.core.util.Constants.TEST_FALLBACK_RISK;
@@ -54,94 +38,12 @@ public class AiService {
     private static final Logger LOG = LoggerFactory.getLogger(AiService.class);
     private final OllamaChatModel model;
     private final AiRequestValidator requestValidator;
-    private final ObjectMapper objectMapper;
+    private final AiResponseParser responseParser;
 
     public AiService(OllamaChatModel model, AiProperties aiProperties, ObjectMapper objectMapper) {
         this.model = model;
         this.requestValidator = new AiRequestValidator(aiProperties);
-        this.objectMapper = objectMapper;
-    }
-
-    private void validateStructuredResponse(StructuredExplainResponse structured) {
-        validateRequiredAiField(structured.getSummary(), FIELD_SUMMARY);
-        validateRequiredAiField(structured.getDetails(), FIELD_DETAILS);
-        validateRequiredAiField(structured.getComplexity(), FIELD_COMPLEXITY);
-        validateRequiredAiField(structured.getInputType(), FIELD_INPUT_TYPE);
-    }
-
-    private void validateStructuredImproveResponse(StructuredImproveResponse structured) {
-        validateRequiredAiField(structured.getSummary(), FIELD_SUMMARY);
-        validateRequiredAiField(structured.getImprovedCode(), FIELD_IMPROVED_CODE);
-        validateRequiredAiField(structured.getRiskHint(), FIELD_RISK_HINT);
-        validateRequiredAiField(structured.getConfidence(), FIELD_CONFIDENCE);
-
-        if (structured.getChanges() == null) {
-            throw new RuntimeException(MISSING_AI_FIELD_MESSAGE.formatted(FIELD_CHANGES));
-        }
-    }
-
-    private void validateStructuredTestGenerationResponse(StructuredTestGenerationResponse structured) {
-        validateRequiredAiField(structured.getSummary(), FIELD_SUMMARY);
-        validateRequiredAiField(structured.getTestCode(), FIELD_TEST_CODE);
-        validateRequiredAiField(structured.getTestFramework(), FIELD_TEST_FRAMEWORK);
-        validateRequiredAiField(structured.getConfidence(), FIELD_CONFIDENCE);
-
-        if (structured.getRiskHint() == null || structured.getRiskHint().isBlank()) {
-            structured.setRiskHint(DEFAULT_RISK_HINT);
-        }
-
-        if (structured.getCoveredScenarios() == null) {
-            throw new RuntimeException(MISSING_AI_FIELD_MESSAGE.formatted(FIELD_COVERED_SCENARIOS));
-        }
-    }
-
-    private void validateStructuredErrorExplanationResponse(StructuredErrorExplanationResponse structured) {
-        validateRequiredAiField(structured.getSummary(), FIELD_SUMMARY);
-        validateRequiredAiField(structured.getLikelyCause(), FIELD_LIKELY_CAUSE);
-        validateRequiredAiField(structured.getWhereToLook(), FIELD_WHERE_TO_LOOK);
-        validateRequiredAiField(structured.getRiskHint(), FIELD_RISK_HINT);
-        validateRequiredAiField(structured.getConfidence(), FIELD_CONFIDENCE);
-
-        if (structured.getSuggestedFixes() == null) {
-            throw new RuntimeException(MISSING_AI_FIELD_MESSAGE.formatted(FIELD_SUGGESTED_FIXES));
-        }
-    }
-
-    private StructuredExplainResponse parseStructuredResponse(String response) throws Exception {
-        final StructuredExplainResponse structured =
-                objectMapper.readValue(response, StructuredExplainResponse.class);
-
-        validateStructuredResponse(structured);
-
-        return structured;
-    }
-
-    private StructuredImproveResponse parseStructuredImproveResponse(String response) throws Exception {
-        final StructuredImproveResponse structured =
-                objectMapper.readValue(response, StructuredImproveResponse.class);
-
-        validateStructuredImproveResponse(structured);
-
-        return structured;
-    }
-
-    private StructuredTestGenerationResponse parseStructuredTestGenerationResponse(String response) throws Exception {
-        final StructuredTestGenerationResponse structured =
-                objectMapper.readValue(response, StructuredTestGenerationResponse.class);
-
-        validateStructuredTestGenerationResponse(structured);
-
-        return structured;
-    }
-
-    private StructuredErrorExplanationResponse parseStructuredErrorExplanationResponse(String response)
-            throws Exception {
-        final StructuredErrorExplanationResponse structured =
-                objectMapper.readValue(response, StructuredErrorExplanationResponse.class);
-
-        validateStructuredErrorExplanationResponse(structured);
-
-        return structured;
+        this.responseParser = new AiResponseParser(objectMapper);
     }
 
     private AiExplainResult buildFallbackResult(String rawResponse, String effectiveMode, String effectiveLanguage) {
@@ -193,33 +95,6 @@ public class AiService {
         fallback.setConfidence(LOW_CONFIDENCE);
 
         return new AiErrorExplainResult(fallback, rawResponse, effectiveMode, effectiveLanguage, false);
-    }
-
-    private AiExplainResult tryParseResponse(String response, String effectiveMode, String effectiveLanguage)
-            throws Exception {
-        final StructuredExplainResponse structured = parseStructuredResponse(response);
-        return new AiExplainResult(structured, null, effectiveMode, effectiveLanguage, false);
-    }
-
-    private AiImproveResult tryParseImproveResponse(String response, String effectiveMode, String effectiveLanguage)
-            throws Exception {
-        final StructuredImproveResponse structured = parseStructuredImproveResponse(response);
-        return new AiImproveResult(structured, null, effectiveMode, effectiveLanguage, false);
-    }
-
-    private AiTestGenerationResult tryParseTestGenerationResponse(
-            String response,
-            String effectiveMode,
-            String effectiveLanguage
-    ) throws Exception {
-        final StructuredTestGenerationResponse structured = parseStructuredTestGenerationResponse(response);
-        return new AiTestGenerationResult(structured, null, effectiveMode, effectiveLanguage, false);
-    }
-
-    private AiErrorExplainResult tryParseErrorExplanationResponse(String response, String effectiveMode,
-                                                                  String effectiveLanguage) throws Exception {
-        final StructuredErrorExplanationResponse structured = parseStructuredErrorExplanationResponse(response);
-        return new AiErrorExplainResult(structured, null, effectiveMode, effectiveLanguage, false);
     }
 
     public AiExplainResult explain(
@@ -440,12 +315,6 @@ public class AiService {
         };
     }
 
-    private void validateRequiredAiField(String value, String fieldName) {
-        if (value == null || value.isBlank()) {
-            throw new RuntimeException(MISSING_AI_FIELD_MESSAGE.formatted(fieldName));
-        }
-    }
-
     private String askModel(String prompt) {
         final String response = model.chat(prompt);
         return JsonResponseNormalizer.normalizeJsonCandidate(response);
@@ -459,7 +328,7 @@ public class AiService {
             String effectiveLanguage
     ) {
         try {
-            return tryParseResponse(response, effectiveMode, effectiveLanguage);
+            return responseParser.parseExplainResponse(response, effectiveMode, effectiveLanguage);
 
         } catch (Exception e) {
             if (!shouldRetry) {
@@ -477,7 +346,8 @@ public class AiService {
 
                 retryResponse = askModel(retryPrompt);
 
-                final AiExplainResult retryResult = tryParseResponse(retryResponse, effectiveMode, effectiveLanguage);
+                final AiExplainResult retryResult =
+                        responseParser.parseExplainResponse(retryResponse, effectiveMode, effectiveLanguage);
                 retryResult.setRetried(true);
 
                 LOG.info("Retry succeeded and returned valid structured response");
@@ -504,7 +374,7 @@ public class AiService {
             String effectiveLanguage
     ) {
         try {
-            return tryParseImproveResponse(response, effectiveMode, effectiveLanguage);
+            return responseParser.parseImproveResponse(response, effectiveMode, effectiveLanguage);
 
         } catch (Exception e) {
             if (!shouldRetry) {
@@ -522,7 +392,7 @@ public class AiService {
 
                 retryResponse = askModel(retryPrompt);
 
-                final AiImproveResult retryResult = tryParseImproveResponse(
+                final AiImproveResult retryResult = responseParser.parseImproveResponse(
                         retryResponse,
                         effectiveMode,
                         effectiveLanguage
@@ -553,7 +423,7 @@ public class AiService {
             String effectiveLanguage
     ) {
         try {
-            return tryParseTestGenerationResponse(response, effectiveMode, effectiveLanguage);
+            return responseParser.parseTestGenerationResponse(response, effectiveMode, effectiveLanguage);
 
         } catch (Exception e) {
             if (!shouldRetry) {
@@ -571,7 +441,7 @@ public class AiService {
 
                 retryResponse = askModel(retryPrompt);
 
-                final AiTestGenerationResult retryResult = tryParseTestGenerationResponse(
+                final AiTestGenerationResult retryResult = responseParser.parseTestGenerationResponse(
                         retryResponse,
                         effectiveMode,
                         effectiveLanguage
@@ -603,7 +473,7 @@ public class AiService {
             String effectiveLanguage
     ) {
         try {
-            return tryParseErrorExplanationResponse(response, effectiveMode, effectiveLanguage);
+            return responseParser.parseErrorExplanationResponse(response, effectiveMode, effectiveLanguage);
 
         } catch (Exception e) {
             if (!shouldRetry) {
@@ -621,7 +491,7 @@ public class AiService {
 
                 retryResponse = askModel(retryPrompt);
 
-                final AiErrorExplainResult retryResult = tryParseErrorExplanationResponse(
+                final AiErrorExplainResult retryResult = responseParser.parseErrorExplanationResponse(
                         retryResponse,
                         effectiveMode,
                         effectiveLanguage
