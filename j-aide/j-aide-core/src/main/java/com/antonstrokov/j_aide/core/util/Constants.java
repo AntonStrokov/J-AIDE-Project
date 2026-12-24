@@ -56,6 +56,11 @@ public final class Constants {
     public static final String ERROR_FALLBACK_RISK =
             "Ошибка не была проанализирована надёжно, потому что ответ AI не удалось структурировать";
 
+    public static final String JSON_MARKDOWN_FENCE = "```json";
+    public static final String MARKDOWN_FENCE = "```";
+    public static final String JSON_SUMMARY_START = "{\"summary\"";
+    public static final char JSON_CLOSING_BRACE = '}';
+
     private Constants() {
     }
 }

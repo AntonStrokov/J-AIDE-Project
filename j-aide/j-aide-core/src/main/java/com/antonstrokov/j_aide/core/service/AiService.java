@@ -10,6 +10,7 @@ import com.antonstrokov.j_aide.core.dto.improve.AiImproveResult;
 import com.antonstrokov.j_aide.core.dto.improve.StructuredImproveResponse;
 import com.antonstrokov.j_aide.core.dto.tests.AiTestGenerationResult;
 import com.antonstrokov.j_aide.core.dto.tests.StructuredTestGenerationResponse;
+import com.antonstrokov.j_aide.core.util.JsonResponseNormalizer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.langchain4j.model.input.PromptTemplate;
 import dev.langchain4j.model.ollama.OllamaChatModel;
@@ -157,21 +158,6 @@ public class AiService {
         validateStructuredErrorExplanationResponse(structured);
 
         return structured;
-    }
-
-    private String normalizeJsonCandidate(String response) {
-        response = response.replace("```json", "")
-                .replace("```", "")
-                .trim();
-
-        final int start = response.indexOf("{\"summary\"");
-        final int end = response.lastIndexOf('}');
-
-        if (start != -1 && end != -1 && start < end) {
-            response = response.substring(start, end + 1);
-        }
-
-        return response;
     }
 
     private String buildRetryPrompt(String prompt) {
@@ -570,7 +556,7 @@ public class AiService {
 
     private String askModel(String prompt) {
         final String response = model.chat(prompt);
-        return normalizeJsonCandidate(response);
+        return JsonResponseNormalizer.normalizeJsonCandidate(response);
     }
 
     private String buildPrompt(
