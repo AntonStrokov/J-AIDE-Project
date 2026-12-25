@@ -17,22 +17,30 @@ import java.util.stream.Collectors;
 
 public class JaideStructuralContextExtractor {
 
+    private static final String EMPTY_CONTEXT = "";
+    private static final int NON_WHITESPACE_OFFSET_NOT_FOUND = -1;
+    private static final String PACKAGE_LINE_TEMPLATE = "package %s\n";
+    private static final String CLASS_CONTEXT_TEMPLATE = "%s%s %s";
+    private static final String METHOD_CONTEXT_TEMPLATE = "%s\n%s%s(%s)";
+    private static final String RETURN_TYPE_TEMPLATE = "%s ";
+    private static final String PARAMETER_TEMPLATE = "%s %s";
+    private static final String PARAMETER_SEPARATOR = ", ";
+    private static final String ANNOTATION_KIND = "@interface";
+    private static final String INTERFACE_KIND = "interface";
+    private static final String ENUM_KIND = "enum";
+    private static final String RECORD_KIND = "record";
+    private static final String CLASS_KIND = "class";
+
     public String extract(
             Project project,
             Document document,
             int selectionStart,
             int selectionEnd
     ) {
-        final PsiDocumentManager psiDocumentManager =
-                PsiDocumentManager.getInstance(project);
+        final PsiDocumentManager psiDocumentManager = PsiDocumentManager.getInstance(project);
 
         return psiDocumentManager.commitAndRunReadAction(() ->
-                extractInsideReadAction(
-                        project,
-                        document,
-                        selectionStart,
-                        selectionEnd
-                )
+                extractInsideReadAction(project, document, selectionStart, selectionEnd)
         );
     }
 
@@ -42,70 +50,45 @@ public class JaideStructuralContextExtractor {
             int selectionStart,
             int selectionEnd
     ) {
-        if (selectionStart < 0 ||
-                selectionEnd <= selectionStart ||
-                selectionEnd > document.getTextLength()) {
-            return "";
+        if (selectionStart < 0 || selectionEnd <= selectionStart || selectionEnd > document.getTextLength()) {
+            return EMPTY_CONTEXT;
         }
 
-        final int lookupOffset = findFirstNonWhitespaceOffset(
-                document,
-                selectionStart,
-                selectionEnd
-        );
-
+        final int lookupOffset = findFirstNonWhitespaceOffset(document, selectionStart, selectionEnd);
         if (lookupOffset < 0) {
-            return "";
+            return EMPTY_CONTEXT;
         }
 
-        final PsiDocumentManager psiDocumentManager =
-                PsiDocumentManager.getInstance(project);
-
+        final PsiDocumentManager psiDocumentManager = PsiDocumentManager.getInstance(project);
         final PsiFile psiFile = psiDocumentManager.getPsiFile(document);
-
         if (psiFile == null) {
-            return "";
+            return EMPTY_CONTEXT;
         }
 
-        final UFile uFile = UastContextKt.toUElement(
-                psiFile,
-                UFile.class
-        );
+        return extractFromPsiFile(psiFile, lookupOffset);
+    }
 
-        final PsiElement elementAtSelectionStart =
-                psiFile.findElementAt(lookupOffset);
+    private String extractFromPsiFile(PsiFile psiFile, int lookupOffset) {
+        final UFile uFile = UastContextKt.toUElement(psiFile, UFile.class);
+        final PsiElement elementAtSelectionStart = psiFile.findElementAt(lookupOffset);
 
         if (uFile == null || elementAtSelectionStart == null) {
-            return "";
+            return EMPTY_CONTEXT;
         }
 
-        final UMethod uMethod = UastContextKt.getUastParentOfType(
-                elementAtSelectionStart,
-                UMethod.class
-        );
-
-        final UClass uClass;
-        if (uMethod != null) {
-            uClass = findEnclosingClass(uMethod);
-        } else {
-            uClass = UastContextKt.getUastParentOfType(
-                    elementAtSelectionStart,
-                    UClass.class
-            );
-        }
+        final UMethod uMethod = UastContextKt.getUastParentOfType(elementAtSelectionStart, UMethod.class);
+        final UClass uClass = uMethod != null ?
+                findEnclosingClass(uMethod) :
+                UastContextKt.getUastParentOfType(elementAtSelectionStart, UClass.class);
 
         if (uClass == null) {
-            return "";
+            return EMPTY_CONTEXT;
         }
 
         return formatStructuralContext(uFile, uClass, uMethod);
     }
 
-    private int findFirstNonWhitespaceOffset(
-            Document document,
-            int selectionStart,
-            int selectionEnd
-    ) {
+    private int findFirstNonWhitespaceOffset(Document document, int selectionStart, int selectionEnd) {
         final CharSequence chars = document.getCharsSequence();
 
         for (int offset = selectionStart; offset < selectionEnd; offset++) {
@@ -114,23 +97,16 @@ public class JaideStructuralContextExtractor {
             }
         }
 
-        return -1;
+        return NON_WHITESPACE_OFFSET_NOT_FOUND;
     }
 
-    private String formatStructuralContext(
-            UFile uFile,
-            UClass uClass,
-            UMethod uMethod
-    ) {
+    private String formatStructuralContext(UFile uFile, UClass uClass, UMethod uMethod) {
         final String packageName = uFile.getPackageName();
         final String packageLine = packageName.isBlank() ?
-                "" :
-                "package " + packageName + "\n";
-
-        final String classContext = packageLine +
-                resolveClassKind(uClass) +
-                " " +
-                uClass.getName();
+                "" : PACKAGE_LINE_TEMPLATE.formatted(packageName);
+        final String classContext = CLASS_CONTEXT_TEMPLATE.formatted(
+                packageLine, resolveClassKind(uClass), uClass.getName()
+        );
 
         if (uMethod == null) {
             return classContext;
@@ -139,47 +115,33 @@ public class JaideStructuralContextExtractor {
         final String parameters = uMethod.getUastParameters()
                 .stream()
                 .map(this::formatParameter)
-                .collect(Collectors.joining(", "));
-
+                .collect(Collectors.joining(PARAMETER_SEPARATOR));
         final String returnType = uMethod.getReturnType() == null ?
-                "" :
-                uMethod.getReturnType().getPresentableText() + " ";
+                "" : RETURN_TYPE_TEMPLATE.formatted(uMethod.getReturnType().getPresentableText());
 
-        return classContext +
-                "\n" +
-                returnType +
-                uMethod.getName() +
-                "(" +
-                parameters +
-                ")";
+        return METHOD_CONTEXT_TEMPLATE.formatted(classContext, returnType, uMethod.getName(), parameters);
     }
 
     private String formatParameter(UParameter parameter) {
-        return parameter.getType().getPresentableText() +
-                " " +
-                parameter.getName();
+        return PARAMETER_TEMPLATE.formatted(parameter.getType().getPresentableText(), parameter.getName());
     }
 
     private String resolveClassKind(UClass uClass) {
         final PsiClass javaPsi = uClass.getJavaPsi();
 
         if (javaPsi.isAnnotationType()) {
-            return "@interface";
+            return ANNOTATION_KIND;
         }
-
         if (javaPsi.isInterface()) {
-            return "interface";
+            return INTERFACE_KIND;
         }
-
         if (javaPsi.isEnum()) {
-            return "enum";
+            return ENUM_KIND;
         }
-
         if (javaPsi.isRecord()) {
-            return "record";
+            return RECORD_KIND;
         }
-
-        return "class";
+        return CLASS_KIND;
     }
 
     private UClass findEnclosingClass(UMethod uMethod) {
@@ -189,7 +151,6 @@ public class JaideStructuralContextExtractor {
             if (parent instanceof UClass uClass) {
                 return uClass;
             }
-
             parent = parent.getUastParent();
         }
 
