@@ -13,9 +13,21 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
-public class JaideBackendTransport {
-    private static final Logger LOG = Logger.getInstance(JaideBackendTransport.class);
+import static com.antonstrokov.jaide.plugin.config.JaideConstants.APPLICATION_JSON;
+import static com.antonstrokov.jaide.plugin.config.JaideConstants.BACKEND_REQUEST_FAILED_MESSAGE;
+import static com.antonstrokov.jaide.plugin.config.JaideConstants.BACKEND_TIMEOUT_MESSAGE;
+import static com.antonstrokov.jaide.plugin.config.JaideConstants.CONTENT_TYPE_HEADER;
+import static com.antonstrokov.jaide.plugin.config.JaideConstants.HTTP_ERROR_RESPONSE;
+import static com.antonstrokov.jaide.plugin.config.JaideConstants.HTTP_REQUEST_LOG;
+import static com.antonstrokov.jaide.plugin.config.JaideConstants.HTTP_RESPONSE_LOG;
+import static com.antonstrokov.jaide.plugin.config.JaideConstants.HTTP_SUCCESS_RESPONSE;
+import static com.antonstrokov.jaide.plugin.config.JaideConstants.TRACE_ID_HEADER;
+import static java.net.HttpURLConnection.HTTP_MULT_CHOICE;
+import static java.net.HttpURLConnection.HTTP_OK;
 
+public class JaideBackendTransport {
+
+    private static final Logger LOG = Logger.getInstance(JaideBackendTransport.class);
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
     private static final Duration AI_REQUEST_TIMEOUT = Duration.ofSeconds(75);
     private static final Duration AI_SETUP_TIMEOUT = Duration.ofSeconds(210);
@@ -23,9 +35,6 @@ public class JaideBackendTransport {
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(CONNECT_TIMEOUT)
             .build();
-
-    private static final String CONTENT_TYPE_HEADER = "Content-Type";
-    private static final String APPLICATION_JSON = "application/json";
 
     public HttpRequest buildJsonPostRequest(String url, String requestBody) {
         return HttpRequest.newBuilder()
@@ -45,29 +54,29 @@ public class JaideBackendTransport {
     }
 
     public String send(HttpRequest request) throws IOException, InterruptedException {
-        LOG.info("Sending HTTP request to " + request.uri());
+        LOG.info(HTTP_REQUEST_LOG.formatted(request.uri()));
 
         final long startedAt = System.currentTimeMillis();
-
         final HttpResponse<String> response = sendWithDeadline(request);
-
         final long responseTimeMs = System.currentTimeMillis() - startedAt;
         final int statusCode = response.statusCode();
 
-        if (statusCode < 200 || statusCode >= 300) {
-            LOG.warn("Backend returned error response, statusCode=" + statusCode +
-                    ", responseTimeMs=" + responseTimeMs +
-                    ", responseBodyLength=" + getLength(response.body()));
+        if (!isSuccessfulStatus(statusCode)) {
+            LOG.warn(HTTP_RESPONSE_LOG.formatted(HTTP_ERROR_RESPONSE, statusCode,
+                    responseTimeMs, getLength(response.body())));
 
-            final String traceId = response.headers().firstValue("X-Trace-Id").orElse(null);
+            final String traceId = response.headers().firstValue(TRACE_ID_HEADER).orElse(null);
             throw new JaideBackendException(statusCode, response.body(), traceId);
         }
 
-        LOG.info("Backend returned successful response, statusCode=" + statusCode +
-                ", responseTimeMs=" + responseTimeMs +
-                ", responseBodyLength=" + getLength(response.body()));
+        LOG.info(HTTP_RESPONSE_LOG.formatted(HTTP_SUCCESS_RESPONSE, statusCode,
+                responseTimeMs, getLength(response.body())));
 
         return response.body();
+    }
+
+    private boolean isSuccessfulStatus(int statusCode) {
+        return statusCode >= HTTP_OK && statusCode < HTTP_MULT_CHOICE;
     }
 
     private int getLength(String value) {
@@ -83,7 +92,7 @@ public class JaideBackendTransport {
             return pending.get(timeout.toNanos(), TimeUnit.NANOSECONDS);
         } catch (TimeoutException ex) {
             pending.cancel(true);
-            throw new HttpTimeoutException("Backend response exceeded " + timeout);
+            throw new HttpTimeoutException(BACKEND_TIMEOUT_MESSAGE.formatted(timeout));
         } catch (InterruptedException ex) {
             pending.cancel(true);
             throw ex;
@@ -91,7 +100,7 @@ public class JaideBackendTransport {
             if (ex.getCause() instanceof IOException ioException) {
                 throw ioException;
             }
-            throw new IOException("Backend request failed", ex.getCause());
+            throw new IOException(BACKEND_REQUEST_FAILED_MESSAGE, ex.getCause());
         }
     }
 

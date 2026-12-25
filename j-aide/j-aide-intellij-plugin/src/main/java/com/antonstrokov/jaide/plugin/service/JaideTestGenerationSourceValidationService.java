@@ -3,6 +3,8 @@ package com.antonstrokov.jaide.plugin.service;
 import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.project.Project;
 
+import static com.antonstrokov.jaide.plugin.config.JaideConstants.JAVA_LANGUAGE;
+
 public class JaideTestGenerationSourceValidationService {
 
     private final JaideJavaTestSourceValidationService javaValidationService =
@@ -14,7 +16,7 @@ public class JaideTestGenerationSourceValidationService {
             String testCode
     ) {
 
-        if (!"java".equals(sourceLanguage)) {
+        if (!JAVA_LANGUAGE.equals(sourceLanguage)) {
             return false;
         }
 
@@ -30,7 +32,7 @@ public class JaideTestGenerationSourceValidationService {
             String testCode
     ) {
 
-        if (!"java".equals(sourceLanguage)) {
+        if (!JAVA_LANGUAGE.equals(sourceLanguage)) {
             return false;
         }
 
@@ -48,7 +50,7 @@ public class JaideTestGenerationSourceValidationService {
             String testCode
     ) {
 
-        if (!"java".equals(sourceLanguage)) {
+        if (!JAVA_LANGUAGE.equals(sourceLanguage)) {
             return false;
         }
 

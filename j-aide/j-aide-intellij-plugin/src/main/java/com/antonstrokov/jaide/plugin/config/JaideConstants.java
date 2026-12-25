@@ -21,6 +21,29 @@ public final class JaideConstants {
 
     public static final int MAX_RUNTIME_ERROR_VALIDATION_TEXT_LENGTH = 32768;
 
+    public static final String JAVA_LANGUAGE = "java";
+    public static final String KOTLIN_LANGUAGE = "kotlin";
+    public static final String SQL_LANGUAGE = "sql";
+    public static final String XML_LANGUAGE = "xml";
+    public static final String JAVASCRIPT_LANGUAGE = "javascript";
+    public static final String PLAIN_TEXT_LANGUAGE = "plain_text";
+    public static final String KOTLIN_EXTENSION = "kt";
+    public static final String JAVASCRIPT_EXTENSION = "js";
+
+    public static final String CONTENT_TYPE_HEADER = "Content-Type";
+    public static final String APPLICATION_JSON = "application/json";
+    public static final String TRACE_ID_HEADER = "X-Trace-Id";
+    public static final String BACKEND_HTTP_STATUS_MESSAGE = "Backend request failed with HTTP status %s";
+    public static final String BACKEND_HTTP_BODY_MESSAGE = "Backend request failed with HTTP status %s: %s";
+    public static final String BACKEND_TIMEOUT_MESSAGE = "Backend response exceeded %s";
+    public static final String BACKEND_REQUEST_FAILED_MESSAGE = "Backend request failed";
+
+    public static final String HTTP_REQUEST_LOG = "Sending HTTP request to %s";
+    public static final String HTTP_RESPONSE_LOG =
+            "Backend returned %s response, statusCode=%s, responseTimeMs=%s, responseBodyLength=%s";
+    public static final String HTTP_ERROR_RESPONSE = "error";
+    public static final String HTTP_SUCCESS_RESPONSE = "successful";
+
     private JaideConstants() {
     }
 }

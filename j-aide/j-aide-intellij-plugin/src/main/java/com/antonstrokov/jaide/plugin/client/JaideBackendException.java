@@ -1,5 +1,8 @@
 package com.antonstrokov.jaide.plugin.client;
 
+import static com.antonstrokov.jaide.plugin.config.JaideConstants.BACKEND_HTTP_BODY_MESSAGE;
+import static com.antonstrokov.jaide.plugin.config.JaideConstants.BACKEND_HTTP_STATUS_MESSAGE;
+
 public class JaideBackendException extends RuntimeException {
     private final int statusCode;
     private final String responseBody;
@@ -30,9 +33,9 @@ public class JaideBackendException extends RuntimeException {
 
     private static String buildMessage(int statusCode, String responseBody) {
         if (responseBody == null || responseBody.isBlank()) {
-            return "Backend request failed with HTTP status " + statusCode;
+            return BACKEND_HTTP_STATUS_MESSAGE.formatted(statusCode);
         }
 
-        return "Backend request failed with HTTP status " + statusCode + ": " + responseBody;
+        return BACKEND_HTTP_BODY_MESSAGE.formatted(statusCode, responseBody);
     }
 }

@@ -2,11 +2,20 @@ package com.antonstrokov.jaide.plugin.language;
 
 import java.util.Locale;
 
+import static com.antonstrokov.jaide.plugin.config.JaideConstants.JAVA_LANGUAGE;
+import static com.antonstrokov.jaide.plugin.config.JaideConstants.JAVASCRIPT_EXTENSION;
+import static com.antonstrokov.jaide.plugin.config.JaideConstants.JAVASCRIPT_LANGUAGE;
+import static com.antonstrokov.jaide.plugin.config.JaideConstants.KOTLIN_EXTENSION;
+import static com.antonstrokov.jaide.plugin.config.JaideConstants.KOTLIN_LANGUAGE;
+import static com.antonstrokov.jaide.plugin.config.JaideConstants.PLAIN_TEXT_LANGUAGE;
+import static com.antonstrokov.jaide.plugin.config.JaideConstants.SQL_LANGUAGE;
+import static com.antonstrokov.jaide.plugin.config.JaideConstants.XML_LANGUAGE;
+
 public class JaideLanguageResolver {
 
     public String resolve(String fileName) {
         final String language = mapKnownLanguage(resolveExtension(fileName));
-        return language == null ? "plain_text" : language;
+        return language == null ? PLAIN_TEXT_LANGUAGE : language;
     }
 
     public String resolve(String psiLanguageId, String fileName) {
@@ -20,11 +29,11 @@ public class JaideLanguageResolver {
         }
 
         return switch (identifier.toLowerCase(Locale.ROOT)) {
-            case "java" -> "java";
-            case "kt", "kotlin" -> "kotlin";
-            case "sql" -> "sql";
-            case "xml" -> "xml";
-            case "js", "javascript" -> "javascript";
+            case JAVA_LANGUAGE -> JAVA_LANGUAGE;
+            case KOTLIN_EXTENSION, KOTLIN_LANGUAGE -> KOTLIN_LANGUAGE;
+            case SQL_LANGUAGE -> SQL_LANGUAGE;
+            case XML_LANGUAGE -> XML_LANGUAGE;
+            case JAVASCRIPT_EXTENSION, JAVASCRIPT_LANGUAGE -> JAVASCRIPT_LANGUAGE;
             default -> null;
         };
     }
