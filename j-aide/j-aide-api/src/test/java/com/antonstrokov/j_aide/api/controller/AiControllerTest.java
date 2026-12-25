@@ -3,13 +3,7 @@ package com.antonstrokov.j_aide.api.controller;
 import com.antonstrokov.j_aide.api.dto.improve.ImproveRequest;
 import com.antonstrokov.j_aide.api.dto.improve.ImproveResponse;
 import com.antonstrokov.j_aide.api.dto.tests.TestGenerationRequest;
-import com.antonstrokov.j_aide.api.handler.GlobalExceptionHandler;
-import com.antonstrokov.j_aide.core.config.AppProperties;
-import com.antonstrokov.j_aide.core.dto.improve.AiImproveResult;
-import com.antonstrokov.j_aide.core.dto.improve.StructuredImproveChangeFact;
-import com.antonstrokov.j_aide.core.dto.improve.StructuredImproveResponse;
 import com.antonstrokov.j_aide.core.dto.tests.AiTestGenerationResult;
-import com.antonstrokov.j_aide.core.dto.tests.StructuredTestGenerationResponse;
 import com.antonstrokov.j_aide.core.service.AiService;
 import dev.langchain4j.exception.InternalServerException;
 import dev.langchain4j.exception.TimeoutException;
@@ -18,10 +12,24 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import java.util.List;
-
+import static com.antonstrokov.j_aide.api.util.TestConstants.EXAMPLE_CODE;
+import static com.antonstrokov.j_aide.api.util.TestConstants.FIRST_LINE;
+import static com.antonstrokov.j_aide.api.util.TestConstants.IMPROVE_METHOD_END_LINE;
+import static com.antonstrokov.j_aide.api.util.TestConstants.IMPROVE_VERSION;
+import static com.antonstrokov.j_aide.api.util.TestConstants.IMPROVED_METHOD_NAME;
+import static com.antonstrokov.j_aide.api.util.TestConstants.METHOD_SYMBOL_KIND;
+import static com.antonstrokov.j_aide.api.util.TestConstants.ORIGINAL_METHOD_NAME;
+import static com.antonstrokov.j_aide.api.util.TestConstants.RENAME_OPERATION;
+import static com.antonstrokov.j_aide.api.util.TestConstants.TEST_GENERATION_VERSION;
+import static com.antonstrokov.j_aide.api.util.TestSupport.createAiController;
+import static com.antonstrokov.j_aide.api.util.TestSupport.createAiMockMvc;
+import static com.antonstrokov.j_aide.api.util.TestSupport.createImproveRequest;
+import static com.antonstrokov.j_aide.api.util.TestSupport.createImproveResultWithChangeFacts;
+import static com.antonstrokov.j_aide.api.util.TestSupport.createImproveResultWithoutChangeFacts;
+import static com.antonstrokov.j_aide.api.util.TestSupport.createTestGenerationRequest;
+import static com.antonstrokov.j_aide.api.util.TestSupport.createTestGenerationResult;
+import static com.antonstrokov.j_aide.api.util.TestSupport.stubImprove;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -35,57 +43,35 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class AiControllerTest {
 
-    @Test
-    void shouldPassStructuralContextToAiService() {
-        final AiService aiService = mock(AiService.class);
-
-        final AppProperties appProperties = new AppProperties(
-                "j-aide",
-                "0.1.1"
-        );
-
-        final AiController controller = new AiController(
-                aiService,
-                appProperties
-        );
-
-        final String structuralContext = """
+    private static final int EXPECTED_CHANGE_FACT_COUNT = 1;
+    private static final String EXPLAIN_ENDPOINT = "/ai/explain";
+    private static final String NULL_FIELD_JSON_TEMPLATE = "{\"%s\":null}";
+    private static final String EMPTY_JSON = "{}";
+    private static final String MALFORMED_EXPLAIN_JSON = "{\"code\":";
+    private static final String EXPLAIN_REQUEST_JSON = "{\"code\":\"int sum = 2 + 3;\"}";
+    private static final String ERROR_JSON_PATH = "$.error";
+    private static final String TEST_PROVIDER_FAILURE = "Test provider failure";
+    private static final String TEST_PROVIDER_TIMEOUT = "Test provider timeout";
+    private static final String BAD_GATEWAY_MESSAGE = "Ollama returned a server error. Please try again.";
+    private static final String GATEWAY_TIMEOUT_MESSAGE = "Ollama did not respond in time. Please try again.";
+    private static final String STRUCTURAL_CONTEXT = """
                 package smoke
                 class StructuralContextSmoke
                 int add(int a, int b)
                 """;
+    private static final String IMPROVE_SOURCE_CODE = """
+                class Example {
+                        void main() {
+                        }
+                }
+                """;
 
-        final TestGenerationRequest request = new TestGenerationRequest();
-        request.setCode("public int add(int a, int b) { return a + b; }");
-        request.setStructuralContext(structuralContext);
-        request.setSurroundingContext("");
-        request.setMode("FAST");
-        request.setLanguage("java");
-        request.setFileName("StructuralContextSmoke.java");
-        request.setLineStart(5);
-        request.setLineEnd(7);
-        request.setProjectName("demo-project");
-        request.setModuleName("demo-module");
-        request.setPluginVersion("0.1.1");
-        request.setIdeVersion("2025.1");
-
-        final StructuredTestGenerationResponse structuredResponse =
-                new StructuredTestGenerationResponse();
-
-        structuredResponse.setSummary("Generated tests");
-        structuredResponse.setTestCode("class StructuralContextSmokeTest {}");
-        structuredResponse.setTestFramework("JUnit 5");
-        structuredResponse.setCoveredScenarios(List.of("addition"));
-        structuredResponse.setRiskHint("none");
-        structuredResponse.setConfidence("high");
-
-        final AiTestGenerationResult aiResult = new AiTestGenerationResult(
-                structuredResponse,
-                null,
-                "FAST",
-                "java",
-                false
-        );
+    @Test
+    void shouldPassStructuralContextToAiService() {
+        final AiService aiService = mock(AiService.class);
+        final AiController controller = createAiController(aiService, TEST_GENERATION_VERSION);
+        final TestGenerationRequest request = createTestGenerationRequest(STRUCTURAL_CONTEXT);
+        final AiTestGenerationResult aiResult = createTestGenerationResult();
 
         when(aiService.generateTests(
                 request.getCode(),
@@ -105,7 +91,7 @@ class AiControllerTest {
 
         verify(aiService).generateTests(
                 request.getCode(),
-                structuralContext,
+                STRUCTURAL_CONTEXT,
                 request.getMode(),
                 request.getLanguage(),
                 request.getFileName(),
@@ -121,170 +107,28 @@ class AiControllerTest {
     @Test
     void shouldMapStructuredImproveChangeFactsToApiResponse() {
         final AiService aiService = mock(AiService.class);
-
-        final AppProperties appProperties = new AppProperties(
-                "j-aide",
-                "0.1.2"
-        );
-
-        final AiController controller = new AiController(
-                aiService,
-                appProperties
-        );
-
-        final ImproveRequest request = new ImproveRequest();
-        request.setCode("""
-                class Example {
-                        void main() {
-                        }
-                }
-                """);
-        request.setMode("FAST");
-        request.setLanguage("java");
-        request.setFileName("Example.java");
-        request.setLineStart(1);
-        request.setLineEnd(5);
-        request.setProjectName("demo-project");
-        request.setModuleName("demo-module");
-        request.setPluginVersion("0.1.2");
-        request.setIdeVersion("2025.1");
-
-        final StructuredImproveChangeFact changeFact =
-                new StructuredImproveChangeFact();
-        changeFact.setOperation("rename");
-        changeFact.setSymbolKind("method");
-        changeFact.setBefore("main");
-        changeFact.setAfter("executeProgram");
-
-        final StructuredImproveResponse structuredResponse =
-                new StructuredImproveResponse();
-        structuredResponse.setSummary("Improved method name");
-        structuredResponse.setImprovedCode("""
-                class Example {
-                        void executeProgram() {
-                        }
-                }
-                """);
-        structuredResponse.setChanges(
-                List.of("Метод main переименован в executeProgram")
-        );
-        structuredResponse.setChangeFacts(List.of(changeFact));
-        structuredResponse.setRiskHint("low");
-        structuredResponse.setConfidence("high");
-
-        final AiImproveResult aiResult = new AiImproveResult(
-                structuredResponse,
-                null,
-                "FAST",
-                "java",
-                false
-        );
-
-        when(aiService.improve(
-                request.getCode(),
-                request.getMode(),
-                request.getLanguage(),
-                request.getFileName(),
-                request.getLineStart(),
-                request.getLineEnd(),
-                request.getProjectName(),
-                request.getModuleName(),
-                request.getPluginVersion(),
-                request.getIdeVersion()
-        )).thenReturn(aiResult);
+        final AiController controller = createAiController(aiService, IMPROVE_VERSION);
+        final ImproveRequest request = createImproveRequest(IMPROVE_SOURCE_CODE, IMPROVE_METHOD_END_LINE);
+        stubImprove(aiService, request, createImproveResultWithChangeFacts());
 
         final ImproveResponse response = controller.improve(request);
 
         assertNotNull(response.getImprovement());
         assertNotNull(response.getImprovement().getChangeFacts());
-        assertEquals(
-                1,
-                response.getImprovement().getChangeFacts().size()
-        );
-        assertEquals(
-                "rename",
-                response.getImprovement()
-                        .getChangeFacts()
-                        .getFirst()
-                        .getOperation()
-        );
-        assertEquals(
-                "method",
-                response.getImprovement()
-                        .getChangeFacts()
-                        .getFirst()
-                        .getSymbolKind()
-        );
-        assertEquals(
-                "main",
-                response.getImprovement()
-                        .getChangeFacts()
-                        .getFirst()
-                        .getBefore()
-        );
-        assertEquals(
-                "executeProgram",
-                response.getImprovement()
-                        .getChangeFacts()
-                        .getFirst()
-                        .getAfter()
-        );
+        assertEquals(EXPECTED_CHANGE_FACT_COUNT, response.getImprovement().getChangeFacts().size());
+        final var changeFact = response.getImprovement().getChangeFacts().getFirst();
+        assertEquals(RENAME_OPERATION, changeFact.getOperation());
+        assertEquals(METHOD_SYMBOL_KIND, changeFact.getSymbolKind());
+        assertEquals(ORIGINAL_METHOD_NAME, changeFact.getBefore());
+        assertEquals(IMPROVED_METHOD_NAME, changeFact.getAfter());
     }
 
     @Test
     void shouldPreserveAbsentImproveChangeFacts() {
         final AiService aiService = mock(AiService.class);
-
-        final AppProperties appProperties = new AppProperties(
-                "j-aide",
-                "0.1.2"
-        );
-
-        final AiController controller = new AiController(
-                aiService,
-                appProperties
-        );
-
-        final ImproveRequest request = new ImproveRequest();
-        request.setCode("class Example {}");
-        request.setMode("FAST");
-        request.setLanguage("java");
-        request.setFileName("Example.java");
-        request.setLineStart(1);
-        request.setLineEnd(1);
-        request.setProjectName("demo-project");
-        request.setModuleName("demo-module");
-        request.setPluginVersion("0.1.2");
-        request.setIdeVersion("2025.1");
-
-        final StructuredImproveResponse structuredResponse =
-                new StructuredImproveResponse();
-        structuredResponse.setSummary("No structural changes");
-        structuredResponse.setImprovedCode("class Example {}");
-        structuredResponse.setChanges(List.of());
-        structuredResponse.setRiskHint("none");
-        structuredResponse.setConfidence("high");
-
-        final AiImproveResult aiResult = new AiImproveResult(
-                structuredResponse,
-                null,
-                "FAST",
-                "java",
-                false
-        );
-
-        when(aiService.improve(
-                request.getCode(),
-                request.getMode(),
-                request.getLanguage(),
-                request.getFileName(),
-                request.getLineStart(),
-                request.getLineEnd(),
-                request.getProjectName(),
-                request.getModuleName(),
-                request.getPluginVersion(),
-                request.getIdeVersion()
-        )).thenReturn(aiResult);
+        final AiController controller = createAiController(aiService, IMPROVE_VERSION);
+        final ImproveRequest request = createImproveRequest(EXAMPLE_CODE, FIRST_LINE);
+        stubImprove(aiService, request, createImproveResultWithoutChangeFacts());
 
         final ImproveResponse response = controller.improve(request);
 
@@ -301,19 +145,16 @@ class AiControllerTest {
     })
     void shouldReturnBadRequestWhenRequiredTextIsNull(String endpoint, String field) throws Exception {
         final AiService aiService = mock(AiService.class);
-        final AiController controller = new AiController(aiService, new AppProperties("j-aide", "0.1.3"));
-        final MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller)
-                .setControllerAdvice(new GlobalExceptionHandler())
-                .build();
+        final MockMvc mockMvc = createAiMockMvc(aiService);
 
         mockMvc.perform(post(endpoint)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"%s\":null}".formatted(field)))
+                        .content(NULL_FIELD_JSON_TEMPLATE.formatted(field)))
                 .andExpect(status().isBadRequest());
 
         mockMvc.perform(post(endpoint)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
+                        .content(EMPTY_JSON))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(aiService);
@@ -322,14 +163,11 @@ class AiControllerTest {
     @Test
     void shouldReturnBadRequestWhenExplainJsonIsMalformed() throws Exception {
         final AiService aiService = mock(AiService.class);
-        final AiController controller = new AiController(aiService, new AppProperties("j-aide", "0.1.3"));
-        final MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller)
-                .setControllerAdvice(new GlobalExceptionHandler())
-                .build();
+        final MockMvc mockMvc = createAiMockMvc(aiService);
 
-        mockMvc.perform(post("/ai/explain")
+        mockMvc.perform(post(EXPLAIN_ENDPOINT)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":"))
+                        .content(MALFORMED_EXPLAIN_JSON))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(aiService);
@@ -338,34 +176,28 @@ class AiControllerTest {
     @Test
     void shouldReturnBadGatewayWhenOllamaReturnsServerError() throws Exception {
         final AiService aiService = mock(AiService.class, invocation -> {
-            throw new InternalServerException("Test provider failure");
+            throw new InternalServerException(TEST_PROVIDER_FAILURE);
         });
-        final AiController controller = new AiController(aiService, new AppProperties("j-aide", "0.1.3"));
-        final MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller)
-                .setControllerAdvice(new GlobalExceptionHandler())
-                .build();
+        final MockMvc mockMvc = createAiMockMvc(aiService);
 
-        mockMvc.perform(post("/ai/explain")
+        mockMvc.perform(post(EXPLAIN_ENDPOINT)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":\"int sum = 2 + 3;\"}"))
+                        .content(EXPLAIN_REQUEST_JSON))
                 .andExpect(status().isBadGateway())
-                .andExpect(jsonPath("$.error").value("Ollama returned a server error. Please try again."));
+                .andExpect(jsonPath(ERROR_JSON_PATH).value(BAD_GATEWAY_MESSAGE));
     }
 
     @Test
     void shouldReturnGatewayTimeoutWhenOllamaTimesOut() throws Exception {
         final AiService aiService = mock(AiService.class, invocation -> {
-            throw new TimeoutException("Test provider timeout");
+            throw new TimeoutException(TEST_PROVIDER_TIMEOUT);
         });
-        final AiController controller = new AiController(aiService, new AppProperties("j-aide", "0.1.3"));
-        final MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller)
-                .setControllerAdvice(new GlobalExceptionHandler())
-                .build();
+        final MockMvc mockMvc = createAiMockMvc(aiService);
 
-        mockMvc.perform(post("/ai/explain")
+        mockMvc.perform(post(EXPLAIN_ENDPOINT)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":\"int sum = 2 + 3;\"}"))
+                        .content(EXPLAIN_REQUEST_JSON))
                 .andExpect(status().isGatewayTimeout())
-                .andExpect(jsonPath("$.error").value("Ollama did not respond in time. Please try again."));
+                .andExpect(jsonPath(ERROR_JSON_PATH).value(GATEWAY_TIMEOUT_MESSAGE));
     }
 }

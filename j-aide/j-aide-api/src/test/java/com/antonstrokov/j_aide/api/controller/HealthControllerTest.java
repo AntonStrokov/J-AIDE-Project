@@ -29,6 +29,24 @@ class HealthControllerTest {
     private static final String MODEL = "jaide-test-model:custom";
     private static final String MESSAGE = "Configured model is unavailable.";
 
+    private static final String PROVIDER_VERSION = "test-version";
+    private static final String AI_HEALTH_ENDPOINT = "/ai/health";
+    private static final String BACKEND_INFO_ENDPOINT = "/backend-info";
+    private static final String DIAGNOSTICS_PARAM = "diagnostics";
+    private static final String DIAGNOSTICS_ENABLED = "true";
+    private static final String READY_STATUS = "READY";
+    private static final String FAILED_STATUS = "FAILED";
+    private static final String MODEL_NOT_FOUND_STATUS = "MODEL_NOT_FOUND";
+    private static final int DIAGNOSTIC_FIELD_COUNT = 8;
+    private static final int LEGACY_FIELD_COUNT = 6;
+    private static final long RESPONSE_TIME_MS = 12L;
+    private static final String OLLAMA_BASE_URL = "http://127.0.0.1:11434";
+    private static final double OLLAMA_TEMPERATURE = 0.1;
+    private static final long OLLAMA_TIMEOUT_SECONDS = 60L;
+    private static final int CODE_LENGTH_LIMIT = 2000;
+    private static final int ERROR_LENGTH_LIMIT = 15000;
+    private static final int STRUCTURAL_CONTEXT_LENGTH_LIMIT = 2000;
+
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     private AiProviderHealthService aiProviderHealthService;
@@ -42,8 +60,8 @@ class HealthControllerTest {
                 AiProviderHealthStatus.READY,
                 AiProviderHealthStatus.READY,
                 AiProviderHealthStatus.FAILED,
-                "test-version",
-                12L,
+                PROVIDER_VERSION,
+                RESPONSE_TIME_MS,
                 MESSAGE,
                 AiProviderHealthDiagnosticCode.MODEL_NOT_FOUND,
                 MODEL
@@ -54,12 +72,12 @@ class HealthControllerTest {
 
         final AiProperties properties = new AiProperties(
                 new AiProperties.Ollama(
-                        "http://127.0.0.1:11434",
+                        OLLAMA_BASE_URL,
                         MODEL,
-                        0.1,
-                        60
+                        OLLAMA_TEMPERATURE,
+                        OLLAMA_TIMEOUT_SECONDS
                 ),
-                new AiProperties.Limits(2000, 15000, 2000)
+                new AiProperties.Limits(CODE_LENGTH_LIMIT, ERROR_LENGTH_LIMIT, STRUCTURAL_CONTEXT_LENGTH_LIMIT)
         );
 
         final HealthController controller = new HealthController(
@@ -74,7 +92,7 @@ class HealthControllerTest {
 
     @Test
     void shouldKeepLegacyAiHealthResponseByDefault() throws Exception {
-        final String json = mockMvc.perform(get("/ai/health"))
+        final String json = mockMvc.perform(get(AI_HEALTH_ENDPOINT))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()
@@ -89,7 +107,7 @@ class HealthControllerTest {
     @Test
     void shouldIncludeDiagnosticsWhenExplicitlyRequested() throws Exception {
         final String json = mockMvc.perform(
-                        get("/ai/health").param("diagnostics", "true")
+                        get(AI_HEALTH_ENDPOINT).param(DIAGNOSTICS_PARAM, DIAGNOSTICS_ENABLED)
                 )
                 .andExpect(status().isOk())
                 .andReturn()
@@ -98,12 +116,12 @@ class HealthControllerTest {
 
         final JsonNode response = objectMapper.readTree(json);
 
-        assertEquals(8, response.size());
-        assertEquals("READY", response.path("backendStatus").asText());
-        assertEquals("READY", response.path("providerStatus").asText());
-        assertEquals("FAILED", response.path("modelStatus").asText());
+        assertEquals(DIAGNOSTIC_FIELD_COUNT, response.size());
+        assertEquals(READY_STATUS, response.path("backendStatus").asText());
+        assertEquals(READY_STATUS, response.path("providerStatus").asText());
+        assertEquals(FAILED_STATUS, response.path("modelStatus").asText());
         assertEquals(
-                "MODEL_NOT_FOUND",
+                MODEL_NOT_FOUND_STATUS,
                 response.path("diagnosticCode").asText()
         );
         assertEquals(MODEL, response.path("configuredModel").asText());
@@ -113,7 +131,7 @@ class HealthControllerTest {
 
     @Test
     void shouldKeepLegacyHealthFieldsInBackendInfo() throws Exception {
-        final String json = mockMvc.perform(get("/backend-info"))
+        final String json = mockMvc.perform(get(BACKEND_INFO_ENDPOINT))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()
@@ -129,14 +147,14 @@ class HealthControllerTest {
 
     private void assertLegacyHealthResponse(String json)
             throws JsonProcessingException {
-        assertEquals(6, objectMapper.readTree(json).size());
+        assertEquals(LEGACY_FIELD_COUNT, objectMapper.readTree(json).size());
 
         final LegacyHealthResponse expected = new LegacyHealthResponse(
                 BackendHealthStatus.READY,
                 BackendHealthStatus.READY,
                 BackendHealthStatus.FAILED,
-                "test-version",
-                12L,
+                PROVIDER_VERSION,
+                RESPONSE_TIME_MS,
                 MESSAGE
         );
 
