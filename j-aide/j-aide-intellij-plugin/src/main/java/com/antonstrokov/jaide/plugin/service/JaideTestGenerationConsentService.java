@@ -1,6 +1,7 @@
 package com.antonstrokov.jaide.plugin.service;
 
 import com.antonstrokov.jaide.plugin.config.JaideConstants;
+import com.antonstrokov.jaide.plugin.config.JaideUiLabels;
 import com.intellij.ide.util.PropertiesComponent;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.MessageDialogBuilder;
@@ -11,6 +12,8 @@ public class JaideTestGenerationConsentService {
 
     static final String CONSENT_KEY =
             "com.antonstrokov.jaide.generateTests.dataDisclosure.v1";
+
+    private static final String CONSENT_GRANTED_VALUE = Boolean.TRUE.toString();
 
     private final Predicate<Project> approvalPrompt;
 
@@ -26,7 +29,7 @@ public class JaideTestGenerationConsentService {
         final PropertiesComponent properties =
                 PropertiesComponent.getInstance(project);
 
-        if ("true".equals(properties.getValue(CONSENT_KEY))) {
+        if (CONSENT_GRANTED_VALUE.equals(properties.getValue(CONSENT_KEY))) {
             return true;
         }
 
@@ -34,7 +37,7 @@ public class JaideTestGenerationConsentService {
             return false;
         }
 
-        properties.setValue(CONSENT_KEY, "true");
+        properties.setValue(CONSENT_KEY, CONSENT_GRANTED_VALUE);
         return true;
     }
 
@@ -43,18 +46,13 @@ public class JaideTestGenerationConsentService {
     }
 
     private static boolean askUser(Project project) {
-        final String message =
-                "Selected code, package/class names and method signature " +
-                        "(possibly outside selection), project/module/file names, " +
-                        "and line numbers go to " +
-                        JaideConstants.BACKEND_BASE_URL +
-                        " and its configured AI provider. Plugin/IDE versions go to " +
-                        "the backend. Approval is saved for this project.";
+        final String message = JaideUiLabels.TEST_GENERATION_CONSENT_MESSAGE
+                .formatted(JaideConstants.BACKEND_BASE_URL);
 
         return MessageDialogBuilder
-                .yesNo("Generate Tests: Data Sharing", message)
-                .yesText("Allow and Generate Tests")
-                .noText("Cancel")
+                .yesNo(JaideUiLabels.TEST_GENERATION_CONSENT_TITLE, message)
+                .yesText(JaideUiLabels.TEST_GENERATION_CONSENT_ALLOW_BUTTON)
+                .noText(JaideUiLabels.CANCEL_BUTTON)
                 .ask(project);
     }
 }

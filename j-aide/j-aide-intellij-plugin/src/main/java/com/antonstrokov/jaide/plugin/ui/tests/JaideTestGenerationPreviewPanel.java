@@ -1,5 +1,6 @@
 package com.antonstrokov.jaide.plugin.ui.tests;
 
+import com.antonstrokov.jaide.plugin.config.JaideConstants;
 import com.antonstrokov.jaide.plugin.config.JaidePreviewLayout;
 import com.antonstrokov.jaide.plugin.config.JaideUiColors;
 import com.antonstrokov.jaide.plugin.config.JaideUiLabels;
@@ -207,7 +208,7 @@ public class JaideTestGenerationPreviewPanel extends JPanel {
     private int calculateCodeContentHeight(String code) {
         final int lineCount = code == null || code.isBlank() ?
                 JaidePreviewLayout.DEFAULT_LINE_COUNT :
-                code.split("\\R", -1).length;
+                code.split(JaideConstants.LINE_BREAK_REGEX, JaideConstants.SPLIT_KEEP_TRAILING_EMPTY).length;
 
         final int lineHeight = EditorColorsManager.getInstance()
                 .getGlobalScheme()
@@ -223,7 +224,7 @@ public class JaideTestGenerationPreviewPanel extends JPanel {
 
         int maxLineLength = JaidePreviewLayout.DEFAULT_MAX_LINE_LENGTH;
 
-        for (String line : code.split("\\R", -1)) {
+        for (String line : code.split(JaideConstants.LINE_BREAK_REGEX, JaideConstants.SPLIT_KEEP_TRAILING_EMPTY)) {
             maxLineLength = Math.max(maxLineLength, line.length());
         }
 

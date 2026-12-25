@@ -44,6 +44,12 @@ public final class JaideConstants {
     public static final String HTTP_ERROR_RESPONSE = "error";
     public static final String HTTP_SUCCESS_RESPONSE = "successful";
 
+    public static final String LINE_FEED = "\n";
+    public static final String CARRIAGE_RETURN = "\r";
+    public static final String CRLF = "\r\n";
+    public static final String LINE_BREAK_REGEX = "\\R";
+    public static final int SPLIT_KEEP_TRAILING_EMPTY = -1;
+
     private JaideConstants() {
     }
 }

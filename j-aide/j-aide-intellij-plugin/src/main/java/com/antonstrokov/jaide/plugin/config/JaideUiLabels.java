@@ -163,6 +163,16 @@ public final class JaideUiLabels {
 
     public static final String RESPONSE_TIME_TEMPLATE = "%s ms";
 
+    public static final String TEST_GENERATION_CONSENT_TITLE = "Generate Tests: Data Sharing";
+    public static final String TEST_GENERATION_CONSENT_ALLOW_BUTTON = "Allow and Generate Tests";
+    public static final String CANCEL_BUTTON = "Cancel";
+    public static final String TEST_GENERATION_CONSENT_MESSAGE = """
+            Selected code, package/class names and method signature \
+            (possibly outside selection), project/module/file names, \
+            and line numbers go to %s and its configured AI provider. \
+            Plugin/IDE versions go to the backend. Approval is saved for this project.\
+            """;
+
     private JaideUiLabels() {
     }
 }

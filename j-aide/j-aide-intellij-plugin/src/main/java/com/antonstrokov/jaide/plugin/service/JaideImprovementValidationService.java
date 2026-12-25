@@ -1,5 +1,7 @@
 package com.antonstrokov.jaide.plugin.service;
 
+import com.antonstrokov.jaide.plugin.config.JaideConstants;
+
 import java.util.List;
 
 public class JaideImprovementValidationService {
@@ -39,8 +41,8 @@ public class JaideImprovementValidationService {
         }
 
         return code
-                .replace("\r\n", "\n")
-                .replace("\r", "\n")
+                .replace(JaideConstants.CRLF, JaideConstants.LINE_FEED)
+                .replace(JaideConstants.CARRIAGE_RETURN, JaideConstants.LINE_FEED)
                 .trim();
     }
 }
