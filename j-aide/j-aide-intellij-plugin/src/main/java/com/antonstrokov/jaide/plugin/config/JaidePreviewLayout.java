@@ -50,6 +50,10 @@ public final class JaidePreviewLayout {
     public static final int EMPTY_STATE_ACTION_BOTTOM_PADDING = 4;
     public static final String LABEL_FONT_KEY = "Label.font";
 
+    public static final int TOOL_WINDOW_PADDING = 12;
+    public static final int TOOL_WINDOW_BUTTON_HORIZONTAL_GAP = 8;
+    public static final int TOOL_WINDOW_BUTTON_VERTICAL_GAP = 6;
+
     private JaidePreviewLayout() {
     }
 }
