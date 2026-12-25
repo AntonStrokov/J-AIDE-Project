@@ -27,7 +27,7 @@ import com.intellij.openapi.project.Project;
 import org.jetbrains.annotations.NotNull;
 
 public class GenerateTestsSelectedCodeAction extends JaideSelectedCodeAction {
-    private static final Logger log = Logger.getInstance(GenerateTestsSelectedCodeAction.class);
+    private static final Logger LOG = Logger.getInstance(GenerateTestsSelectedCodeAction.class);
     private final JaideEditorContextExtractor contextExtractor = new JaideEditorContextExtractor();
     private final JaideErrorMessageBuilder errorMessageBuilder = new JaideErrorMessageBuilder();
     private final JaideNotificationService notificationService = new JaideNotificationService();
@@ -44,22 +44,22 @@ public class GenerateTestsSelectedCodeAction extends JaideSelectedCodeAction {
 
     @Override
     public void actionPerformed(@NotNull AnActionEvent e) {
-        log.info("Generate tests selected code action started");
+        LOG.info("Generate tests selected code action started");
 
         final JaideEditorContext context = contextExtractor.extract(e);
 
         if (context == null) {
-            log.warn("Generate tests action stopped: no selected code");
+            LOG.warn("Generate tests action stopped: no selected code");
             notificationService.showWarning(e.getProject(), JaideNotificationMessages.SELECT_CODE_FIRST);
             return;
         }
 
         if (!consentService.confirm(e.getProject())) {
-            log.info("Generate tests action canceled: data sharing not approved");
+            LOG.info("Generate tests action canceled: data sharing not approved");
             return;
         }
 
-        log.info("Generate tests context extracted, fileName=" + context.fileName() +
+        LOG.info("Generate tests context extracted, fileName=" + context.fileName() +
                 ", selectedCodeLength=" + context.selectedCode().length() +
                 ", lineStart=" + context.lineStart() +
                 ", lineEnd=" + context.lineEnd());
@@ -68,7 +68,7 @@ public class GenerateTestsSelectedCodeAction extends JaideSelectedCodeAction {
             @Override
             public void run(@NotNull ProgressIndicator indicator) {
                 try {
-                    log.info("Extracting structural context");
+                    LOG.info("Extracting structural context");
 
                     final String structuralContext = structuralContextExtractor.extract(
                             e.getProject(),
@@ -77,14 +77,14 @@ public class GenerateTestsSelectedCodeAction extends JaideSelectedCodeAction {
                             context.selectionEnd()
                     );
 
-                    log.info("Structural context extracted, length=" +
+                    LOG.info("Structural context extracted, length=" +
                             structuralContext.length());
 
-                    log.info("Creating test generation request");
+                    LOG.info("Creating test generation request");
 
                     final JaideTestGenerationRequest request =
                             requestFactory.create(context, structuralContext);
-                    log.info("Sending test generation request");
+                    LOG.info("Sending test generation request");
 
                     final JaideTestGenerationResponse response =
                             JaideBackendClient.getInstance().generateTests(request);
@@ -94,7 +94,7 @@ public class GenerateTestsSelectedCodeAction extends JaideSelectedCodeAction {
                             result == null || validationService.isBlankTestCode(result.testCode());
 
                     if (!response.success() || blankTestCode) {
-                        log.warn("Generate tests action stopped: responseSuccess=" +
+                        LOG.warn("Generate tests action stopped: responseSuccess=" +
                                 response.success() + ", blankTestCode=" + blankTestCode);
 
                         notificationService.showWarning(
@@ -107,7 +107,7 @@ public class GenerateTestsSelectedCodeAction extends JaideSelectedCodeAction {
                     }
 
                     if (validationService.hasMarkdownCodeFence(result.testCode())) {
-                        log.warn("Generate tests action stopped: generated test code contains markdown formatting");
+                        LOG.warn("Generate tests action stopped: generated test code contains markdown formatting");
 
                         notificationService.showWarning(
                                 e.getProject(),
@@ -122,7 +122,7 @@ public class GenerateTestsSelectedCodeAction extends JaideSelectedCodeAction {
                             context.sourceLanguage(),
                             result.testCode()
                     )) {
-                        log.warn("Generate tests action stopped: generated Java test code contains syntax errors");
+                        LOG.warn("Generate tests action stopped: generated Java test code contains syntax errors");
 
                         notificationService.showWarning(
                                 e.getProject(),
@@ -137,7 +137,7 @@ public class GenerateTestsSelectedCodeAction extends JaideSelectedCodeAction {
                             context.sourceLanguage(),
                             result.testCode()
                     )) {
-                        log.warn(
+                        LOG.warn(
                                 "Generate tests action stopped: generated Java test code has no top-level type " +
                                         "declaration");
 
@@ -156,7 +156,7 @@ public class GenerateTestsSelectedCodeAction extends JaideSelectedCodeAction {
                             context.sourceLanguage(),
                             result.testCode()
                     )) {
-                        log.warn(
+                        LOG.warn(
                                 "Generate tests action stopped: generated Java test code contains an invalid " +
                                         "selected-class reference"
                         );
@@ -178,7 +178,7 @@ public class GenerateTestsSelectedCodeAction extends JaideSelectedCodeAction {
                             new JaideLastGeneratedTest(result.testCode())
                     );
 
-                    log.info("Test generation response processed, testCodeLength=" +
+                    LOG.info("Test generation response processed, testCodeLength=" +
                             getLength(result.testCode()));
 
                     toolWindowService.open(e.getProject());
@@ -188,7 +188,7 @@ public class GenerateTestsSelectedCodeAction extends JaideSelectedCodeAction {
                     );
 
                 } catch (Exception ex) {
-                    log.warn("Generate tests action failed: " + ex.getMessage(), ex);
+                    LOG.warn("Generate tests action failed: " + ex.getMessage(), ex);
 
                     notificationService.showError(
                             e.getProject(),

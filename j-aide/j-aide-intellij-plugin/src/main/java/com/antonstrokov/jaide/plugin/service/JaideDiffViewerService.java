@@ -12,10 +12,10 @@ import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.DialogWrapper;
 
 public class JaideDiffViewerService {
-    private static final Logger log = Logger.getInstance(JaideDiffViewerService.class);
+    private static final Logger LOG = Logger.getInstance(JaideDiffViewerService.class);
 
-    private static final JaideApplyImprovementService applyImprovementService = new JaideApplyImprovementService();
-    private static final JaideToolWindowService toolWindowService =
+    private static final JaideApplyImprovementService APPLY_IMPROVEMENT_SERVICE = new JaideApplyImprovementService();
+    private static final JaideToolWindowService TOOL_WINDOW_SERVICE =
             new JaideToolWindowService();
 
     public void showImproveDiff(
@@ -24,27 +24,27 @@ public class JaideDiffViewerService {
             String improvedCode,
             String fileName
     ) {
-        log.info("Show improve diff started, fileName=" + fileName +
+        LOG.info("Show improve diff started, fileName=" + fileName +
                 ", originalCodeLength=" + getLength(originalCode) +
                 ", improvedCodeLength=" + getLength(improvedCode));
 
         if (project == null) {
-            log.warn("Show improve diff stopped: project is null");
+            LOG.warn("Show improve diff stopped: project is null");
             return;
         }
 
         if (originalCode == null) {
-            log.warn("Show improve diff stopped: original code is null");
+            LOG.warn("Show improve diff stopped: original code is null");
             return;
         }
 
         if (improvedCode == null) {
-            log.warn("Show improve diff stopped: improved code is null");
+            LOG.warn("Show improve diff stopped: improved code is null");
             return;
         }
 
         ApplicationManager.getApplication().invokeLater(() -> {
-            log.info("Creating improve diff request on EDT");
+            LOG.info("Creating improve diff request on EDT");
 
             final DiffContentFactory contentFactory = DiffContentFactory.getInstance();
 
@@ -59,21 +59,21 @@ public class JaideDiffViewerService {
                     "Improved"
             );
 
-            log.info("Opening improve diff dialog, title=" + buildTitle(fileName));
+            LOG.info("Opening improve diff dialog, title=" + buildTitle(fileName));
 
             final JaideDiffDialog dialog = new JaideDiffDialog(
                     project,
                     request,
-                    applyImprovementService
+                    APPLY_IMPROVEMENT_SERVICE
             );
 
             dialog.show();
 
             if (dialog.getExitCode() == DialogWrapper.CANCEL_EXIT_CODE) {
-                toolWindowService.open(project);
+                TOOL_WINDOW_SERVICE.open(project);
             }
 
-            log.info("Improve diff dialog closed");
+            LOG.info("Improve diff dialog closed");
         });
     }
 

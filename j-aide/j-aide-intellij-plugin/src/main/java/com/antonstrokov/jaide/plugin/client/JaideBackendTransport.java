@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 public class JaideBackendTransport {
-    private static final Logger log = Logger.getInstance(JaideBackendTransport.class);
+    private static final Logger LOG = Logger.getInstance(JaideBackendTransport.class);
 
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
     private static final Duration AI_REQUEST_TIMEOUT = Duration.ofSeconds(75);
@@ -45,7 +45,7 @@ public class JaideBackendTransport {
     }
 
     public String send(HttpRequest request) throws IOException, InterruptedException {
-        log.info("Sending HTTP request to " + request.uri());
+        LOG.info("Sending HTTP request to " + request.uri());
 
         final long startedAt = System.currentTimeMillis();
 
@@ -55,7 +55,7 @@ public class JaideBackendTransport {
         final int statusCode = response.statusCode();
 
         if (statusCode < 200 || statusCode >= 300) {
-            log.warn("Backend returned error response, statusCode=" + statusCode +
+            LOG.warn("Backend returned error response, statusCode=" + statusCode +
                     ", responseTimeMs=" + responseTimeMs +
                     ", responseBodyLength=" + getLength(response.body()));
 
@@ -63,7 +63,7 @@ public class JaideBackendTransport {
             throw new JaideBackendException(statusCode, response.body(), traceId);
         }
 
-        log.info("Backend returned successful response, statusCode=" + statusCode +
+        LOG.info("Backend returned successful response, statusCode=" + statusCode +
                 ", responseTimeMs=" + responseTimeMs +
                 ", responseBodyLength=" + getLength(response.body()));
 

@@ -13,12 +13,12 @@ import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vfs.VirtualFile;
 
 public class JaideApplyImprovementService {
-    private static final Logger log = Logger.getInstance(JaideApplyImprovementService.class);
+    private static final Logger LOG = Logger.getInstance(JaideApplyImprovementService.class);
 
     private final JaideNotificationService notificationService = new JaideNotificationService();
 
     public boolean applyLatestImprovement(Project project) {
-        log.info("Apply latest improvement started");
+        LOG.info("Apply latest improvement started");
 
         if (project == null) {
             notificationService.showWarning(null, JaideNotificationMessages.NO_ACTIVE_PROJECT_FOUND);
@@ -37,7 +37,7 @@ public class JaideApplyImprovementService {
 
         final Document document = improvement.document();
 
-        log.info("Latest improvement loaded, fileName=" + improvement.fileName() +
+        LOG.info("Latest improvement loaded, fileName=" + improvement.fileName() +
                 ", projectName=" + improvement.projectName() +
                 ", moduleName=" + improvement.moduleName() +
                 ", originalCodeLength=" + getLength(improvement.originalCode()) +
@@ -46,13 +46,13 @@ public class JaideApplyImprovementService {
                 ", selectionEnd=" + improvement.selectionEnd());
 
         if (document == null) {
-            log.warn("Apply stopped: original document is null");
+            LOG.warn("Apply stopped: original document is null");
             notificationService.showWarning(project, JaideNotificationMessages.ORIGINAL_DOCUMENT_UNAVAILABLE);
             return false;
         }
 
         if (!isValidSelectionRange(document, improvement)) {
-            log.warn("Apply stopped: invalid selection range, documentLength=" + document.getTextLength() +
+            LOG.warn("Apply stopped: invalid selection range, documentLength=" + document.getTextLength() +
                     ", selectionStart=" + improvement.selectionStart() +
                     ", selectionEnd=" + improvement.selectionEnd());
 
@@ -64,7 +64,7 @@ public class JaideApplyImprovementService {
         }
 
         if (!isOriginalCodeStillPresent(document, improvement)) {
-            log.warn("Apply stopped: original selected code has changed since improvement was generated");
+            LOG.warn("Apply stopped: original selected code has changed since improvement was generated");
 
             notificationService.showWarning(
                     project,
@@ -73,7 +73,7 @@ public class JaideApplyImprovementService {
             return false;
         }
 
-        log.info("Apply safety checks passed, replacing document text");
+        LOG.info("Apply safety checks passed, replacing document text");
 
         WriteCommandAction.runWriteCommandAction(project, () -> document.replaceString(
                 improvement.selectionStart(),
@@ -81,20 +81,20 @@ public class JaideApplyImprovementService {
                 improvement.improvedCode()
         ));
 
-        log.info("Document text replaced, opening original file");
+        LOG.info("Document text replaced, opening original file");
 
         openOriginalFile(project, document);
 
         state.clear();
 
-        log.info("Latest improvement state cleared");
+        LOG.info("Latest improvement state cleared");
 
         notificationService.showInfo(
                 project,
                 JaideNotificationMessages.IMPROVEMENT_APPLIED
         );
 
-        log.info("Apply latest improvement finished successfully");
+        LOG.info("Apply latest improvement finished successfully");
 
         return true;
     }

@@ -36,12 +36,13 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 
 public class JaideToolWindowFactory implements ToolWindowFactory {
-    private static final JaideCopyImprovedCodeService copyImprovedCodeService = new JaideCopyImprovedCodeService();
-    private static final JaideCopyGeneratedTestCodeService copyGeneratedTestCodeService =
+    private static final JaideCopyImprovedCodeService COPY_IMPROVED_CODE_SERVICE = new JaideCopyImprovedCodeService();
+    private static final JaideCopyGeneratedTestCodeService COPY_GENERATED_TEST_CODE_SERVICE =
             new JaideCopyGeneratedTestCodeService();
-    private static final JaideToolWindowAutoHideService autoHideService = new JaideToolWindowAutoHideService();
-    private static final JaideToolWindowActionsService toolWindowActionsService = new JaideToolWindowActionsService();
-    private static final JaideAiSetupCheckService aiSetupCheckService =
+    private static final JaideToolWindowAutoHideService AUTO_HIDE_SERVICE = new JaideToolWindowAutoHideService();
+    private static final JaideToolWindowActionsService TOOL_WINDOW_ACTIONS_SERVICE =
+            new JaideToolWindowActionsService();
+    private static final JaideAiSetupCheckService AI_SETUP_CHECK_SERVICE =
             new JaideAiSetupCheckService();
     private final JaideTestGenerationConsentService testGenerationConsentService =
             new JaideTestGenerationConsentService();
@@ -157,7 +158,7 @@ public class JaideToolWindowFactory implements ToolWindowFactory {
                 );
 
         checkAiSetupButton.addActionListener(
-                event -> aiSetupCheckService.check(project)
+                event -> AI_SETUP_CHECK_SERVICE.check(project)
         );
 
         final JButton revokeTestApprovalButton =
@@ -199,7 +200,7 @@ public class JaideToolWindowFactory implements ToolWindowFactory {
                         JaideUiLabels.SHOW_DIFF_BUTTON
                 );
         showDiffButton.addActionListener(
-                event -> toolWindowActionsService.showLatestImprovementDiff(project)
+                event -> TOOL_WINDOW_ACTIONS_SERVICE.showLatestImprovementDiff(project)
         );
 
         final JButton applyButton =
@@ -207,7 +208,7 @@ public class JaideToolWindowFactory implements ToolWindowFactory {
                         JaideUiLabels.APPLY_BUTTON
                 );
         applyButton.addActionListener(
-                event -> toolWindowActionsService.applyLatestImprovement(project)
+                event -> TOOL_WINDOW_ACTIONS_SERVICE.applyLatestImprovement(project)
         );
 
         final JButton copyCodeButton =
@@ -216,11 +217,11 @@ public class JaideToolWindowFactory implements ToolWindowFactory {
                 );
         copyCodeButton.addActionListener(event -> {
             if (controller.isShowingTestGeneration()) {
-                copyGeneratedTestCodeService.copyLatestGeneratedTestCode(project);
+                COPY_GENERATED_TEST_CODE_SERVICE.copyLatestGeneratedTestCode(project);
                 return;
             }
 
-            copyImprovedCodeService.copyLatestImprovedCode(project);
+            COPY_IMPROVED_CODE_SERVICE.copyLatestImprovedCode(project);
         });
 
         final JButton backToCodeButton =
@@ -228,7 +229,7 @@ public class JaideToolWindowFactory implements ToolWindowFactory {
                         JaideUiLabels.BACK_TO_CODE_BUTTON
                 );
         backToCodeButton.addActionListener(
-                event -> toolWindowActionsService.backToCode(project)
+                event -> TOOL_WINDOW_ACTIONS_SERVICE.backToCode(project)
         );
 
         controller.bindActionControls(
@@ -251,7 +252,7 @@ public class JaideToolWindowFactory implements ToolWindowFactory {
 
         final JaideEmptyStatePanel emptyStatePanel =
                 new JaideEmptyStatePanel(
-                        () -> toolWindowActionsService.backToCode(project)
+                        () -> TOOL_WINDOW_ACTIONS_SERVICE.backToCode(project)
                 );
 
         final JaideImprovePreviewPanel improvePreviewPanel =
@@ -281,6 +282,6 @@ public class JaideToolWindowFactory implements ToolWindowFactory {
         final Content content = ContentFactory.getInstance().createContent(panel, "", false);
         toolWindow.getContentManager().addContent(content);
 
-        autoHideService.register(project, toolWindow);
+        AUTO_HIDE_SERVICE.register(project, toolWindow);
     }
 }

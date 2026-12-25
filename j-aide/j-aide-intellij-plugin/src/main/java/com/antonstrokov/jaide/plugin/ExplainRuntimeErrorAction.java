@@ -22,7 +22,7 @@ import com.intellij.openapi.progress.Task;
 import org.jetbrains.annotations.NotNull;
 
 public class ExplainRuntimeErrorAction extends AnAction {
-    private static final Logger log = Logger.getInstance(ExplainRuntimeErrorAction.class);
+    private static final Logger LOG = Logger.getInstance(ExplainRuntimeErrorAction.class);
     private final JaideErrorMessageBuilder errorMessageBuilder = new JaideErrorMessageBuilder();
     private final JaideNotificationService notificationService = new JaideNotificationService();
     private final JaideToolWindowService toolWindowService = new JaideToolWindowService();
@@ -33,12 +33,12 @@ public class ExplainRuntimeErrorAction extends AnAction {
 
     @Override
     public void actionPerformed(@NotNull AnActionEvent e) {
-        log.info("Explain runtime error action started");
+        LOG.info("Explain runtime error action started");
 
         final JaideRuntimeErrorInput errorInput = inputExtractor.extract(e);
 
         if (errorInput == null) {
-            log.warn("Explain runtime error action stopped: no selected error text and clipboard is empty");
+            LOG.warn("Explain runtime error action stopped: no selected error text and clipboard is empty");
             notificationService.showWarning(
                     e.getProject(),
                     JaideNotificationMessages.SELECT_ERROR_TEXT_OR_COPY_STACK_TRACE_FIRST
@@ -51,7 +51,7 @@ public class ExplainRuntimeErrorAction extends AnAction {
 
         if (requiresTextValidation &&
                 !inputValidationService.looksLikeErrorText(errorInput.errorText())) {
-            log.warn("Explain runtime error action stopped: input does not look like error text, source=" +
+            LOG.warn("Explain runtime error action stopped: input does not look like error text, source=" +
                     errorInput.source() +
                     ", textLength=" + errorInput.errorText().length());
 
@@ -62,7 +62,7 @@ public class ExplainRuntimeErrorAction extends AnAction {
             return;
         }
 
-        log.info("Runtime error input extracted, source=" + errorInput.source() +
+        LOG.info("Runtime error input extracted, source=" + errorInput.source() +
                 ", fileName=" + errorInput.fileName() +
                 ", errorTextLength=" + errorInput.errorText().length() +
                 ", lineStart=" + errorInput.lineStart() +
@@ -72,16 +72,16 @@ public class ExplainRuntimeErrorAction extends AnAction {
             @Override
             public void run(@NotNull ProgressIndicator indicator) {
                 try {
-                    log.info("Creating explain runtime error request");
+                    LOG.info("Creating explain runtime error request");
 
                     final JaideErrorExplainRequest request = requestFactory.create(errorInput);
 
-                    log.info("Sending explain runtime error request");
+                    LOG.info("Sending explain runtime error request");
 
                     final JaideErrorExplanation errorExplanation =
                             JaideBackendClient.getInstance().explainError(request);
 
-                    log.info("Explain runtime error response processed, updating tool window");
+                    LOG.info("Explain runtime error response processed, updating tool window");
 
                     toolWindowService.open(e.getProject());
                     JaideToolWindowFactory.updateErrorExplanation(
@@ -89,10 +89,10 @@ public class ExplainRuntimeErrorAction extends AnAction {
                             errorExplanation
                     );
 
-                    log.info("Explain runtime error tool window updated");
+                    LOG.info("Explain runtime error tool window updated");
 
                 } catch (Exception ex) {
-                    log.warn("Explain runtime error action failed: " + ex.getMessage(), ex);
+                    LOG.warn("Explain runtime error action failed: " + ex.getMessage(), ex);
 
                     notificationService.showError(
                             e.getProject(),

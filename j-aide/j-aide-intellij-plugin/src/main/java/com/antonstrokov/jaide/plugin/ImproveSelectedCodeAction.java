@@ -27,7 +27,7 @@ import com.intellij.psi.PsiJavaFile;
 import org.jetbrains.annotations.NotNull;
 
 public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
-    private static final Logger log = Logger.getInstance(ImproveSelectedCodeAction.class);
+    private static final Logger LOG = Logger.getInstance(ImproveSelectedCodeAction.class);
     private final JaideEditorContextExtractor contextExtractor = new JaideEditorContextExtractor();
     private final JaideErrorMessageBuilder errorMessageBuilder = new JaideErrorMessageBuilder();
     private final JaideNotificationService notificationService = new JaideNotificationService();
@@ -41,12 +41,12 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
 
     @Override
     public void actionPerformed(@NotNull AnActionEvent e) {
-        log.info("Improve selected code action started");
+        LOG.info("Improve selected code action started");
 
         final JaideEditorContext context = contextExtractor.extract(e);
 
         if (context == null) {
-            log.warn("Improve action stopped: no selected code");
+            LOG.warn("Improve action stopped: no selected code");
             notificationService.showWarning(e.getProject(), JaideNotificationMessages.SELECT_CODE_FIRST);
             return;
         }
@@ -54,7 +54,7 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
         final boolean javaSource =
                 e.getData(CommonDataKeys.PSI_FILE) instanceof PsiJavaFile;
 
-        log.info("Improve context extracted, fileName=" + context.fileName() +
+        LOG.info("Improve context extracted, fileName=" + context.fileName() +
                 ", selectedCodeLength=" + context.selectedCode().length() +
                 ", lineStart=" + context.lineStart() +
                 ", lineEnd=" + context.lineEnd());
@@ -63,19 +63,19 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
             @Override
             public void run(@NotNull ProgressIndicator indicator) {
                 try {
-                    log.info("Creating improve request");
+                    LOG.info("Creating improve request");
 
                     final JaideImproveRequest request = requestFactory.create(context);
 
-                    log.info("Sending improve request");
+                    LOG.info("Sending improve request");
 
                     JaideImprovement improvement = JaideBackendClient.getInstance().improve(request);
 
-                    log.info("Improve response processed, improvedCodeLength=" +
+                    LOG.info("Improve response processed, improvedCodeLength=" +
                             getLength(improvement.improvedCode()));
 
                     if (validationService.isBlankImprovedCode(improvement.improvedCode())) {
-                        log.warn("Improve action stopped: blank improved code detected");
+                        LOG.warn("Improve action stopped: blank improved code detected");
 
                         notificationService.showWarning(
                                 e.getProject(),
@@ -102,7 +102,7 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
                     }
 
                     if (validationService.isNoOpImprovement(context.selectedCode(), improvement.improvedCode())) {
-                        log.warn("Improve action stopped: no-op improvement detected, selectedCodeLength=" +
+                        LOG.warn("Improve action stopped: no-op improvement detected, selectedCodeLength=" +
                                 context.selectedCode().length() +
                                 ", improvedCodeLength=" + getLength(improvement.improvedCode()));
 
@@ -115,7 +115,7 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
                     }
 
                     if (validationService.hasMarkdownCodeFence(improvement.improvedCode())) {
-                        log.warn(
+                        LOG.warn(
                                 "Improve action stopped: markdown code fence detected in improved code, " +
                                         "improvedCodeLength=" +
                                         getLength(improvement.improvedCode()));
@@ -129,7 +129,7 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
                     }
 
                     if (validationService.hasNoChangeDescriptions(improvement.changes())) {
-                        log.warn("Improve action stopped: missing change descriptions, improvedCodeLength=" +
+                        LOG.warn("Improve action stopped: missing change descriptions, improvedCodeLength=" +
                                 getLength(improvement.improvedCode()));
 
                         notificationService.showWarning(
@@ -150,12 +150,12 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
                             ) :
                                     JaideChangeVerificationResult.NOT_VERIFIABLE;
 
-                    log.info(
+                    LOG.info(
                             "Improve semantic verification result=" +
                                     verificationResult
                     );
 
-                    log.info("Storing latest improvement");
+                    LOG.info("Storing latest improvement");
 
                     final var project = e.getProject();
 
@@ -176,7 +176,7 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
                         );
                     }
 
-                    log.info("Latest improvement stored, updating tool window");
+                    LOG.info("Latest improvement stored, updating tool window");
 
                     toolWindowService.open(e.getProject());
 
@@ -187,10 +187,10 @@ public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
                             verificationResult
                     );
 
-                    log.info("Improve tool window updated");
+                    LOG.info("Improve tool window updated");
 
                 } catch (Exception ex) {
-                    log.warn("Improve action failed: " + ex.getMessage(), ex);
+                    LOG.warn("Improve action failed: " + ex.getMessage(), ex);
 
                     notificationService.showError(
                             e.getProject(),

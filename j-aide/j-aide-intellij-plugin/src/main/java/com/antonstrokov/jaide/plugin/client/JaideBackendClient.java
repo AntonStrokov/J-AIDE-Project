@@ -31,7 +31,7 @@ import java.net.http.HttpRequest;
 
 @Service(Service.Level.APP)
 public final class JaideBackendClient implements Disposable {
-    private static final Logger log = Logger.getInstance(JaideBackendClient.class);
+    private static final Logger LOG = Logger.getInstance(JaideBackendClient.class);
 
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final JaideBackendTransport backendTransport = new JaideBackendTransport();
@@ -54,13 +54,13 @@ public final class JaideBackendClient implements Disposable {
     public JaideExplanation explain(JaideExplainRequest request) throws IOException, InterruptedException {
         final String requestBody = buildExplainRequestBody(request);
 
-        log.info("Sending explain request to backend, requestBodyLength=" + requestBody.length());
+        LOG.info("Sending explain request to backend, requestBodyLength=" + requestBody.length());
 
         final HttpRequest httpRequest = buildExplainHttpRequest(requestBody);
 
         final String responseBody = send(httpRequest);
 
-        log.info("Explain response received, responseBodyLength=" + responseBody.length());
+        LOG.info("Explain response received, responseBodyLength=" + responseBody.length());
 
         return parseExplanation(responseBody);
     }
@@ -68,13 +68,13 @@ public final class JaideBackendClient implements Disposable {
     public JaideImprovement improve(JaideImproveRequest request) throws IOException, InterruptedException {
         final String requestBody = buildImproveRequestBody(request);
 
-        log.info("Sending improve request to backend, requestBodyLength=" + requestBody.length());
+        LOG.info("Sending improve request to backend, requestBodyLength=" + requestBody.length());
 
         final HttpRequest httpRequest = buildImproveHttpRequest(requestBody);
 
         final String responseBody = send(httpRequest);
 
-        log.info("Improve response received, responseBodyLength=" + responseBody.length());
+        LOG.info("Improve response received, responseBodyLength=" + responseBody.length());
 
         return parseImprovement(responseBody);
     }
@@ -83,13 +83,13 @@ public final class JaideBackendClient implements Disposable {
             throws IOException, InterruptedException {
         final String requestBody = buildTestGenerationRequestBody(request);
 
-        log.info("Sending test generation request to backend, requestBodyLength=" + requestBody.length());
+        LOG.info("Sending test generation request to backend, requestBodyLength=" + requestBody.length());
 
         final HttpRequest httpRequest = buildTestGenerationHttpRequest(requestBody);
 
         final String responseBody = send(httpRequest);
 
-        log.info("Test generation response received, responseBodyLength=" + responseBody.length());
+        LOG.info("Test generation response received, responseBodyLength=" + responseBody.length());
 
         return parseTestGenerationResponse(responseBody);
     }
@@ -98,13 +98,13 @@ public final class JaideBackendClient implements Disposable {
             throws IOException, InterruptedException {
         final String requestBody = buildErrorExplainRequestBody(request);
 
-        log.info("Sending explain error request to backend, requestBodyLength=" + requestBody.length());
+        LOG.info("Sending explain error request to backend, requestBodyLength=" + requestBody.length());
 
         final HttpRequest httpRequest = buildErrorExplainHttpRequest(requestBody);
 
         final String responseBody = send(httpRequest);
 
-        log.info("Explain error response received, responseBodyLength=" + responseBody.length());
+        LOG.info("Explain error response received, responseBodyLength=" + responseBody.length());
 
         return parseErrorExplanation(responseBody);
     }
@@ -118,7 +118,7 @@ public final class JaideBackendClient implements Disposable {
 
         final String responseBody = send(httpRequest);
 
-        log.info("AI health response received, responseBodyLength=" +
+        LOG.info("AI health response received, responseBodyLength=" +
                 responseBody.length());
 
         return objectMapper.readValue(

@@ -14,7 +14,7 @@ import com.intellij.openapi.project.Project;
 import java.awt.datatransfer.DataFlavor;
 
 public class JaideRuntimeErrorInputExtractor {
-    private static final Logger log = Logger.getInstance(JaideRuntimeErrorInputExtractor.class);
+    private static final Logger LOG = Logger.getInstance(JaideRuntimeErrorInputExtractor.class);
 
     private final JaideEditorContextExtractor contextExtractor = new JaideEditorContextExtractor();
 
@@ -22,7 +22,7 @@ public class JaideRuntimeErrorInputExtractor {
         final JaideEditorContext context = contextExtractor.extract(event);
 
         if (context != null) {
-            log.info("Runtime error input extracted from editor selection, fileName=" + context.fileName() +
+            LOG.info("Runtime error input extracted from editor selection, fileName=" + context.fileName() +
                     ", textLength=" + context.selectedCode().length() +
                     ", lineStart=" + context.lineStart() +
                     ", lineEnd=" + context.lineEnd());
@@ -46,13 +46,13 @@ public class JaideRuntimeErrorInputExtractor {
         final String clipboardText = getClipboardText();
 
         if (clipboardText == null || clipboardText.isBlank()) {
-            log.warn("Runtime error input was not found: no editor selection and clipboard is empty");
+            LOG.warn("Runtime error input was not found: no editor selection and clipboard is empty");
             return null;
         }
 
         final Project project = event.getProject();
 
-        log.info("Runtime error input extracted from clipboard, textLength=" + clipboardText.length());
+        LOG.info("Runtime error input extracted from clipboard, textLength=" + clipboardText.length());
 
         return new JaideRuntimeErrorInput(
                 clipboardText,
@@ -76,7 +76,7 @@ public class JaideRuntimeErrorInputExtractor {
 
             return null;
         } catch (Exception ex) {
-            log.warn("Cannot read clipboard text: " + ex.getMessage(), ex);
+            LOG.warn("Cannot read clipboard text: " + ex.getMessage(), ex);
             return null;
         }
     }

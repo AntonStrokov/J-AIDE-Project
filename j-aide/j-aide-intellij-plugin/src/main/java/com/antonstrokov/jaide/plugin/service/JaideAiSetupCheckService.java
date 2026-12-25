@@ -16,7 +16,7 @@ import java.util.function.Consumer;
 
 public class JaideAiSetupCheckService {
 
-    private static final Logger log =
+    private static final Logger LOG =
             Logger.getInstance(JaideAiSetupCheckService.class);
 
     private final JaideErrorMessageBuilder errorMessageBuilder =
@@ -70,7 +70,7 @@ public class JaideAiSetupCheckService {
         try {
             response = healthCall.call();
         } catch (Exception exception) {
-            log.warn(
+            LOG.warn(
                     "AI setup backend check failed: " +
                             exception.getMessage(),
                     exception
@@ -81,7 +81,7 @@ public class JaideAiSetupCheckService {
             return;
         }
 
-        log.info(
+        LOG.info(
                 "AI setup check completed, backendStatus=" +
                         response.backendStatus() +
                         ", providerStatus=" +
@@ -95,7 +95,7 @@ public class JaideAiSetupCheckService {
         try {
             resultConsumer.accept(response);
         } catch (RuntimeException exception) {
-            log.warn(
+            LOG.warn(
                     "AI setup result update failed: " +
                             exception.getMessage(),
                     exception

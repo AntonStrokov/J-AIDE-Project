@@ -19,7 +19,7 @@ import com.intellij.openapi.progress.Task;
 import org.jetbrains.annotations.NotNull;
 
 public class ExplainSelectedCodeAction extends JaideSelectedCodeAction {
-    private static final Logger log = Logger.getInstance(ExplainSelectedCodeAction.class);
+    private static final Logger LOG = Logger.getInstance(ExplainSelectedCodeAction.class);
     private final JaideEditorContextExtractor contextExtractor = new JaideEditorContextExtractor();
     private final JaideErrorMessageBuilder errorMessageBuilder = new JaideErrorMessageBuilder();
     private final JaideNotificationService notificationService = new JaideNotificationService();
@@ -28,17 +28,17 @@ public class ExplainSelectedCodeAction extends JaideSelectedCodeAction {
 
     @Override
     public void actionPerformed(@NotNull AnActionEvent e) {
-        log.info("Explain selected code action started");
+        LOG.info("Explain selected code action started");
 
         final JaideEditorContext context = contextExtractor.extract(e);
 
         if (context == null) {
-            log.warn("Explain action stopped: no selected code");
+            LOG.warn("Explain action stopped: no selected code");
             notificationService.showWarning(e.getProject(), JaideNotificationMessages.SELECT_CODE_FIRST);
             return;
         }
 
-        log.info("Explain context extracted, fileName=" + context.fileName() +
+        LOG.info("Explain context extracted, fileName=" + context.fileName() +
                 ", selectedCodeLength=" + context.selectedCode().length() +
                 ", lineStart=" + context.lineStart() +
                 ", lineEnd=" + context.lineEnd());
@@ -47,16 +47,16 @@ public class ExplainSelectedCodeAction extends JaideSelectedCodeAction {
             @Override
             public void run(@NotNull ProgressIndicator indicator) {
                 try {
-                    log.info("Creating explain request");
+                    LOG.info("Creating explain request");
 
                     final JaideExplainRequest request = requestFactory.create(context);
 
-                    log.info("Explain request created, mode=" + request.mode());
-                    log.info("Sending explain request");
+                    LOG.info("Explain request created, mode=" + request.mode());
+                    LOG.info("Sending explain request");
 
                     final JaideExplanation explanation = JaideBackendClient.getInstance().explain(request);
 
-                    log.info("Explain response processed, updating tool window");
+                    LOG.info("Explain response processed, updating tool window");
 
                     toolWindowService.open(e.getProject());
                     JaideToolWindowFactory.updateExplanation(
@@ -64,10 +64,10 @@ public class ExplainSelectedCodeAction extends JaideSelectedCodeAction {
                             explanation
                     );
 
-                    log.info("Explain tool window updated");
+                    LOG.info("Explain tool window updated");
 
                 } catch (Exception ex) {
-                    log.warn("Explain action failed: " + ex.getMessage(), ex);
+                    LOG.warn("Explain action failed: " + ex.getMessage(), ex);
 
                     notificationService.showError(
                             e.getProject(),
