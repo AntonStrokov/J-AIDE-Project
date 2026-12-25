@@ -13,11 +13,30 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
+import static com.antonstrokov.j_aide.core.dto.health.AiProviderHealthDiagnosticCode.INVALID_PROVIDER_RESPONSE;
+import static com.antonstrokov.j_aide.core.dto.health.AiProviderHealthDiagnosticCode.MODEL_NOT_FOUND;
+import static com.antonstrokov.j_aide.core.dto.health.AiProviderHealthDiagnosticCode.MODEL_TRIAL_FAILED;
+import static com.antonstrokov.j_aide.core.dto.health.AiProviderHealthDiagnosticCode.NONE;
+import static com.antonstrokov.j_aide.core.dto.health.AiProviderHealthDiagnosticCode.PROVIDER_HTTP_ERROR;
+import static com.antonstrokov.j_aide.core.dto.health.AiProviderHealthDiagnosticCode.PROVIDER_UNREACHABLE;
+import static com.antonstrokov.j_aide.core.dto.health.AiProviderHealthStatus.FAILED;
+import static com.antonstrokov.j_aide.core.dto.health.AiProviderHealthStatus.READY;
+import static com.antonstrokov.j_aide.core.dto.health.AiProviderHealthStatus.UNKNOWN;
+import static com.antonstrokov.j_aide.core.util.Constants.INVALID_MODEL_LIST_MESSAGE;
+import static com.antonstrokov.j_aide.core.util.Constants.MODEL_AVAILABLE_MESSAGE;
+import static com.antonstrokov.j_aide.core.util.Constants.MODEL_NOT_AVAILABLE_MESSAGE;
+import static com.antonstrokov.j_aide.core.util.Constants.MODEL_READY_MESSAGE;
+import static com.antonstrokov.j_aide.core.util.Constants.MODEL_TRIAL_FAILED_MESSAGE;
+import static com.antonstrokov.j_aide.core.util.Constants.MODEL_TRIAL_PROMPT;
+import static com.antonstrokov.j_aide.core.util.Constants.PROVIDER_HTTP_ERROR_LOG;
+import static com.antonstrokov.j_aide.core.util.Constants.PROVIDER_HTTP_ERROR_MESSAGE;
+import static com.antonstrokov.j_aide.core.util.Constants.PROVIDER_UNREACHABLE_LOG;
+import static com.antonstrokov.j_aide.core.util.Constants.PROVIDER_UNREACHABLE_MESSAGE;
+
 @Service
 public class AiProviderHealthService {
-    private static final Logger log =
-            LoggerFactory.getLogger(AiProviderHealthService.class);
-    private static final String MODEL_TRIAL_PROMPT = "Reply with OK.";
+
+    private static final Logger LOG = LoggerFactory.getLogger(AiProviderHealthService.class);
 
     private final OllamaClient ollamaClient;
     private final AiProperties aiProperties;
@@ -45,101 +64,105 @@ public class AiProviderHealthService {
         try {
             final var versionResponse = ollamaClient.getVersion();
             final OllamaTagsResponse tagsResponse = ollamaClient.getModels();
+            final String providerVersion = versionResponse == null ? null : versionResponse.version();
 
-            final String providerVersion = versionResponse == null ?
-                    null :
-                    versionResponse.version();
-
-            if (!hasValidModelList(tagsResponse)) {
-                return new AiProviderHealthResult(
-                        AiProviderHealthStatus.READY,
-                        AiProviderHealthStatus.READY,
-                        AiProviderHealthStatus.UNKNOWN,
-                        providerVersion,
-                        System.currentTimeMillis() - startedAt,
-                        "AI provider returned an invalid model list.",
-                        AiProviderHealthDiagnosticCode.INVALID_PROVIDER_RESPONSE,
-                        configuredModel
-                );
-            }
-
-            final boolean configuredModelAvailable =
-                    isConfiguredModelAvailable(tagsResponse);
-
-            final boolean configuredModelReady = configuredModelAvailable &&
-                    (!runTrialGeneration || isConfiguredModelReady());
-
-            final String message;
-            final AiProviderHealthDiagnosticCode diagnosticCode;
-
-            if (!configuredModelAvailable) {
-                message = "Configured AI model is not available: " +
-                        configuredModel;
-                diagnosticCode = AiProviderHealthDiagnosticCode.MODEL_NOT_FOUND;
-            } else if (!configuredModelReady) {
-                message = "Configured AI model did not pass trial generation: " +
-                        configuredModel;
-                diagnosticCode = AiProviderHealthDiagnosticCode.MODEL_TRIAL_FAILED;
-            } else {
-                message = runTrialGeneration ?
-                        "AI provider and configured model are ready." :
-                        "AI provider and configured model are available.";
-                diagnosticCode = AiProviderHealthDiagnosticCode.NONE;
-            }
-
-            return new AiProviderHealthResult(
-                    AiProviderHealthStatus.READY,
-                    AiProviderHealthStatus.READY,
-                    configuredModelReady ?
-                            AiProviderHealthStatus.READY :
-                            AiProviderHealthStatus.FAILED,
-                    providerVersion,
-                    System.currentTimeMillis() - startedAt,
-                    message,
-                    diagnosticCode,
-                    configuredModel
-            );
+            return checkModelHealth(tagsResponse, providerVersion, configuredModel, startedAt, runTrialGeneration);
         } catch (RestClientResponseException ex) {
-            final int statusCode = ex.getStatusCode().value();
-
-            log.warn(
-                    "Ollama provider health check failed: baseUrl={}, httpStatus={}",
-                    aiProperties.ollama().baseUrl(),
-                    statusCode,
-                    ex
-            );
-
-            return new AiProviderHealthResult(
-                    AiProviderHealthStatus.READY,
-                    AiProviderHealthStatus.FAILED,
-                    AiProviderHealthStatus.UNKNOWN,
-                    null,
-                    System.currentTimeMillis() - startedAt,
-                    "AI provider returned HTTP " + statusCode + ": " +
-                            aiProperties.ollama().baseUrl(),
-                    AiProviderHealthDiagnosticCode.PROVIDER_HTTP_ERROR,
-                    configuredModel
-            );
+            return handleHttpError(ex, configuredModel, startedAt);
         } catch (RestClientException ex) {
-
-            log.warn(
-                    "Ollama provider health check failed: baseUrl={}",
-                    aiProperties.ollama().baseUrl(),
-                    ex
-            );
-
-            return new AiProviderHealthResult(
-                    AiProviderHealthStatus.READY,
-                    AiProviderHealthStatus.FAILED,
-                    AiProviderHealthStatus.UNKNOWN,
-                    null,
-                    System.currentTimeMillis() - startedAt,
-                    "AI provider is not reachable: " +
-                            aiProperties.ollama().baseUrl(),
-                    AiProviderHealthDiagnosticCode.PROVIDER_UNREACHABLE,
-                    configuredModel
-            );
+            return handleConnectionError(ex, configuredModel, startedAt);
         }
+    }
+
+    private AiProviderHealthResult checkModelHealth(
+            OllamaTagsResponse tagsResponse,
+            String providerVersion,
+            String configuredModel,
+            long startedAt,
+            boolean runTrialGeneration
+    ) {
+        if (!hasValidModelList(tagsResponse)) {
+            return createProviderReadyResult(UNKNOWN, providerVersion, startedAt,
+                    INVALID_MODEL_LIST_MESSAGE, INVALID_PROVIDER_RESPONSE, configuredModel);
+        }
+
+        if (!isConfiguredModelAvailable(tagsResponse)) {
+            return createProviderReadyResult(FAILED, providerVersion, startedAt,
+                    MODEL_NOT_AVAILABLE_MESSAGE.formatted(configuredModel), MODEL_NOT_FOUND, configuredModel);
+        }
+
+        if (runTrialGeneration && !isConfiguredModelReady()) {
+            return createProviderReadyResult(FAILED, providerVersion, startedAt,
+                    MODEL_TRIAL_FAILED_MESSAGE.formatted(configuredModel), MODEL_TRIAL_FAILED, configuredModel);
+        }
+
+        final String message = runTrialGeneration ? MODEL_READY_MESSAGE : MODEL_AVAILABLE_MESSAGE;
+        return createProviderReadyResult(READY, providerVersion, startedAt, message, NONE, configuredModel);
+    }
+
+    private AiProviderHealthResult handleHttpError(
+            RestClientResponseException exception,
+            String configuredModel,
+            long startedAt
+    ) {
+        final int statusCode = exception.getStatusCode().value();
+        final String baseUrl = aiProperties.ollama().baseUrl();
+
+        LOG.warn(PROVIDER_HTTP_ERROR_LOG, baseUrl, statusCode, exception);
+
+        return createProviderFailedResult(startedAt,
+                PROVIDER_HTTP_ERROR_MESSAGE.formatted(statusCode, baseUrl), PROVIDER_HTTP_ERROR, configuredModel);
+    }
+
+    private AiProviderHealthResult handleConnectionError(
+            RestClientException exception,
+            String configuredModel,
+            long startedAt
+    ) {
+        final String baseUrl = aiProperties.ollama().baseUrl();
+
+        LOG.warn(PROVIDER_UNREACHABLE_LOG, baseUrl, exception);
+
+        return createProviderFailedResult(startedAt,
+                PROVIDER_UNREACHABLE_MESSAGE.formatted(baseUrl), PROVIDER_UNREACHABLE, configuredModel);
+    }
+
+    private AiProviderHealthResult createProviderReadyResult(
+            AiProviderHealthStatus modelStatus,
+            String providerVersion,
+            long startedAt,
+            String message,
+            AiProviderHealthDiagnosticCode diagnosticCode,
+            String configuredModel
+    ) {
+        return new AiProviderHealthResult(
+                READY,
+                READY,
+                modelStatus,
+                providerVersion,
+                System.currentTimeMillis() - startedAt,
+                message,
+                diagnosticCode,
+                configuredModel
+        );
+    }
+
+    private AiProviderHealthResult createProviderFailedResult(
+            long startedAt,
+            String message,
+            AiProviderHealthDiagnosticCode diagnosticCode,
+            String configuredModel
+    ) {
+        return new AiProviderHealthResult(
+                READY,
+                FAILED,
+                UNKNOWN,
+                null,
+                System.currentTimeMillis() - startedAt,
+                message,
+                diagnosticCode,
+                configuredModel
+        );
     }
 
     private boolean isConfiguredModelAvailable(OllamaTagsResponse tagsResponse) {
@@ -152,7 +175,7 @@ public class AiProviderHealthService {
         return tagsResponse.models().stream()
                 .anyMatch(modelInfo -> modelInfo != null &&
                         (configuredModel.equals(modelInfo.name()) ||
-                        configuredModel.equals(modelInfo.model())));
+                                configuredModel.equals(modelInfo.model())));
     }
 
     private boolean isSuccessfulTrialResponse(OllamaGenerateResponse response) {
@@ -164,8 +187,7 @@ public class AiProviderHealthService {
 
     private boolean isConfiguredModelReady() {
         try {
-            final OllamaGenerateResponse response =
-                    ollamaClient.generate(MODEL_TRIAL_PROMPT);
+            final OllamaGenerateResponse response = ollamaClient.generate(MODEL_TRIAL_PROMPT);
 
             return isSuccessfulTrialResponse(response);
         } catch (RestClientException exception) {
@@ -177,10 +199,10 @@ public class AiProviderHealthService {
         return response != null &&
                 response.models() != null &&
                 response.models().stream().allMatch(modelInfo ->
-                modelInfo != null &&
-                        (hasText(modelInfo.name()) ||
-                        hasText(modelInfo.model()))
-        );
+                        modelInfo != null &&
+                                (hasText(modelInfo.name()) ||
+                                        hasText(modelInfo.model()))
+                );
     }
 
     private boolean hasText(String value) {

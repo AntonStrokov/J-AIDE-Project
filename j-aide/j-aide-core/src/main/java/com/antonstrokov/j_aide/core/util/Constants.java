@@ -76,6 +76,18 @@ public final class Constants {
     public static final String RETRY_SUCCESS_LOG = "Retry succeeded and returned valid structured {} response";
     public static final String RETRY_FAILURE_LOG = "AI {} retry also failed, returning fallback";
 
+    public static final String MODEL_TRIAL_PROMPT = "Reply with OK.";
+    public static final String INVALID_MODEL_LIST_MESSAGE = "AI provider returned an invalid model list.";
+    public static final String MODEL_NOT_AVAILABLE_MESSAGE = "Configured AI model is not available: %s";
+    public static final String MODEL_TRIAL_FAILED_MESSAGE = "Configured AI model did not pass trial generation: %s";
+    public static final String MODEL_READY_MESSAGE = "AI provider and configured model are ready.";
+    public static final String MODEL_AVAILABLE_MESSAGE = "AI provider and configured model are available.";
+    public static final String PROVIDER_HTTP_ERROR_MESSAGE = "AI provider returned HTTP %s: %s";
+    public static final String PROVIDER_UNREACHABLE_MESSAGE = "AI provider is not reachable: %s";
+    public static final String PROVIDER_HTTP_ERROR_LOG =
+            "Ollama provider health check failed: baseUrl={}, httpStatus={}";
+    public static final String PROVIDER_UNREACHABLE_LOG = "Ollama provider health check failed: baseUrl={}";
+
     private Constants() {
     }
 }

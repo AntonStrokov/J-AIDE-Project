@@ -4,6 +4,7 @@ import com.antonstrokov.j_aide.core.config.AiProperties;
 import com.antonstrokov.j_aide.core.dto.health.AiProviderHealthDiagnosticCode;
 import com.antonstrokov.j_aide.core.dto.health.AiProviderHealthResult;
 import com.antonstrokov.j_aide.core.integration.ollama.OllamaClient;
+import com.antonstrokov.j_aide.core.integration.ollama.dto.OllamaGenerateResponse;
 import com.antonstrokov.j_aide.core.integration.ollama.dto.OllamaModelInfo;
 import com.antonstrokov.j_aide.core.integration.ollama.dto.OllamaTagsResponse;
 import com.antonstrokov.j_aide.core.integration.ollama.dto.OllamaVersionResponse;
@@ -43,6 +44,12 @@ class AiProviderHealthServiceTest {
     private static final int OLLAMA_PORT = 11434;
     private static final long HEALTH_TIMEOUT_SECONDS = 60L;
 
+    private static final String PROVIDER_VERSION = "test-version";
+    private static final String AVAILABLE_MESSAGE = "AI provider and configured model are available.";
+    private static final String READY_MESSAGE = "AI provider and configured model are ready.";
+    private static final String TRIAL_PROMPT = "Reply with OK.";
+    private static final String TRIAL_RESPONSE = "OK";
+
     private OllamaClient ollamaClient;
     private AiProviderHealthService service;
 
@@ -79,7 +86,7 @@ class AiProviderHealthServiceTest {
         final OllamaVersionResponse versionResponse =
                 mock(OllamaVersionResponse.class);
 
-        when(versionResponse.version()).thenReturn("test-version");
+        when(versionResponse.version()).thenReturn(PROVIDER_VERSION);
         when(ollamaClient.getVersion()).thenReturn(versionResponse);
 
         service = new AiProviderHealthService(ollamaClient, properties);
@@ -214,5 +221,46 @@ class AiProviderHealthServiceTest {
 
         verify(ollamaClient, never()).getModels();
         verify(ollamaClient, never()).generate(anyString());
+    }
+
+    @Test
+    void shouldReportAvailableModelWithoutTrialGeneration() {
+        stubConfiguredModel();
+
+        final AiProviderHealthResult result = service.getHealthInfo();
+
+        assertEquals(READY, result.backendStatus());
+        assertEquals(READY, result.providerStatus());
+        assertEquals(READY, result.modelStatus());
+        assertEquals(AiProviderHealthDiagnosticCode.NONE, result.diagnosticCode());
+        assertEquals(PROVIDER_VERSION, result.providerVersion());
+        assertEquals(CONFIGURED_MODEL, result.configuredModel());
+        assertEquals(AVAILABLE_MESSAGE, result.message());
+        verify(ollamaClient, never()).generate(anyString());
+    }
+
+    @Test
+    void shouldReportReadyModelAfterSuccessfulTrial() {
+        stubConfiguredModel();
+        when(ollamaClient.generate(TRIAL_PROMPT))
+                .thenReturn(new OllamaGenerateResponse(TRIAL_RESPONSE, true));
+
+        final AiProviderHealthResult result = service.getSetupHealthInfo();
+
+        assertEquals(READY, result.backendStatus());
+        assertEquals(READY, result.providerStatus());
+        assertEquals(READY, result.modelStatus());
+        assertEquals(AiProviderHealthDiagnosticCode.NONE, result.diagnosticCode());
+        assertEquals(PROVIDER_VERSION, result.providerVersion());
+        assertEquals(CONFIGURED_MODEL, result.configuredModel());
+        assertEquals(READY_MESSAGE, result.message());
+        verify(ollamaClient).generate(TRIAL_PROMPT);
+    }
+
+    private void stubConfiguredModel() {
+        final OllamaModelInfo modelInfo = mock(OllamaModelInfo.class);
+        when(modelInfo.name()).thenReturn(CONFIGURED_MODEL);
+        when(ollamaClient.getModels())
+                .thenReturn(new OllamaTagsResponse(List.of(modelInfo)));
     }
 }
