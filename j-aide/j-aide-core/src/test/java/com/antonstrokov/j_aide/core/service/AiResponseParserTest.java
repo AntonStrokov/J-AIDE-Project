@@ -6,6 +6,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
+import static com.antonstrokov.j_aide.core.util.TestConstants.EXPLANATION_SUMMARY;
+import static com.antonstrokov.j_aide.core.util.TestConstants.FAST_MODE;
+import static com.antonstrokov.j_aide.core.util.TestConstants.JAVA_LANGUAGE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -13,9 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class AiResponseParserTest {
 
-    private static final String MODE = "FAST";
-    private static final String LANGUAGE = "java";
-    private static final String SUMMARY = "Example explanation";
     private static final String EXPLAIN_JSON = """
             {
               "summary": "Example explanation",
@@ -46,11 +46,11 @@ class AiResponseParserTest {
 
     @Test
     void shouldParseValidExplanation() throws JsonProcessingException {
-        final AiExplainResult result = parser.parseExplainResponse(EXPLAIN_JSON, MODE, LANGUAGE);
+        final AiExplainResult result = parser.parseExplainResponse(EXPLAIN_JSON, FAST_MODE, JAVA_LANGUAGE);
 
-        assertEquals(SUMMARY, result.getExplanation().getSummary());
-        assertEquals(MODE, result.getMode());
-        assertEquals(LANGUAGE, result.getLanguage());
+        assertEquals(EXPLANATION_SUMMARY, result.getExplanation().getSummary());
+        assertEquals(FAST_MODE, result.getMode());
+        assertEquals(JAVA_LANGUAGE, result.getLanguage());
         assertNull(result.getRawJson());
         assertFalse(result.getRetried());
     }
@@ -58,20 +58,20 @@ class AiResponseParserTest {
     @Test
     void shouldRejectInvalidJson() {
         assertThrows(JsonProcessingException.class,
-                () -> parser.parseExplainResponse("not json", MODE, LANGUAGE));
+                () -> parser.parseExplainResponse("not json", FAST_MODE, JAVA_LANGUAGE));
     }
 
     @Test
     void shouldRejectMissingSummary() {
         final RuntimeException exception = assertThrows(RuntimeException.class,
-                () -> parser.parseExplainResponse("{}", MODE, LANGUAGE));
+                () -> parser.parseExplainResponse("{}", FAST_MODE, JAVA_LANGUAGE));
 
         assertEquals("Invalid AI JSON structure: summary is missing", exception.getMessage());
     }
 
     @Test
     void shouldSupplyDefaultTestRiskHint() throws JsonProcessingException {
-        final AiTestGenerationResult result = parser.parseTestGenerationResponse(TEST_JSON, MODE, LANGUAGE);
+        final AiTestGenerationResult result = parser.parseTestGenerationResponse(TEST_JSON, FAST_MODE, JAVA_LANGUAGE);
 
         assertEquals("Явных рисков не обнаружено", result.getTestResult().getRiskHint());
     }
@@ -79,7 +79,7 @@ class AiResponseParserTest {
     @Test
     void shouldRejectMissingImproveChanges() {
         final RuntimeException exception = assertThrows(RuntimeException.class,
-                () -> parser.parseImproveResponse(IMPROVE_WITHOUT_CHANGES_JSON, MODE, LANGUAGE));
+                () -> parser.parseImproveResponse(IMPROVE_WITHOUT_CHANGES_JSON, FAST_MODE, JAVA_LANGUAGE));
 
         assertEquals("Invalid AI JSON structure: changes is missing", exception.getMessage());
     }

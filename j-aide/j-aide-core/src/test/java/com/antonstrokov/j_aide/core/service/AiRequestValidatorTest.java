@@ -1,8 +1,8 @@
 package com.antonstrokov.j_aide.core.service;
 
-import com.antonstrokov.j_aide.core.config.AiProperties;
 import org.junit.jupiter.api.Test;
 
+import static com.antonstrokov.j_aide.core.util.TestSupport.createAiProperties;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -18,7 +18,7 @@ class AiRequestValidatorTest {
     private static final String BLANK_TEXT = " ";
 
     private final AiRequestValidator validator = new AiRequestValidator(
-            new AiProperties(null, new AiProperties.Limits(MAX_LENGTH, MAX_LENGTH, MAX_LENGTH))
+            createAiProperties(MAX_LENGTH)
     );
 
     @Test

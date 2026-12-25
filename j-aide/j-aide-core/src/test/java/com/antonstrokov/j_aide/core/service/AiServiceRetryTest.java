@@ -1,11 +1,14 @@
 package com.antonstrokov.j_aide.core.service;
 
-import com.antonstrokov.j_aide.core.config.AiProperties;
 import com.antonstrokov.j_aide.core.dto.explain.AiExplainResult;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.langchain4j.model.ollama.OllamaChatModel;
 import org.junit.jupiter.api.Test;
 
+import static com.antonstrokov.j_aide.core.util.TestConstants.EXAMPLE_CODE;
+import static com.antonstrokov.j_aide.core.util.TestConstants.EXPLANATION_SUMMARY;
+import static com.antonstrokov.j_aide.core.util.TestConstants.FAST_MODE;
+import static com.antonstrokov.j_aide.core.util.TestConstants.JAVA_LANGUAGE;
+import static com.antonstrokov.j_aide.core.util.TestSupport.createAiService;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -18,13 +21,9 @@ import static org.mockito.Mockito.when;
 
 class AiServiceRetryTest {
 
-    private static final String FAST_MODE = "FAST";
     private static final String SMART_MODE = "SMART";
-    private static final String LANGUAGE = "java";
-    private static final String CODE = "class Example {}";
     private static final String FIRST_INVALID = "first invalid response";
     private static final String SECOND_INVALID = "second invalid response";
-    private static final String SUMMARY = "Example explanation";
     private static final int MAX_LENGTH = 1000;
     private static final int RETRY_CALL_COUNT = 2;
     private static final String VALID_JSON = """
@@ -37,10 +36,7 @@ class AiServiceRetryTest {
             """;
 
     private final OllamaChatModel model = mock(OllamaChatModel.class);
-    private final AiService service = new AiService(
-            model, new AiProperties(null, new AiProperties.Limits(MAX_LENGTH, MAX_LENGTH, MAX_LENGTH)),
-            new ObjectMapper()
-    );
+    private final AiService service = createAiService(model, MAX_LENGTH);
 
     @Test
     void shouldReturnFallbackWithoutRetryInFastMode() {
@@ -59,7 +55,7 @@ class AiServiceRetryTest {
 
         final AiExplainResult result = explain(SMART_MODE);
 
-        assertEquals(SUMMARY, result.getExplanation().getSummary());
+        assertEquals(EXPLANATION_SUMMARY, result.getExplanation().getSummary());
         assertNull(result.getRawJson());
         assertTrue(result.getRetried());
         verify(model, times(RETRY_CALL_COUNT)).chat(anyString());
@@ -89,6 +85,6 @@ class AiServiceRetryTest {
     }
 
     private AiExplainResult explain(String mode) {
-        return service.explain(CODE, mode, LANGUAGE, null, null, null, null, null, null, null);
+        return service.explain(EXAMPLE_CODE, mode, JAVA_LANGUAGE, null, null, null, null, null, null, null);
     }
 }
