@@ -14,22 +14,34 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.client.*;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 
 import java.net.ConnectException;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static com.antonstrokov.j_aide.core.dto.health.AiProviderHealthStatus.*;
+import static com.antonstrokov.j_aide.core.dto.health.AiProviderHealthStatus.FAILED;
+import static com.antonstrokov.j_aide.core.dto.health.AiProviderHealthStatus.READY;
+import static com.antonstrokov.j_aide.core.dto.health.AiProviderHealthStatus.UNKNOWN;
+import static com.antonstrokov.j_aide.core.util.TestSupport.createOllamaProperties;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class AiProviderHealthServiceTest {
 
     private static final String CONFIGURED_MODEL = "qwen2.5-coder:7b";
+    private static final int OLLAMA_PORT = 11434;
+    private static final long HEALTH_TIMEOUT_SECONDS = 60L;
 
     private OllamaClient ollamaClient;
     private AiProviderHealthService service;
@@ -59,15 +71,8 @@ class AiProviderHealthServiceTest {
 
     @BeforeEach
     void setUp() {
-        final AiProperties properties = new AiProperties(
-                new AiProperties.Ollama(
-                        "http://127.0.0.1:11434",
-                        CONFIGURED_MODEL,
-                        0.1,
-                        60
-                ),
-                new AiProperties.Limits(2000, 15000, 2000)
-        );
+        final AiProperties properties = createOllamaProperties(
+                OLLAMA_PORT, CONFIGURED_MODEL, HEALTH_TIMEOUT_SECONDS);
 
         ollamaClient = mock(OllamaClient.class);
 
