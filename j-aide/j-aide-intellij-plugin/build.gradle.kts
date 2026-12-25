@@ -87,7 +87,7 @@ dependencies {
 checkstyle {
     toolVersion = "10.26.1"
     configFile = file("../config/checkstyle/checkstyle.xml")
-    isIgnoreFailures = true
+    isIgnoreFailures = false
 }
 
 val verifyReleaseVersionAlignment by tasks.registering {
