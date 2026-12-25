@@ -18,7 +18,7 @@ import com.intellij.openapi.progress.ProgressIndicator;
 import com.intellij.openapi.progress.Task;
 import org.jetbrains.annotations.NotNull;
 
-public class ExplainSelectedCodeAction extends JaideSelectedCodeAction {
+public class ExplainSelectedCodeAction extends AbstractJaideSelectedCodeAction {
     private static final Logger LOG = Logger.getInstance(ExplainSelectedCodeAction.class);
     private final JaideEditorContextExtractor contextExtractor = new JaideEditorContextExtractor();
     private final JaideErrorMessageBuilder errorMessageBuilder = new JaideErrorMessageBuilder();

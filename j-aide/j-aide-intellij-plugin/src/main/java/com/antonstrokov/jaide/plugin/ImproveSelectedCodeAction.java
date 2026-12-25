@@ -26,7 +26,7 @@ import com.intellij.openapi.progress.Task;
 import com.intellij.psi.PsiJavaFile;
 import org.jetbrains.annotations.NotNull;
 
-public class ImproveSelectedCodeAction extends JaideSelectedCodeAction {
+public class ImproveSelectedCodeAction extends AbstractJaideSelectedCodeAction {
     private static final Logger LOG = Logger.getInstance(ImproveSelectedCodeAction.class);
     private final JaideEditorContextExtractor contextExtractor = new JaideEditorContextExtractor();
     private final JaideErrorMessageBuilder errorMessageBuilder = new JaideErrorMessageBuilder();

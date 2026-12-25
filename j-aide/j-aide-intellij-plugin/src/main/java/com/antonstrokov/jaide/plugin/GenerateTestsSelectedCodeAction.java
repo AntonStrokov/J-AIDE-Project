@@ -26,7 +26,7 @@ import com.intellij.openapi.progress.Task;
 import com.intellij.openapi.project.Project;
 import org.jetbrains.annotations.NotNull;
 
-public class GenerateTestsSelectedCodeAction extends JaideSelectedCodeAction {
+public class GenerateTestsSelectedCodeAction extends AbstractJaideSelectedCodeAction {
     private static final Logger LOG = Logger.getInstance(GenerateTestsSelectedCodeAction.class);
     private final JaideEditorContextExtractor contextExtractor = new JaideEditorContextExtractor();
     private final JaideErrorMessageBuilder errorMessageBuilder = new JaideErrorMessageBuilder();
