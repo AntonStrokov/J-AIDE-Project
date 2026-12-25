@@ -13,11 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 class JaideImproveResponseDeserializationTest {
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
-
-    @Test
-    void shouldDeserializeStructuredChangeFacts() throws Exception {
-        final String json = """
+    private static final String STRUCTURED_CHANGE_FACTS_JSON = """
                 {
                   "improvement": {
                     "summary": "Improved method name",
@@ -39,6 +35,25 @@ class JaideImproveResponseDeserializationTest {
                   "success": true
                 }
                 """;
+
+    private static final String LEGACY_IMPROVE_JSON = """
+                {
+                  "improvement": {
+                    "summary": "Improved code",
+                    "improvedCode": "class Example {}",
+                    "changes": [],
+                    "riskHint": "none",
+                    "confidence": "high"
+                  },
+                  "success": true
+                }
+                """;
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
+
+    @Test
+    void shouldDeserializeStructuredChangeFacts() throws Exception {
+        final String json = STRUCTURED_CHANGE_FACTS_JSON;
 
         final JaideImproveResponse response =
                 objectMapper.readValue(
@@ -64,18 +79,7 @@ class JaideImproveResponseDeserializationTest {
 
     @Test
     void shouldAllowMissingStructuredChangeFacts() throws Exception {
-        final String json = """
-                {
-                  "improvement": {
-                    "summary": "Improved code",
-                    "improvedCode": "class Example {}",
-                    "changes": [],
-                    "riskHint": "none",
-                    "confidence": "high"
-                  },
-                  "success": true
-                }
-                """;
+        final String json = LEGACY_IMPROVE_JSON;
 
         final JaideImproveResponse response =
                 objectMapper.readValue(

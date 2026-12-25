@@ -28,6 +28,9 @@ public final class TestConstants {
     public static final String TRACE_ID = "test-trace-id";
     public static final String CONNECTION_REFUSED_MESSAGE = "Connection refused";
 
+    public static final int EDITOR_SELECTION_START_LINE = 10;
+    public static final int EDITOR_SELECTION_END_LINE = 12;
+
     private TestConstants() {
     }
 }

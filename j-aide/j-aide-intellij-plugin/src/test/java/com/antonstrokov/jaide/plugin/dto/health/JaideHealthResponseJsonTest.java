@@ -14,6 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 class JaideHealthResponseJsonTest {
 
+    private static final String CONFIGURED_MODEL = "qwen2.5-coder:7b";
+
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Test
@@ -39,7 +41,7 @@ class JaideHealthResponseJsonTest {
         assertEquals(READY, response.providerStatus());
         assertEquals(FAILED, response.modelStatus());
         assertEquals(MODEL_NOT_FOUND_CODE, response.diagnosticCode());
-        assertEquals("qwen2.5-coder:7b", response.configuredModel());
+        assertEquals(CONFIGURED_MODEL, response.configuredModel());
     }
 
     @Test
@@ -90,6 +92,6 @@ class JaideHealthResponseJsonTest {
 
         assertEquals(UNKNOWN, response.modelStatus());
         assertEquals(FUTURE_DIAGNOSTIC_CODE, response.diagnosticCode());
-        assertEquals("qwen2.5-coder:7b", response.configuredModel());
+        assertEquals(CONFIGURED_MODEL, response.configuredModel());
     }
 }

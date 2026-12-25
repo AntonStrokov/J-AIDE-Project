@@ -6,6 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class JaideSurroundingContextExtractorTest {
 
+    private static final String SELECTION_MARKER = "SELECTED";
+    private static final String SELECTED_CODE_PLACEHOLDER = "<SELECTED_CODE>";
+    private static final int CONTEXT_LIMIT = 2000;
+    private static final int LIMITED_CONTEXT_LENGTH = 10;
+
     private final JaideSurroundingContextExtractor extractor =
             new JaideSurroundingContextExtractor();
 
@@ -31,11 +36,11 @@ class JaideSurroundingContextExtractorTest {
                 documentText,
                 selectionStart,
                 selectionEnd,
-                2000
+                CONTEXT_LIMIT
         );
 
         final String expected = documentText.substring(0, selectionStart) +
-                "<SELECTED_CODE>" +
+                SELECTED_CODE_PLACEHOLDER +
                 documentText.substring(selectionEnd);
 
         assertEquals(expected, surroundingContext);
@@ -45,17 +50,17 @@ class JaideSurroundingContextExtractorTest {
     void shouldLimitContextAroundSelection() {
         final String documentText =
                 "0123456789" +
-                        "SELECTED" +
+                        SELECTION_MARKER +
                         "abcdefghij";
 
-        final int selectionStart = documentText.indexOf("SELECTED");
-        final int selectionEnd = selectionStart + "SELECTED".length();
+        final int selectionStart = documentText.indexOf(SELECTION_MARKER);
+        final int selectionEnd = selectionStart + SELECTION_MARKER.length();
 
         final String surroundingContext = extractor.extract(
                 documentText,
                 selectionStart,
                 selectionEnd,
-                10
+                LIMITED_CONTEXT_LENGTH
         );
 
         assertEquals("56789<SELECTED_CODE>abcde", surroundingContext);
@@ -72,7 +77,7 @@ class JaideSurroundingContextExtractorTest {
                 documentText,
                 0,
                 documentText.length(),
-                2000
+                CONTEXT_LIMIT
         );
 
         assertEquals("", surroundingContext);

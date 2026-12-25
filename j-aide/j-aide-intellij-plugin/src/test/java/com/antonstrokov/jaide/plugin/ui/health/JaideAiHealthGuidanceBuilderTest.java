@@ -18,6 +18,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class JaideAiHealthGuidanceBuilderTest {
 
+    private static final String PROVIDER_VERSION = "test-version";
+    private static final String HUMAN_READABLE_MESSAGE = "Human-readable wording can change.";
+    private static final String RETRY_LABEL = "Retry";
+    private static final String MODEL_TRIAL_FAILED_CODE = "MODEL_TRIAL_FAILED";
+    private static final String NONE_CODE = "NONE";
+    private static final String PROVIDER_UNREACHABLE_CODE = "PROVIDER_UNREACHABLE";
+    private static final String INVALID_PROVIDER_RESPONSE_CODE = "INVALID_PROVIDER_RESPONSE";
+    private static final String OLLAMA_PULL_COMMAND = "ollama pull";
+    private static final String BASE_URL_TEXT = "base URL";
+    private static final String PROVIDER_HTTP_ERROR_CODE = "PROVIDER_HTTP_ERROR";
+    private static final long RESPONSE_TIME_MS = 12L;
+    private static final String UNEXPECTED_GUIDANCE_TEMPLATE = "Unexpected guidance for code: %s";
+    private static final String OLLAMA_PULL_COMMAND_TEMPLATE = "ollama pull %s";
+    private static final String MODEL_UNAVAILABLE_MESSAGE_TEMPLATE = "Configured AI model is not available: %s";
+
     private static final String MODEL = "jaide-test-model:custom";
 
     private final JaideAiHealthGuidanceBuilder guidanceBuilder =
@@ -29,9 +44,9 @@ class JaideAiHealthGuidanceBuilderTest {
                 READY,
                 READY,
                 FAILED,
-                "test-version",
-                12L,
-                "Human-readable wording can change.",
+                PROVIDER_VERSION,
+                RESPONSE_TIME_MS,
+                HUMAN_READABLE_MESSAGE,
                 MODEL_NOT_FOUND_CODE,
                 MODEL
         );
@@ -39,8 +54,8 @@ class JaideAiHealthGuidanceBuilderTest {
         final String guidance = guidanceBuilder.build(response);
 
         assertNotNull(guidance);
-        assertTrue(guidance.contains("ollama pull " + MODEL));
-        assertTrue(guidance.contains("Retry"));
+        assertTrue(guidance.contains(OLLAMA_PULL_COMMAND_TEMPLATE.formatted(MODEL)));
+        assertTrue(guidance.contains(RETRY_LABEL));
     }
 
     @Test
@@ -49,7 +64,7 @@ class JaideAiHealthGuidanceBuilderTest {
                 READY,
                 READY,
                 FAILED,
-                "MODEL_TRIAL_FAILED",
+                MODEL_TRIAL_FAILED_CODE,
                 MODEL
         );
 
@@ -60,9 +75,9 @@ class JaideAiHealthGuidanceBuilderTest {
     void shouldNotOfferDownloadForOtherOrMissingDiagnosticCodes() {
         final String[] diagnosticCodes = {
                 null,
-                "NONE",
-                "PROVIDER_UNREACHABLE",
-                "INVALID_PROVIDER_RESPONSE",
+                NONE_CODE,
+                PROVIDER_UNREACHABLE_CODE,
+                INVALID_PROVIDER_RESPONSE_CODE,
                 FUTURE_DIAGNOSTIC_CODE
         };
 
@@ -77,7 +92,7 @@ class JaideAiHealthGuidanceBuilderTest {
 
             assertNull(
                     guidanceBuilder.build(response),
-                    "Unexpected guidance for code: " + diagnosticCode
+                    UNEXPECTED_GUIDANCE_TEMPLATE.formatted(diagnosticCode)
             );
         }
     }
@@ -99,7 +114,7 @@ class JaideAiHealthGuidanceBuilderTest {
 
             assertNotNull(guidance);
             assertTrue(guidance.contains("backend configuration"));
-            assertFalse(guidance.contains("ollama pull"));
+            assertFalse(guidance.contains(OLLAMA_PULL_COMMAND));
         }
     }
 
@@ -132,9 +147,9 @@ class JaideAiHealthGuidanceBuilderTest {
                 FAILED,
                 UNKNOWN,
                 null,
-                12L,
-                "Human-readable wording can change.",
-                "PROVIDER_UNREACHABLE",
+                RESPONSE_TIME_MS,
+                HUMAN_READABLE_MESSAGE,
+                PROVIDER_UNREACHABLE_CODE,
                 MODEL
         );
 
@@ -142,14 +157,14 @@ class JaideAiHealthGuidanceBuilderTest {
 
         assertNotNull(guidance);
         assertTrue(guidance.contains("Ollama"));
-        assertTrue(guidance.contains("base URL"));
-        assertTrue(guidance.contains("Retry"));
-        assertFalse(guidance.contains("ollama pull"));
+        assertTrue(guidance.contains(BASE_URL_TEXT));
+        assertTrue(guidance.contains(RETRY_LABEL));
+        assertFalse(guidance.contains(OLLAMA_PULL_COMMAND));
     }
 
     @Test
     void shouldNotGuideProviderRecoveryForContradictoryStatuses() {
-        final String code = "PROVIDER_UNREACHABLE";
+        final String code = PROVIDER_UNREACHABLE_CODE;
 
         final List<JaideHealthResponse> responses = List.of(
                 healthResponse(FAILED, FAILED, UNKNOWN, code, MODEL),
@@ -174,10 +189,10 @@ class JaideAiHealthGuidanceBuilderTest {
         final String[] diagnosticCodes = {
                 null,
                 "",
-                "NONE",
+                NONE_CODE,
                 MODEL_NOT_FOUND_CODE,
-                "MODEL_TRIAL_FAILED",
-                "INVALID_PROVIDER_RESPONSE",
+                MODEL_TRIAL_FAILED_CODE,
+                INVALID_PROVIDER_RESPONSE_CODE,
                 FUTURE_DIAGNOSTIC_CODE
         };
 
@@ -192,7 +207,7 @@ class JaideAiHealthGuidanceBuilderTest {
 
             assertNull(
                     guidanceBuilder.build(response),
-                    "Unexpected guidance for code: " + diagnosticCode
+                    UNEXPECTED_GUIDANCE_TEMPLATE.formatted(diagnosticCode)
             );
         }
     }
@@ -204,9 +219,9 @@ class JaideAiHealthGuidanceBuilderTest {
                 FAILED,
                 UNKNOWN,
                 null,
-                12L,
-                "Human-readable wording can change.",
-                "PROVIDER_HTTP_ERROR",
+                RESPONSE_TIME_MS,
+                HUMAN_READABLE_MESSAGE,
+                PROVIDER_HTTP_ERROR_CODE,
                 MODEL
         );
 
@@ -214,15 +229,15 @@ class JaideAiHealthGuidanceBuilderTest {
 
         assertNotNull(guidance);
         assertTrue(guidance.contains("HTTP"));
-        assertTrue(guidance.contains("base URL"));
+        assertTrue(guidance.contains(BASE_URL_TEXT));
         assertTrue(guidance.contains("logs"));
-        assertTrue(guidance.contains("Retry"));
-        assertFalse(guidance.contains("ollama pull"));
+        assertTrue(guidance.contains(RETRY_LABEL));
+        assertFalse(guidance.contains(OLLAMA_PULL_COMMAND));
     }
 
     @Test
     void shouldNotGuideHttpErrorForContradictoryStatuses() {
-        final String code = "PROVIDER_HTTP_ERROR";
+        final String code = PROVIDER_HTTP_ERROR_CODE;
 
         final List<JaideHealthResponse> responses = List.of(
                 healthResponse(FAILED, FAILED, UNKNOWN, code, MODEL),
@@ -253,9 +268,9 @@ class JaideAiHealthGuidanceBuilderTest {
                 backendStatus,
                 providerStatus,
                 modelStatus,
-                "test-version",
-                12L,
-                "Configured AI model is not available: " + configuredModel,
+                PROVIDER_VERSION,
+                RESPONSE_TIME_MS,
+                MODEL_UNAVAILABLE_MESSAGE_TEMPLATE.formatted(configuredModel),
                 diagnosticCode,
                 configuredModel
         );

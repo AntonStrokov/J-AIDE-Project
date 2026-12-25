@@ -12,33 +12,41 @@ import java.util.List;
 
 public class JaideImprovePreviewPanelTest extends BasePlatformTestCase {
 
+    private static final String INITIAL_TEXT = "Initial";
+    private static final String SUMMARY = "Summary";
+    private static final String ORIGINAL_CODE = "class Example { void main() {} }";
+    private static final String CHANGE_DESCRIPTION = "Method main renamed to executeProgram";
+    private static final String NO_RISK = "none";
+    private static final String HIGH_CONFIDENCE = "high";
+    private static final String SEMANTIC_WARNING = "Structured change claims do not match the generated code.";
+
     public void testShouldShowSemanticWarningForInconsistentImprovement() {
         final JaideImprovePreviewPanel panel =
                 new JaideImprovePreviewPanel(
                         getProject(),
-                        "Initial"
+                        INITIAL_TEXT
                 );
 
         final JaideImprovement improvement =
                 new JaideImprovement(
-                        "Summary",
-                        "class Example { void main() {} }",
-                        List.of("Method main renamed to executeProgram"),
+                        SUMMARY,
+                        ORIGINAL_CODE,
+                        List.of(CHANGE_DESCRIPTION),
                         null,
-                        "none",
-                        "high"
+                        NO_RISK,
+                        HIGH_CONFIDENCE
                 );
 
         panel.updateImprovement(
                 improvement,
-                "class Example { void main() {} }",
+                ORIGINAL_CODE,
                 JaideChangeVerificationResult.INCONSISTENT
         );
 
         assertTrue(
                 containsText(
                         panel,
-                        "Structured change claims do not match the generated code."
+                        SEMANTIC_WARNING
                 )
         );
     }
@@ -72,29 +80,29 @@ public class JaideImprovePreviewPanelTest extends BasePlatformTestCase {
         final JaideImprovePreviewPanel panel =
                 new JaideImprovePreviewPanel(
                         getProject(),
-                        "Initial"
+                        INITIAL_TEXT
                 );
 
         final JaideImprovement improvement =
                 new JaideImprovement(
-                        "Summary",
+                        SUMMARY,
                         "class Example { void executeProgram() {} }",
-                        List.of("Method main renamed to executeProgram"),
+                        List.of(CHANGE_DESCRIPTION),
                         null,
-                        "none",
-                        "high"
+                        NO_RISK,
+                        HIGH_CONFIDENCE
                 );
 
         panel.updateImprovement(
                 improvement,
-                "class Example { void main() {} }",
+                ORIGINAL_CODE,
                 JaideChangeVerificationResult.NOT_VERIFIABLE
         );
 
         assertFalse(
                 containsText(
                         panel,
-                        "Structured change claims do not match the generated code."
+                        SEMANTIC_WARNING
                 )
         );
     }

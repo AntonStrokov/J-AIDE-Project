@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class JaideTestGenerationValidationServiceTest {
 
+    private static final String VALID_TEST_CODE = "class ExampleTest {\n\t@Test\n\tvoid shouldRun() {}\n}";
+
     private final JaideTestGenerationValidationService validationService =
             new JaideTestGenerationValidationService();
 
@@ -20,7 +22,7 @@ class JaideTestGenerationValidationServiceTest {
     @Test
     void shouldAcceptNonBlankTestCode() {
         assertFalse(validationService.isBlankTestCode(
-                "class ExampleTest {\n\t@Test\n\tvoid shouldRun() {}\n}"
+                VALID_TEST_CODE
         ));
     }
 
@@ -37,7 +39,7 @@ class JaideTestGenerationValidationServiceTest {
     @Test
     void shouldAcceptTestCodeWithoutMarkdownCodeFence() {
         assertFalse(validationService.hasMarkdownCodeFence(
-                "class ExampleTest {\n\t@Test\n\tvoid shouldRun() {}\n}"
+                VALID_TEST_CODE
         ));
     }
 }

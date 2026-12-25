@@ -22,6 +22,11 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 class JaideEditorContextExtractorTest
         extends LightJavaCodeInsightFixtureTestCase5 {
 
+    private static final int VALUE_LINE_INDEX = 1;
+    private static final int CLOSING_BRACE_LINE_INDEX = 2;
+    private static final int EXPECTED_VALUE_LINE_NUMBER = 2;
+    private static final int EXPECTED_CLOSING_BRACE_LINE_NUMBER = 3;
+
     private static final String SOURCE = """
             class Example {
                 int value = 1;
@@ -43,8 +48,8 @@ class JaideEditorContextExtractorTest
             final Editor editor = getFixture().getEditor();
             final Document document = editor.getDocument();
 
-            final int selectionStart = document.getLineStartOffset(1);
-            final int selectionEnd = document.getLineStartOffset(2);
+            final int selectionStart = document.getLineStartOffset(VALUE_LINE_INDEX);
+            final int selectionEnd = document.getLineStartOffset(CLOSING_BRACE_LINE_INDEX);
 
             editor.getSelectionModel().setSelection(
                     selectionStart,
@@ -55,8 +60,8 @@ class JaideEditorContextExtractorTest
 
             assertNotNull(context);
             assertEquals("    int value = 1;\n", context.selectedCode());
-            assertEquals(2, context.lineStart());
-            assertEquals(2, context.lineEnd());
+            assertEquals(EXPECTED_VALUE_LINE_NUMBER, context.lineStart());
+            assertEquals(EXPECTED_VALUE_LINE_NUMBER, context.lineEnd());
             assertEquals(selectionStart, context.selectionStart());
             assertEquals(selectionEnd, context.selectionEnd());
             assertSame(document, context.document());
@@ -73,8 +78,8 @@ class JaideEditorContextExtractorTest
             final Editor editor = getFixture().getEditor();
             final Document document = editor.getDocument();
 
-            final int selectionStart = document.getLineStartOffset(1);
-            final int selectionEnd = document.getLineEndOffset(1);
+            final int selectionStart = document.getLineStartOffset(VALUE_LINE_INDEX);
+            final int selectionEnd = document.getLineEndOffset(VALUE_LINE_INDEX);
 
             editor.getSelectionModel().setSelection(
                     selectionStart,
@@ -85,8 +90,8 @@ class JaideEditorContextExtractorTest
 
             assertNotNull(context);
             assertEquals("    int value = 1;", context.selectedCode());
-            assertEquals(2, context.lineStart());
-            assertEquals(2, context.lineEnd());
+            assertEquals(EXPECTED_VALUE_LINE_NUMBER, context.lineStart());
+            assertEquals(EXPECTED_VALUE_LINE_NUMBER, context.lineEnd());
         });
     }
 
@@ -100,8 +105,8 @@ class JaideEditorContextExtractorTest
             final Editor editor = getFixture().getEditor();
             final Document document = editor.getDocument();
 
-            final int selectionStart = document.getLineStartOffset(1);
-            final int selectionEnd = document.getLineStartOffset(2) + 1;
+            final int selectionStart = document.getLineStartOffset(VALUE_LINE_INDEX);
+            final int selectionEnd = document.getLineStartOffset(CLOSING_BRACE_LINE_INDEX) + 1;
 
             editor.getSelectionModel().setSelection(
                     selectionStart,
@@ -112,8 +117,8 @@ class JaideEditorContextExtractorTest
 
             assertNotNull(context);
             assertEquals("    int value = 1;\n}", context.selectedCode());
-            assertEquals(2, context.lineStart());
-            assertEquals(3, context.lineEnd());
+            assertEquals(EXPECTED_VALUE_LINE_NUMBER, context.lineStart());
+            assertEquals(EXPECTED_CLOSING_BRACE_LINE_NUMBER, context.lineEnd());
         });
     }
 
