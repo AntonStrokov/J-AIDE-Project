@@ -22,7 +22,25 @@ import com.intellij.openapi.progress.Task;
 import org.jetbrains.annotations.NotNull;
 
 public class ExplainRuntimeErrorAction extends AnAction {
+
     private static final Logger LOG = Logger.getInstance(ExplainRuntimeErrorAction.class);
+    private static final String ACTION_STARTED_LOG = "Explain runtime error action started";
+    private static final String NO_ERROR_INPUT_LOG =
+            "Explain runtime error action stopped: no selected error text and clipboard is empty";
+    private static final String INVALID_ERROR_INPUT_LOG = """
+            Explain runtime error action stopped: input does not look like error text, source=%s, textLength=%s\
+            """;
+    private static final String INPUT_EXTRACTED_LOG = """
+            Runtime error input extracted, source=%s, fileName=%s, \
+            errorTextLength=%s, lineStart=%s, lineEnd=%s\
+            """;
+    private static final String CREATING_REQUEST_LOG = "Creating explain runtime error request";
+    private static final String SENDING_REQUEST_LOG = "Sending explain runtime error request";
+    private static final String RESPONSE_PROCESSED_LOG =
+            "Explain runtime error response processed, updating tool window";
+    private static final String TOOL_WINDOW_UPDATED_LOG = "Explain runtime error tool window updated";
+    private static final String ACTION_FAILED_LOG = "Explain runtime error action failed: %s";
+
     private final JaideErrorMessageBuilder errorMessageBuilder = new JaideErrorMessageBuilder();
     private final JaideNotificationService notificationService = new JaideNotificationService();
     private final JaideToolWindowService toolWindowService = new JaideToolWindowService();
@@ -32,74 +50,60 @@ public class ExplainRuntimeErrorAction extends AnAction {
     private final JaideErrorExplainRequestFactory requestFactory = new JaideErrorExplainRequestFactory();
 
     @Override
-    public void actionPerformed(@NotNull AnActionEvent e) {
-        LOG.info("Explain runtime error action started");
-
-        final JaideRuntimeErrorInput errorInput = inputExtractor.extract(e);
-
+    public void actionPerformed(@NotNull AnActionEvent event) {
+        LOG.info(ACTION_STARTED_LOG);
+        final JaideRuntimeErrorInput errorInput = inputExtractor.extract(event);
         if (errorInput == null) {
-            LOG.warn("Explain runtime error action stopped: no selected error text and clipboard is empty");
+            LOG.warn(NO_ERROR_INPUT_LOG);
             notificationService.showWarning(
-                    e.getProject(),
-                    JaideNotificationMessages.SELECT_ERROR_TEXT_OR_COPY_STACK_TRACE_FIRST
+                    event.getProject(), JaideNotificationMessages.SELECT_ERROR_TEXT_OR_COPY_STACK_TRACE_FIRST
             );
             return;
         }
-
-        final boolean requiresTextValidation =
-                errorInput.source() != JaideRuntimeErrorInputSource.CONSOLE_SELECTION;
-
-        if (requiresTextValidation &&
-                !inputValidationService.looksLikeErrorText(errorInput.errorText())) {
-            LOG.warn("Explain runtime error action stopped: input does not look like error text, source=" +
-                    errorInput.source() +
-                    ", textLength=" + errorInput.errorText().length());
-
-            notificationService.showWarning(
-                    e.getProject(),
-                    JaideNotificationMessages.USE_EXPLAIN_SELECTED_CODE_FOR_SOURCE_CODE
-            );
+        if (rejectNonErrorText(event, errorInput)) {
             return;
         }
 
-        LOG.info("Runtime error input extracted, source=" + errorInput.source() +
-                ", fileName=" + errorInput.fileName() +
-                ", errorTextLength=" + errorInput.errorText().length() +
-                ", lineStart=" + errorInput.lineStart() +
-                ", lineEnd=" + errorInput.lineEnd());
+        LOG.info(INPUT_EXTRACTED_LOG.formatted(
+                errorInput.source(), errorInput.fileName(), errorInput.errorText().length(),
+                errorInput.lineStart(), errorInput.lineEnd()
+        ));
 
-        new Task.Backgroundable(e.getProject(), JaideConstants.EXPLAIN_ERROR_TASK_TITLE, false) {
+        new Task.Backgroundable(event.getProject(), JaideConstants.EXPLAIN_ERROR_TASK_TITLE, false) {
             @Override
             public void run(@NotNull ProgressIndicator indicator) {
-                try {
-                    LOG.info("Creating explain runtime error request");
-
-                    final JaideErrorExplainRequest request = requestFactory.create(errorInput);
-
-                    LOG.info("Sending explain runtime error request");
-
-                    final JaideErrorExplanation errorExplanation =
-                            JaideBackendClient.getInstance().explainError(request);
-
-                    LOG.info("Explain runtime error response processed, updating tool window");
-
-                    toolWindowService.open(e.getProject());
-                    JaideToolWindowFactory.updateErrorExplanation(
-                            e.getProject(),
-                            errorExplanation
-                    );
-
-                    LOG.info("Explain runtime error tool window updated");
-
-                } catch (Exception ex) {
-                    LOG.warn("Explain runtime error action failed: " + ex.getMessage(), ex);
-
-                    notificationService.showError(
-                            e.getProject(),
-                            errorMessageBuilder.build(ex)
-                    );
-                }
+                executeExplainError(event, errorInput);
             }
         }.queue();
+    }
+
+    private boolean rejectNonErrorText(AnActionEvent event, JaideRuntimeErrorInput errorInput) {
+        if (errorInput.source() == JaideRuntimeErrorInputSource.CONSOLE_SELECTION ||
+                inputValidationService.looksLikeErrorText(errorInput.errorText())) {
+            return false;
+        }
+
+        LOG.warn(INVALID_ERROR_INPUT_LOG.formatted(errorInput.source(), errorInput.errorText().length()));
+        notificationService.showWarning(
+                event.getProject(), JaideNotificationMessages.USE_EXPLAIN_SELECTED_CODE_FOR_SOURCE_CODE
+        );
+        return true;
+    }
+
+    private void executeExplainError(AnActionEvent event, JaideRuntimeErrorInput errorInput) {
+        try {
+            LOG.info(CREATING_REQUEST_LOG);
+            final JaideErrorExplainRequest request = requestFactory.create(errorInput);
+            LOG.info(SENDING_REQUEST_LOG);
+
+            final JaideErrorExplanation errorExplanation = JaideBackendClient.getInstance().explainError(request);
+            LOG.info(RESPONSE_PROCESSED_LOG);
+            toolWindowService.open(event.getProject());
+            JaideToolWindowFactory.updateErrorExplanation(event.getProject(), errorExplanation);
+            LOG.info(TOOL_WINDOW_UPDATED_LOG);
+        } catch (Exception ex) {
+            LOG.warn(ACTION_FAILED_LOG.formatted(ex.getMessage()), ex);
+            notificationService.showError(event.getProject(), errorMessageBuilder.build(ex));
+        }
     }
 }

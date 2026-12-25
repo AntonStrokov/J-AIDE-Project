@@ -19,7 +19,20 @@ import com.intellij.openapi.progress.Task;
 import org.jetbrains.annotations.NotNull;
 
 public class ExplainSelectedCodeAction extends AbstractJaideSelectedCodeAction {
+
     private static final Logger LOG = Logger.getInstance(ExplainSelectedCodeAction.class);
+    private static final String ACTION_STARTED_LOG = "Explain selected code action started";
+    private static final String NO_SELECTED_CODE_LOG = "Explain action stopped: no selected code";
+    private static final String CONTEXT_EXTRACTED_LOG = """
+            Explain context extracted, fileName=%s, selectedCodeLength=%s, lineStart=%s, lineEnd=%s\
+            """;
+    private static final String CREATING_REQUEST_LOG = "Creating explain request";
+    private static final String REQUEST_CREATED_LOG = "Explain request created, mode=%s";
+    private static final String SENDING_REQUEST_LOG = "Sending explain request";
+    private static final String RESPONSE_PROCESSED_LOG = "Explain response processed, updating tool window";
+    private static final String TOOL_WINDOW_UPDATED_LOG = "Explain tool window updated";
+    private static final String ACTION_FAILED_LOG = "Explain action failed: %s";
+
     private final JaideEditorContextExtractor contextExtractor = new JaideEditorContextExtractor();
     private final JaideErrorMessageBuilder errorMessageBuilder = new JaideErrorMessageBuilder();
     private final JaideNotificationService notificationService = new JaideNotificationService();
@@ -27,54 +40,42 @@ public class ExplainSelectedCodeAction extends AbstractJaideSelectedCodeAction {
     private final JaideExplainRequestFactory requestFactory = new JaideExplainRequestFactory();
 
     @Override
-    public void actionPerformed(@NotNull AnActionEvent e) {
-        LOG.info("Explain selected code action started");
-
-        final JaideEditorContext context = contextExtractor.extract(e);
-
+    public void actionPerformed(@NotNull AnActionEvent event) {
+        LOG.info(ACTION_STARTED_LOG);
+        final JaideEditorContext context = contextExtractor.extract(event);
         if (context == null) {
-            LOG.warn("Explain action stopped: no selected code");
-            notificationService.showWarning(e.getProject(), JaideNotificationMessages.SELECT_CODE_FIRST);
+            LOG.warn(NO_SELECTED_CODE_LOG);
+            notificationService.showWarning(event.getProject(), JaideNotificationMessages.SELECT_CODE_FIRST);
             return;
         }
 
-        LOG.info("Explain context extracted, fileName=" + context.fileName() +
-                ", selectedCodeLength=" + context.selectedCode().length() +
-                ", lineStart=" + context.lineStart() +
-                ", lineEnd=" + context.lineEnd());
+        LOG.info(CONTEXT_EXTRACTED_LOG.formatted(
+                context.fileName(), context.selectedCode().length(), context.lineStart(), context.lineEnd()
+        ));
 
-        new Task.Backgroundable(e.getProject(), JaideConstants.EXPLAIN_TASK_TITLE, false) {
+        new Task.Backgroundable(event.getProject(), JaideConstants.EXPLAIN_TASK_TITLE, false) {
             @Override
             public void run(@NotNull ProgressIndicator indicator) {
-                try {
-                    LOG.info("Creating explain request");
-
-                    final JaideExplainRequest request = requestFactory.create(context);
-
-                    LOG.info("Explain request created, mode=" + request.mode());
-                    LOG.info("Sending explain request");
-
-                    final JaideExplanation explanation = JaideBackendClient.getInstance().explain(request);
-
-                    LOG.info("Explain response processed, updating tool window");
-
-                    toolWindowService.open(e.getProject());
-                    JaideToolWindowFactory.updateExplanation(
-                            e.getProject(),
-                            explanation
-                    );
-
-                    LOG.info("Explain tool window updated");
-
-                } catch (Exception ex) {
-                    LOG.warn("Explain action failed: " + ex.getMessage(), ex);
-
-                    notificationService.showError(
-                            e.getProject(),
-                            errorMessageBuilder.build(ex)
-                    );
-                }
+                executeExplain(event, context);
             }
         }.queue();
+    }
+
+    private void executeExplain(AnActionEvent event, JaideEditorContext context) {
+        try {
+            LOG.info(CREATING_REQUEST_LOG);
+            final JaideExplainRequest request = requestFactory.create(context);
+            LOG.info(REQUEST_CREATED_LOG.formatted(request.mode()));
+            LOG.info(SENDING_REQUEST_LOG);
+
+            final JaideExplanation explanation = JaideBackendClient.getInstance().explain(request);
+            LOG.info(RESPONSE_PROCESSED_LOG);
+            toolWindowService.open(event.getProject());
+            JaideToolWindowFactory.updateExplanation(event.getProject(), explanation);
+            LOG.info(TOOL_WINDOW_UPDATED_LOG);
+        } catch (Exception ex) {
+            LOG.warn(ACTION_FAILED_LOG.formatted(ex.getMessage()), ex);
+            notificationService.showError(event.getProject(), errorMessageBuilder.build(ex));
+        }
     }
 }
