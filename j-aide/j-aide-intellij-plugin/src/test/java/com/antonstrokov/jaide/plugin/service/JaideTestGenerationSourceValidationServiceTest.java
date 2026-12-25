@@ -5,6 +5,7 @@ import com.intellij.psi.PsiFile;
 import com.intellij.testFramework.fixtures.LightJavaCodeInsightFixtureTestCase5;
 import org.junit.jupiter.api.Test;
 
+import static com.antonstrokov.jaide.plugin.util.TestSupport.configureDocument;
 import static com.antonstrokov.jaide.plugin.util.TestConstants.CALCULATOR_CLASS_DECLARATION;
 import static com.antonstrokov.jaide.plugin.util.TestConstants.CALCULATOR_JAVA_FILE_NAME;
 import static com.antonstrokov.jaide.plugin.util.TestConstants.JAVA_ADD_METHOD_SIGNATURE;
@@ -17,6 +18,105 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class JaideTestGenerationSourceValidationServiceTest
         extends LightJavaCodeInsightFixtureTestCase5 {
 
+    private static final String PACKAGE_PRIVATE_CALCULATOR_SOURCE = """
+                package com.example;
+
+                class Calculator {
+                        int add(int a, int b) {
+                                return a + b;
+                        }
+                }
+                """;
+
+    private static final String PUBLIC_CALCULATOR_SOURCE = """
+                package com.example;
+
+                public class Calculator {
+                        public int add(int a, int b) {
+                                return a + b;
+                        }
+                }
+                """;
+
+    private static final String SYNTAX_ERROR_TEST_CODE = """
+                class CalculatorTest {
+                    void shouldAdd() {
+                        int result =
+                    }
+                }
+                """;
+
+    private static final String UNSUPPORTED_LANGUAGE_TEST_CODE = """
+                class CalculatorTest {
+                    fun shouldAdd( {
+                }
+                """;
+
+    private static final String MISSING_TYPE_TEST_CODE = """
+                package com.example;
+
+                import org.junit.jupiter.api.Test;
+                """;
+
+    private static final String UNRESOLVED_REFERENCE_TEST_CODE = """
+                package com.tests;
+
+                class CalculatorTest {
+                        void shouldAdd() {
+                                Calculator calculator = new Calculator();
+                        }
+                }
+                """;
+
+    private static final String RESOLVED_REFERENCE_TEST_CODE = """
+                package com.tests;
+
+                import com.example.Calculator;
+
+                class CalculatorTest {
+                        void shouldAdd() {
+                                Calculator calculator = new Calculator();
+                        }
+                }
+                """;
+
+    private static final String NO_REFERENCE_TEST_CODE = """
+                package com.tests;
+
+                class CalculatorTest {
+                        void placeholder() {
+                        }
+                }
+                """;
+
+    private static final String DIFFERENT_CLASS_REFERENCE_TEST_CODE = """
+                package com.tests;
+
+                class CalculatorTest {
+                        static class Calculator {
+                        }
+
+                        void shouldAdd() {
+                                Calculator calculator = new Calculator();
+                        }
+                }
+                """;
+
+    private static final String SAME_CLASS_REFERENCE_TEST_CODE = """
+                package com.example;
+
+                class CalculatorTest {
+                        void shouldAdd() {
+                                Calculator calculator = new Calculator();
+                                int result = calculator.add(2, 3);
+                        }
+                }
+                """;
+
+    private static final String PUBLIC_ADD_METHOD_SIGNATURE = "public int add(int a, int b)";
+
+    private static final String CALCULATOR_SOURCE_PATH = "com/example/Calculator.java";
+
     @Override
     protected String getTestDataPath() {
         return System.getProperty(TEMP_DIRECTORY_PROPERTY);
@@ -27,13 +127,7 @@ class JaideTestGenerationSourceValidationServiceTest
         final JaideTestGenerationSourceValidationService validationService =
                 new JaideTestGenerationSourceValidationService();
 
-        final String testCode = """
-                class CalculatorTest {
-                    void shouldAdd() {
-                        int result =
-                    }
-                }
-                """;
+        final String testCode = SYNTAX_ERROR_TEST_CODE;
 
         assertTrue(
                 validationService.hasSyntaxErrors(
@@ -49,11 +143,7 @@ class JaideTestGenerationSourceValidationServiceTest
         final JaideTestGenerationSourceValidationService validationService =
                 new JaideTestGenerationSourceValidationService();
 
-        final String testCode = """
-                class CalculatorTest {
-                    fun shouldAdd( {
-                }
-                """;
+        final String testCode = UNSUPPORTED_LANGUAGE_TEST_CODE;
 
         assertFalse(
                 validationService.hasSyntaxErrors(
@@ -69,11 +159,7 @@ class JaideTestGenerationSourceValidationServiceTest
         final JaideTestGenerationSourceValidationService validationService =
                 new JaideTestGenerationSourceValidationService();
 
-        final String testCode = """
-                package com.example;
-
-                import org.junit.jupiter.api.Test;
-                """;
+        final String testCode = MISSING_TYPE_TEST_CODE;
 
         assertTrue(
                 validationService.hasStructuralErrors(
@@ -86,35 +172,14 @@ class JaideTestGenerationSourceValidationServiceTest
 
     @Test
     void shouldDetectUnresolvedSelectedClassReferenceInGeneratedJavaTest() {
-        final String source = """
-                package com.example;
+        final String source = PACKAGE_PRIVATE_CALCULATOR_SOURCE;
 
-                class Calculator {
-                        int add(int a, int b) {
-                                return a + b;
-                        }
-                }
-                """;
-
-        final PsiFile sourceFile = getFixture().configureByText(
-                CALCULATOR_JAVA_FILE_NAME,
-                source
-        );
-
-        final Document sourceDocument = getFixture().getDocument(sourceFile);
+        final Document sourceDocument = configureDocument(getFixture(), CALCULATOR_JAVA_FILE_NAME, source);
 
         final int selectionStart =
                 source.indexOf(JAVA_ADD_METHOD_SIGNATURE);
 
-        final String testCode = """
-                package com.tests;
-
-                class CalculatorTest {
-                        void shouldAdd() {
-                                Calculator calculator = new Calculator();
-                        }
-                }
-                """;
+        final String testCode = UNRESOLVED_REFERENCE_TEST_CODE;
 
         final JaideTestGenerationSourceValidationService validationService =
                 new JaideTestGenerationSourceValidationService();
@@ -132,37 +197,14 @@ class JaideTestGenerationSourceValidationServiceTest
 
     @Test
     void shouldAcceptResolvedSelectedClassReferenceInGeneratedJavaTest() {
-        final String source = """
-                package com.example;
+        final String source = PUBLIC_CALCULATOR_SOURCE;
 
-                public class Calculator {
-                        public int add(int a, int b) {
-                                return a + b;
-                        }
-                }
-                """;
-
-        final PsiFile sourceFile = getFixture().configureByText(
-                CALCULATOR_JAVA_FILE_NAME,
-                source
-        );
-
-        final Document sourceDocument = getFixture().getDocument(sourceFile);
+        final Document sourceDocument = configureDocument(getFixture(), CALCULATOR_JAVA_FILE_NAME, source);
 
         final int selectionStart =
-                source.indexOf("public int add(int a, int b)");
+                source.indexOf(PUBLIC_ADD_METHOD_SIGNATURE);
 
-        final String testCode = """
-                package com.tests;
-
-                import com.example.Calculator;
-
-                class CalculatorTest {
-                        void shouldAdd() {
-                                Calculator calculator = new Calculator();
-                        }
-                }
-                """;
+        final String testCode = RESOLVED_REFERENCE_TEST_CODE;
 
         final JaideTestGenerationSourceValidationService validationService =
                 new JaideTestGenerationSourceValidationService();
@@ -180,34 +222,14 @@ class JaideTestGenerationSourceValidationServiceTest
 
     @Test
     void shouldNotRejectGeneratedJavaTestWithoutSelectedClassReference() {
-        final String source = """
-                package com.example;
+        final String source = PACKAGE_PRIVATE_CALCULATOR_SOURCE;
 
-                class Calculator {
-                        int add(int a, int b) {
-                                return a + b;
-                        }
-                }
-                """;
-
-        final PsiFile sourceFile = getFixture().configureByText(
-                CALCULATOR_JAVA_FILE_NAME,
-                source
-        );
-
-        final Document sourceDocument = getFixture().getDocument(sourceFile);
+        final Document sourceDocument = configureDocument(getFixture(), CALCULATOR_JAVA_FILE_NAME, source);
 
         final int selectionStart =
                 source.indexOf(JAVA_ADD_METHOD_SIGNATURE);
 
-        final String testCode = """
-                package com.tests;
-
-                class CalculatorTest {
-                        void placeholder() {
-                        }
-                }
-                """;
+        final String testCode = NO_REFERENCE_TEST_CODE;
 
         final JaideTestGenerationSourceValidationService validationService =
                 new JaideTestGenerationSourceValidationService();
@@ -225,38 +247,14 @@ class JaideTestGenerationSourceValidationServiceTest
 
     @Test
     void shouldDetectSelectedClassReferenceResolvedToDifferentClass() {
-        final String source = """
-                package com.example;
+        final String source = PACKAGE_PRIVATE_CALCULATOR_SOURCE;
 
-                class Calculator {
-                        int add(int a, int b) {
-                                return a + b;
-                        }
-                }
-                """;
-
-        final PsiFile sourceFile = getFixture().configureByText(
-                CALCULATOR_JAVA_FILE_NAME,
-                source
-        );
-
-        final Document sourceDocument = getFixture().getDocument(sourceFile);
+        final Document sourceDocument = configureDocument(getFixture(), CALCULATOR_JAVA_FILE_NAME, source);
 
         final int selectionStart =
                 source.indexOf(JAVA_ADD_METHOD_SIGNATURE);
 
-        final String testCode = """
-                package com.tests;
-
-                class CalculatorTest {
-                        static class Calculator {
-                        }
-
-                        void shouldAdd() {
-                                Calculator calculator = new Calculator();
-                        }
-                }
-                """;
+        final String testCode = DIFFERENT_CLASS_REFERENCE_TEST_CODE;
 
         final JaideTestGenerationSourceValidationService validationService =
                 new JaideTestGenerationSourceValidationService();
@@ -274,33 +272,16 @@ class JaideTestGenerationSourceValidationServiceTest
 
     @Test
     void shouldAcceptSameClassReferenceForMethodAndClassSelection() {
-        final String source = """
-                package com.example;
+        final String source = PUBLIC_CALCULATOR_SOURCE;
 
-                public class Calculator {
-                        public int add(int a, int b) {
-                                return a + b;
-                        }
-                }
-                """;
-
-        getFixture().addFileToProject("com/example/Calculator.java", source);
+        getFixture().addFileToProject(CALCULATOR_SOURCE_PATH, source);
         final PsiFile sourceFile = getFixture().configureFromTempProjectFile(
-                "com/example/Calculator.java"
+                CALCULATOR_SOURCE_PATH
         );
 
         final Document sourceDocument = getFixture().getDocument(sourceFile);
 
-        final String testCode = """
-                package com.example;
-
-                class CalculatorTest {
-                        void shouldAdd() {
-                                Calculator calculator = new Calculator();
-                                int result = calculator.add(2, 3);
-                        }
-                }
-                """;
+        final String testCode = SAME_CLASS_REFERENCE_TEST_CODE;
 
         final JaideTestGenerationSourceValidationService validationService =
                 new JaideTestGenerationSourceValidationService();
@@ -309,7 +290,7 @@ class JaideTestGenerationSourceValidationServiceTest
                 validationService.hasSelectedClassReferenceErrors(
                         getFixture().getProject(),
                         sourceDocument,
-                        source.indexOf("public int add(int a, int b)"),
+                        source.indexOf(PUBLIC_ADD_METHOD_SIGNATURE),
                         JAVA_LANGUAGE,
                         testCode
                 )

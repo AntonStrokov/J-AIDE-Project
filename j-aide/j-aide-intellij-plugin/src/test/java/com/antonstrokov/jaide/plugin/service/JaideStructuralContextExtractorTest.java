@@ -2,10 +2,12 @@ package com.antonstrokov.jaide.plugin.service;
 
 import com.intellij.openapi.command.WriteCommandAction;
 import com.intellij.openapi.editor.Document;
-import com.intellij.psi.PsiFile;
 import com.intellij.testFramework.fixtures.LightJavaCodeInsightFixtureTestCase5;
 import org.junit.jupiter.api.Test;
 
+import static com.antonstrokov.jaide.plugin.util.TestSupport.configureDocument;
+import static com.antonstrokov.jaide.plugin.util.TestSupport.findRequiredEndOffset;
+import static com.antonstrokov.jaide.plugin.util.TestSupport.findRequiredOffset;
 import static com.antonstrokov.jaide.plugin.util.TestConstants.CALCULATOR_CLASS_DECLARATION;
 import static com.antonstrokov.jaide.plugin.util.TestConstants.CALCULATOR_JAVA_FILE_NAME;
 import static com.antonstrokov.jaide.plugin.util.TestConstants.CALCULATOR_KOTLIN_FILE_NAME;
@@ -14,19 +16,11 @@ import static com.antonstrokov.jaide.plugin.util.TestConstants.TEMP_DIRECTORY_PR
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 class JaideStructuralContextExtractorTest
         extends LightJavaCodeInsightFixtureTestCase5 {
 
-    @Override
-    protected String getTestDataPath() {
-        return System.getProperty(TEMP_DIRECTORY_PROPERTY);
-    }
-
-    @Test
-    void shouldExtractEnclosingJavaStructureWithoutMethodBodies() {
-        final String source = """
+    private static final String JAVA_MULTIPLE_METHODS_SOURCE = """
                 package com.example;
 
                 class Calculator {
@@ -40,47 +34,7 @@ class JaideStructuralContextExtractorTest
                 }
                 """;
 
-        final PsiFile psiFile = getFixture().configureByText(
-                CALCULATOR_JAVA_FILE_NAME,
-                source
-        );
-        final Document document = getFixture().getDocument(psiFile);
-
-        final int methodStart = findRequiredOffset(
-                source,
-                JAVA_ADD_METHOD_SIGNATURE,
-                0
-        );
-
-        final int selectionEnd = findRequiredOffset(
-                source,
-                "\n    }",
-                methodStart
-        ) + "\n    }".length();
-
-        final JaideStructuralContextExtractor extractor =
-                new JaideStructuralContextExtractor();
-
-        final String structuralContext = extractor.extract(
-                getFixture().getProject(),
-                document,
-                methodStart,
-                selectionEnd
-        );
-
-        assertEquals("""
-                package com.example
-                class Calculator
-                int add(int a, int b)""", structuralContext);
-
-        assertFalse(structuralContext.contains("return a + b"));
-        assertFalse(structuralContext.contains("subtract"));
-        assertFalse(structuralContext.contains("return a - b"));
-    }
-
-    @Test
-    void shouldExtractEnclosingJavaStructureWhenSelectionStartsWithIndentation() {
-        final String source = """
+    private static final String JAVA_SINGLE_METHOD_SOURCE = """
                 package com.example;
 
                 class Calculator {
@@ -90,52 +44,7 @@ class JaideStructuralContextExtractorTest
                 }
                 """;
 
-        final PsiFile psiFile = getFixture().configureByText(
-                CALCULATOR_JAVA_FILE_NAME,
-                source
-        );
-        final Document document = getFixture().getDocument(psiFile);
-
-        final int methodStart = findRequiredOffset(
-                source,
-                JAVA_ADD_METHOD_SIGNATURE,
-                0
-        );
-
-        final int selectionStart =
-                source.lastIndexOf('\n', methodStart) + 1;
-
-        final int selectionEnd = findRequiredOffset(
-                source,
-                "\n    }",
-                methodStart
-        ) + "\n    }".length();
-
-        assertEquals(
-                ' ',
-                source.charAt(selectionStart),
-                "selection must start on indentation"
-        );
-
-        final JaideStructuralContextExtractor extractor =
-                new JaideStructuralContextExtractor();
-
-        final String structuralContext = extractor.extract(
-                getFixture().getProject(),
-                document,
-                selectionStart,
-                selectionEnd
-        );
-
-        assertEquals("""
-                package com.example
-                class Calculator
-                int add(int a, int b)""", structuralContext);
-    }
-
-    @Test
-    void shouldOmitPackageLineForJavaDefaultPackage() {
-        final String source = """
+    private static final String JAVA_DEFAULT_PACKAGE_SOURCE = """
                 class DefaultPackageSmoke {
                     int add(int a, int b) {
                         return a + b;
@@ -147,60 +56,7 @@ class JaideStructuralContextExtractorTest
                 }
                 """;
 
-        final PsiFile psiFile = getFixture().configureByText(
-                "DefaultPackageSmoke.java",
-                source
-        );
-        final Document document = getFixture().getDocument(psiFile);
-
-        final int methodStart = findRequiredOffset(
-                source,
-                JAVA_ADD_METHOD_SIGNATURE,
-                0
-        );
-
-        final int selectionEnd = findRequiredOffset(
-                source,
-                "\n    }",
-                methodStart
-        ) + "\n    }".length();
-
-        final JaideStructuralContextExtractor extractor =
-                new JaideStructuralContextExtractor();
-
-        final String structuralContext = extractor.extract(
-                getFixture().getProject(),
-                document,
-                methodStart,
-                selectionEnd
-        );
-
-        assertEquals("""
-                class DefaultPackageSmoke
-                int add(int a, int b)""", structuralContext);
-
-        assertFalse(structuralContext.contains("package "));
-        assertFalse(structuralContext.contains("subtract"));
-        assertFalse(structuralContext.contains("return a - b"));
-    }
-
-    private int findRequiredOffset(
-            String source,
-            String marker,
-            int fromIndex
-    ) {
-        final int offset = source.indexOf(marker, fromIndex);
-
-        if (offset < 0) {
-            fail("Marker was not found in source: " + marker);
-        }
-
-        return offset;
-    }
-
-    @Test
-    void shouldPreserveJavaInterfaceDeclarationKind() {
-        final String source = """
+    private static final String JAVA_INTERFACE_SOURCE = """
                 package com.example;
 
                 interface Calculator {
@@ -208,40 +64,7 @@ class JaideStructuralContextExtractorTest
                 }
                 """;
 
-        final PsiFile psiFile = getFixture().configureByText(
-                CALCULATOR_JAVA_FILE_NAME,
-                source
-        );
-        final Document document = getFixture().getDocument(psiFile);
-
-        final int methodStart = findRequiredOffset(
-                source,
-                JAVA_ADD_METHOD_SIGNATURE,
-                0
-        );
-
-        final int selectionEnd = methodStart +
-                "int add(int a, int b);".length();
-
-        final JaideStructuralContextExtractor extractor =
-                new JaideStructuralContextExtractor();
-
-        final String structuralContext = extractor.extract(
-                getFixture().getProject(),
-                document,
-                methodStart,
-                selectionEnd
-        );
-
-        assertEquals("""
-                package com.example
-                interface Calculator
-                int add(int a, int b)""", structuralContext);
-    }
-
-    @Test
-    void shouldPreserveJavaEnumDeclarationKind() {
-        final String source = """
+    private static final String JAVA_ENUM_SOURCE = """
                 package com.example;
 
                 enum Operation {
@@ -253,43 +76,7 @@ class JaideStructuralContextExtractorTest
                 }
                 """;
 
-        final PsiFile psiFile = getFixture().configureByText(
-                "Operation.java",
-                source
-        );
-        final Document document = getFixture().getDocument(psiFile);
-
-        final int methodStart = findRequiredOffset(
-                source,
-                "int apply(int a, int b)",
-                0
-        );
-
-        final int selectionEnd = findRequiredOffset(
-                source,
-                "\n    }",
-                methodStart
-        ) + "\n    }".length();
-
-        final JaideStructuralContextExtractor extractor =
-                new JaideStructuralContextExtractor();
-
-        final String structuralContext = extractor.extract(
-                getFixture().getProject(),
-                document,
-                methodStart,
-                selectionEnd
-        );
-
-        assertEquals("""
-                package com.example
-                enum Operation
-                int apply(int a, int b)""", structuralContext);
-    }
-
-    @Test
-    void shouldPreserveJavaRecordDeclarationKind() {
-        final String source = """
+    private static final String JAVA_RECORD_SOURCE = """
                 package com.example;
 
                 record Calculator(int value) {
@@ -299,43 +86,7 @@ class JaideStructuralContextExtractorTest
                 }
                 """;
 
-        final PsiFile psiFile = getFixture().configureByText(
-                CALCULATOR_JAVA_FILE_NAME,
-                source
-        );
-        final Document document = getFixture().getDocument(psiFile);
-
-        final int methodStart = findRequiredOffset(
-                source,
-                JAVA_ADD_METHOD_SIGNATURE,
-                0
-        );
-
-        final int selectionEnd = findRequiredOffset(
-                source,
-                "\n    }",
-                methodStart
-        ) + "\n    }".length();
-
-        final JaideStructuralContextExtractor extractor =
-                new JaideStructuralContextExtractor();
-
-        final String structuralContext = extractor.extract(
-                getFixture().getProject(),
-                document,
-                methodStart,
-                selectionEnd
-        );
-
-        assertEquals("""
-                package com.example
-                record Calculator
-                int add(int a, int b)""", structuralContext);
-    }
-
-    @Test
-    void shouldPreserveJavaAnnotationDeclarationKind() {
-        final String source = """
+    private static final String JAVA_ANNOTATION_SOURCE = """
                 package com.example;
 
                 @interface Validator {
@@ -343,40 +94,7 @@ class JaideStructuralContextExtractorTest
                 }
                 """;
 
-        final PsiFile psiFile = getFixture().configureByText(
-                "Validator.java",
-                source
-        );
-        final Document document = getFixture().getDocument(psiFile);
-
-        final int methodStart = findRequiredOffset(
-                source,
-                "String value()",
-                0
-        );
-
-        final int selectionEnd =
-                methodStart + "String value();".length();
-
-        final JaideStructuralContextExtractor extractor =
-                new JaideStructuralContextExtractor();
-
-        final String structuralContext = extractor.extract(
-                getFixture().getProject(),
-                document,
-                methodStart,
-                selectionEnd
-        );
-
-        assertEquals("""
-                package com.example
-                @interface Validator
-                String value()""", structuralContext);
-    }
-
-    @Test
-    void shouldExtractKotlinStructuralContextWithoutMethodBody() {
-        final String source = """
+    private static final String KOTLIN_SOURCE = """
                 package com.example
                 class Calculator {
                     fun add(a: Int, b: Int): Int {
@@ -388,51 +106,7 @@ class JaideStructuralContextExtractorTest
                 }
                 """;
 
-        final PsiFile psiFile = getFixture().configureByText(
-                CALCULATOR_KOTLIN_FILE_NAME,
-                source
-        );
-        final Document document = getFixture().getDocument(psiFile);
-
-        final int methodStart = findRequiredOffset(
-                source,
-                "fun add(a: Int, b: Int): Int",
-                0
-        );
-
-        final int selectionEnd = findRequiredOffset(
-                source,
-                "\n    }",
-                methodStart
-        ) + "\n    }".length();
-
-        final JaideStructuralContextExtractor extractor =
-                new JaideStructuralContextExtractor();
-
-        final String structuralContext = extractor.extract(
-                getFixture().getProject(),
-                document,
-                methodStart,
-                selectionEnd
-        );
-
-        assertFalse(
-                structuralContext.isBlank(),
-                "Kotlin structural context must not be empty"
-        );
-
-        assertTrue(structuralContext.contains("package com.example"));
-        assertTrue(structuralContext.contains("Calculator"));
-        assertTrue(structuralContext.contains("add"));
-
-        assertFalse(structuralContext.contains("return a + b"));
-        assertFalse(structuralContext.contains("subtract"));
-        assertFalse(structuralContext.contains("return a - b"));
-    }
-
-    @Test
-    void shouldExtractStructureFromLatestDocumentState() {
-        final String source = """
+    private static final String JAVA_UPDATED_DOCUMENT_SOURCE = """
                 package com.example;
                 class Calculator {
                     int add(int a, int b) {
@@ -441,16 +115,46 @@ class JaideStructuralContextExtractorTest
                 }
                 """;
 
-        final PsiFile psiFile = getFixture().configureByText(
-                CALCULATOR_JAVA_FILE_NAME,
-                source
-        );
-        final Document document = getFixture().getDocument(psiFile);
+    private static final String JAVA_CLASS_SELECTION_SOURCE = """
+                package com.example;
 
-        final String updatedMethod = """
+                public class Calculator {
+                    public int add(int a, int b) {
+                        return a + b;
+                    }
+                }
+                """;
+
+    private static final String UPDATED_METHOD = """
                 int multiply(int a, int b) {
                         return a * b;
                     }""";
+
+    private static final String EXPECTED_JAVA_STRUCTURE = """
+                package com.example
+                class Calculator
+                int add(int a, int b)""";
+
+    private static final String METHOD_END_MARKER = "\n    }";
+
+    private static final String ADD_METHOD_BODY = "return a + b";
+
+    private static final String SUBTRACT_METHOD_NAME = "subtract";
+
+    private static final String SUBTRACT_METHOD_BODY = "return a - b";
+
+    private static final String ADD_METHOD_NAME = "add";
+
+    @Override
+    protected String getTestDataPath() {
+        return System.getProperty(TEMP_DIRECTORY_PROPERTY);
+    }
+
+    @Test
+    void shouldExtractEnclosingJavaStructureWithoutMethodBodies() {
+        final String source = JAVA_MULTIPLE_METHODS_SOURCE;
+
+        final Document document = configureDocument(getFixture(), CALCULATOR_JAVA_FILE_NAME, source);
 
         final int methodStart = findRequiredOffset(
                 source,
@@ -458,11 +162,205 @@ class JaideStructuralContextExtractorTest
                 0
         );
 
-        final int methodEnd = findRequiredOffset(
+        final int selectionEnd = findRequiredEndOffset(source, METHOD_END_MARKER, methodStart);
+
+        final String structuralContext = extractContext(document, methodStart, selectionEnd);
+
+        assertEquals(EXPECTED_JAVA_STRUCTURE, structuralContext);
+
+        assertFalse(structuralContext.contains(ADD_METHOD_BODY));
+        assertFalse(structuralContext.contains(SUBTRACT_METHOD_NAME));
+        assertFalse(structuralContext.contains(SUBTRACT_METHOD_BODY));
+    }
+
+    @Test
+    void shouldExtractEnclosingJavaStructureWhenSelectionStartsWithIndentation() {
+        final String source = JAVA_SINGLE_METHOD_SOURCE;
+
+        final Document document = configureDocument(getFixture(), CALCULATOR_JAVA_FILE_NAME, source);
+
+        final int methodStart = findRequiredOffset(
                 source,
-                "\n    }",
-                methodStart
-        ) + "\n    }".length();
+                JAVA_ADD_METHOD_SIGNATURE,
+                0
+        );
+
+        final int selectionStart =
+                source.lastIndexOf('\n', methodStart) + 1;
+
+        final int selectionEnd = findRequiredEndOffset(source, METHOD_END_MARKER, methodStart);
+
+        assertEquals(
+                ' ',
+                source.charAt(selectionStart),
+                "selection must start on indentation"
+        );
+
+        final String structuralContext = extractContext(document, selectionStart, selectionEnd);
+
+        assertEquals(EXPECTED_JAVA_STRUCTURE, structuralContext);
+    }
+
+    @Test
+    void shouldOmitPackageLineForJavaDefaultPackage() {
+        final String source = JAVA_DEFAULT_PACKAGE_SOURCE;
+
+        final Document document = configureDocument(getFixture(), "DefaultPackageSmoke.java", source);
+
+        final int methodStart = findRequiredOffset(
+                source,
+                JAVA_ADD_METHOD_SIGNATURE,
+                0
+        );
+
+        final int selectionEnd = findRequiredEndOffset(source, METHOD_END_MARKER, methodStart);
+
+        final String structuralContext = extractContext(document, methodStart, selectionEnd);
+
+        assertEquals("""
+                class DefaultPackageSmoke
+                int add(int a, int b)""", structuralContext);
+
+        assertFalse(structuralContext.contains("package "));
+        assertFalse(structuralContext.contains(SUBTRACT_METHOD_NAME));
+        assertFalse(structuralContext.contains(SUBTRACT_METHOD_BODY));
+    }
+
+    @Test
+    void shouldPreserveJavaInterfaceDeclarationKind() {
+        final String source = JAVA_INTERFACE_SOURCE;
+
+        final Document document = configureDocument(getFixture(), CALCULATOR_JAVA_FILE_NAME, source);
+
+        final int methodStart = findRequiredOffset(
+                source,
+                JAVA_ADD_METHOD_SIGNATURE,
+                0
+        );
+
+        final int selectionEnd = methodStart +
+                "int add(int a, int b);".length();
+
+        final String structuralContext = extractContext(document, methodStart, selectionEnd);
+
+        assertEquals("""
+                package com.example
+                interface Calculator
+                int add(int a, int b)""", structuralContext);
+    }
+
+    @Test
+    void shouldPreserveJavaEnumDeclarationKind() {
+        final String source = JAVA_ENUM_SOURCE;
+
+        final Document document = configureDocument(getFixture(), "Operation.java", source);
+
+        final int methodStart = findRequiredOffset(
+                source,
+                "int apply(int a, int b)",
+                0
+        );
+
+        final int selectionEnd = findRequiredEndOffset(source, METHOD_END_MARKER, methodStart);
+
+        final String structuralContext = extractContext(document, methodStart, selectionEnd);
+
+        assertEquals("""
+                package com.example
+                enum Operation
+                int apply(int a, int b)""", structuralContext);
+    }
+
+    @Test
+    void shouldPreserveJavaRecordDeclarationKind() {
+        final String source = JAVA_RECORD_SOURCE;
+
+        final Document document = configureDocument(getFixture(), CALCULATOR_JAVA_FILE_NAME, source);
+
+        final int methodStart = findRequiredOffset(
+                source,
+                JAVA_ADD_METHOD_SIGNATURE,
+                0
+        );
+
+        final int selectionEnd = findRequiredEndOffset(source, METHOD_END_MARKER, methodStart);
+
+        final String structuralContext = extractContext(document, methodStart, selectionEnd);
+
+        assertEquals("""
+                package com.example
+                record Calculator
+                int add(int a, int b)""", structuralContext);
+    }
+
+    @Test
+    void shouldPreserveJavaAnnotationDeclarationKind() {
+        final String source = JAVA_ANNOTATION_SOURCE;
+
+        final Document document = configureDocument(getFixture(), "Validator.java", source);
+
+        final int methodStart = findRequiredOffset(
+                source,
+                "String value()",
+                0
+        );
+
+        final int selectionEnd =
+                methodStart + "String value();".length();
+
+        final String structuralContext = extractContext(document, methodStart, selectionEnd);
+
+        assertEquals("""
+                package com.example
+                @interface Validator
+                String value()""", structuralContext);
+    }
+
+    @Test
+    void shouldExtractKotlinStructuralContextWithoutMethodBody() {
+        final String source = KOTLIN_SOURCE;
+
+        final Document document = configureDocument(getFixture(), CALCULATOR_KOTLIN_FILE_NAME, source);
+
+        final int methodStart = findRequiredOffset(
+                source,
+                "fun add(a: Int, b: Int): Int",
+                0
+        );
+
+        final int selectionEnd = findRequiredEndOffset(source, METHOD_END_MARKER, methodStart);
+
+        final String structuralContext = extractContext(document, methodStart, selectionEnd);
+
+        assertFalse(
+                structuralContext.isBlank(),
+                "Kotlin structural context must not be empty"
+        );
+
+        assertTrue(structuralContext.contains("package com.example"));
+        assertTrue(structuralContext.contains("Calculator"));
+        assertTrue(structuralContext.contains(ADD_METHOD_NAME));
+
+        assertFalse(structuralContext.contains(ADD_METHOD_BODY));
+        assertFalse(structuralContext.contains(SUBTRACT_METHOD_NAME));
+        assertFalse(structuralContext.contains(SUBTRACT_METHOD_BODY));
+    }
+
+    @Test
+    void shouldExtractStructureFromLatestDocumentState() {
+        final String source = JAVA_UPDATED_DOCUMENT_SOURCE;
+
+        final Document document = configureDocument(getFixture(), CALCULATOR_JAVA_FILE_NAME, source);
+
+        final String updatedMethod = UPDATED_METHOD;
+
+        final int methodStart = findRequiredOffset(
+                source,
+                JAVA_ADD_METHOD_SIGNATURE,
+                0
+        );
+
+        final int methodEnd = findRequiredEndOffset(source, METHOD_END_MARKER, methodStart);
 
         WriteCommandAction.runWriteCommandAction(
                 getFixture().getProject(),
@@ -475,15 +373,7 @@ class JaideStructuralContextExtractorTest
 
         final int selectionEnd = methodStart + updatedMethod.length();
 
-        final JaideStructuralContextExtractor extractor =
-                new JaideStructuralContextExtractor();
-
-        final String structuralContext = extractor.extract(
-                getFixture().getProject(),
-                document,
-                methodStart,
-                selectionEnd
-        );
+        final String structuralContext = extractContext(document, methodStart, selectionEnd);
 
         assertEquals("""
                 package com.example
@@ -491,42 +381,30 @@ class JaideStructuralContextExtractorTest
                 int multiply(int a, int b)""", structuralContext);
 
         assertFalse(structuralContext.contains("return a * b"));
-        assertFalse(structuralContext.contains("add"));
+        assertFalse(structuralContext.contains(ADD_METHOD_NAME));
     }
 
     @Test
     void shouldExtractPackageAndClassWhenSelectionStartsAtClassDeclaration() {
-        final String source = """
-                package com.example;
+        final String source = JAVA_CLASS_SELECTION_SOURCE;
 
-                public class Calculator {
-                    public int add(int a, int b) {
-                        return a + b;
-                    }
-                }
-                """;
-
-        final PsiFile psiFile = getFixture().configureByText(
-                CALCULATOR_JAVA_FILE_NAME,
-                source
-        );
-        final Document document = getFixture().getDocument(psiFile);
+        final Document document = configureDocument(getFixture(), CALCULATOR_JAVA_FILE_NAME, source);
         final int classStart = findRequiredOffset(
                 source,
                 CALCULATOR_CLASS_DECLARATION,
                 0
         );
 
-        final String structuralContext = new JaideStructuralContextExtractor().extract(
-                getFixture().getProject(),
-                document,
-                classStart,
-                source.length()
-        );
+        final String structuralContext = extractContext(document, classStart, source.length());
 
         assertEquals(
                 "package com.example\nclass Calculator",
                 structuralContext
         );
+    }
+
+    private String extractContext(Document document, int selectionStart, int selectionEnd) {
+        return new JaideStructuralContextExtractor().extract(
+                getFixture().getProject(), document, selectionStart, selectionEnd);
     }
 }
