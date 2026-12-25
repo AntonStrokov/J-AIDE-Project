@@ -4,8 +4,10 @@ import com.antonstrokov.jaide.plugin.dto.improve.JaideImprovement;
 import com.antonstrokov.jaide.plugin.service.JaideChangeVerificationResult;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 
-import javax.swing.*;
-import java.awt.*;
+import javax.swing.JLabel;
+import javax.swing.JTextArea;
+import java.awt.Component;
+import java.awt.Container;
 import java.util.List;
 
 public class JaideImprovePreviewPanelTest extends BasePlatformTestCase {

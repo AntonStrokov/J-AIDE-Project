@@ -2,7 +2,11 @@ package com.antonstrokov.jaide.plugin.ui.layout;
 
 import org.intellij.lang.annotations.MagicConstant;
 
-import java.awt.*;
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Insets;
 
 public final class JaideWrapLayout extends FlowLayout {
 

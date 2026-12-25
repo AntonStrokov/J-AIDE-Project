@@ -1,6 +1,7 @@
 package com.antonstrokov.jaide.plugin.service;
 
 import com.intellij.ide.highlighter.JavaFileType;
+import com.intellij.openapi.application.ReadAction;
 import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.project.Project;
 import com.intellij.psi.PsiClass;
@@ -13,7 +14,6 @@ import com.intellij.psi.PsiJavaCodeReferenceElement;
 import com.intellij.psi.PsiJavaFile;
 import com.intellij.psi.PsiManager;
 import com.intellij.psi.util.PsiTreeUtil;
-import com.intellij.openapi.application.ReadAction;
 
 public class JaideJavaTestSourceValidationService {
 

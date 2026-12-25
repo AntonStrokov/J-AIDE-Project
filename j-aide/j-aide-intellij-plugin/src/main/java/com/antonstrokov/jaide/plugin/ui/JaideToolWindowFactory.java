@@ -8,7 +8,12 @@ import com.antonstrokov.jaide.plugin.dto.health.JaideHealthResponse;
 import com.antonstrokov.jaide.plugin.dto.improve.JaideImprovement;
 import com.antonstrokov.jaide.plugin.dto.tests.JaideTestGenerationResult;
 import com.antonstrokov.jaide.plugin.notification.JaideNotificationService;
-import com.antonstrokov.jaide.plugin.service.*;
+import com.antonstrokov.jaide.plugin.service.JaideAiSetupCheckService;
+import com.antonstrokov.jaide.plugin.service.JaideChangeVerificationResult;
+import com.antonstrokov.jaide.plugin.service.JaideCopyGeneratedTestCodeService;
+import com.antonstrokov.jaide.plugin.service.JaideCopyImprovedCodeService;
+import com.antonstrokov.jaide.plugin.service.JaideTestGenerationConsentService;
+import com.antonstrokov.jaide.plugin.service.JaideToolWindowActionsService;
 import com.antonstrokov.jaide.plugin.ui.error.JaideErrorExplanationPreviewPanel;
 import com.antonstrokov.jaide.plugin.ui.explain.JaideExplanationPreviewPanel;
 import com.antonstrokov.jaide.plugin.ui.health.JaideAiHealthPreviewPanel;
@@ -24,8 +29,11 @@ import com.intellij.ui.content.Content;
 import com.intellij.ui.content.ContentFactory;
 import org.jetbrains.annotations.NotNull;
 
-import javax.swing.*;
-import java.awt.*;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JPanel;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
 
 public class JaideToolWindowFactory implements ToolWindowFactory {
     private static final JaideCopyImprovedCodeService copyImprovedCodeService = new JaideCopyImprovedCodeService();

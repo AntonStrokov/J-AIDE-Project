@@ -3,9 +3,10 @@ package com.antonstrokov.jaide.plugin.ui;
 import com.antonstrokov.jaide.plugin.config.JaideUiColors;
 import com.intellij.util.ui.JBUI;
 
-import javax.swing.*;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
 import javax.swing.border.Border;
-import java.awt.*;
+import java.awt.Dimension;
 
 public final class JaideActionButtonFactory {
 
