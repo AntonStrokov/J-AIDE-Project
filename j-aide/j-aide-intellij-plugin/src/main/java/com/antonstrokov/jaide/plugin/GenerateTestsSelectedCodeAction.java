@@ -26,8 +26,35 @@ import com.intellij.openapi.progress.Task;
 import com.intellij.openapi.project.Project;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.IOException;
+
 public class GenerateTestsSelectedCodeAction extends AbstractJaideSelectedCodeAction {
+
     private static final Logger LOG = Logger.getInstance(GenerateTestsSelectedCodeAction.class);
+    private static final String ACTION_STARTED_LOG = "Generate tests selected code action started";
+    private static final String NO_SELECTED_CODE_LOG = "Generate tests action stopped: no selected code";
+    private static final String CONSENT_REJECTED_LOG = "Generate tests action canceled: data sharing not approved";
+    private static final String CONTEXT_EXTRACTED_LOG = """
+            Generate tests context extracted, fileName=%s, selectedCodeLength=%s, lineStart=%s, lineEnd=%s\
+            """;
+    private static final String EXTRACTING_CONTEXT_LOG = "Extracting structural context";
+    private static final String STRUCTURAL_CONTEXT_LOG = "Structural context extracted, length=%s";
+    private static final String CREATING_REQUEST_LOG = "Creating test generation request";
+    private static final String SENDING_REQUEST_LOG = "Sending test generation request";
+    private static final String INVALID_RESPONSE_LOG = """
+            Generate tests action stopped: responseSuccess=%s, blankTestCode=%s\
+            """;
+    private static final String MARKDOWN_FENCE_LOG =
+            "Generate tests action stopped: generated test code contains markdown formatting";
+    private static final String SYNTAX_ERROR_LOG =
+            "Generate tests action stopped: generated Java test code contains syntax errors";
+    private static final String STRUCTURAL_ERROR_LOG =
+            "Generate tests action stopped: generated Java test code has no top-level type declaration";
+    private static final String REFERENCE_ERROR_LOG =
+            "Generate tests action stopped: generated Java test code contains an invalid selected-class reference";
+    private static final String RESPONSE_PROCESSED_LOG = "Test generation response processed, testCodeLength=%s";
+    private static final String ACTION_FAILED_LOG = "Generate tests action failed: %s";
+
     private final JaideEditorContextExtractor contextExtractor = new JaideEditorContextExtractor();
     private final JaideErrorMessageBuilder errorMessageBuilder = new JaideErrorMessageBuilder();
     private final JaideNotificationService notificationService = new JaideNotificationService();
@@ -37,169 +64,123 @@ public class GenerateTestsSelectedCodeAction extends AbstractJaideSelectedCodeAc
             new JaideTestGenerationValidationService();
     private final JaideTestGenerationSourceValidationService sourceValidationService =
             new JaideTestGenerationSourceValidationService();
-    private final JaideStructuralContextExtractor structuralContextExtractor =
-            new JaideStructuralContextExtractor();
-    private final JaideTestGenerationConsentService consentService =
-            new JaideTestGenerationConsentService();
+    private final JaideStructuralContextExtractor structuralContextExtractor = new JaideStructuralContextExtractor();
+    private final JaideTestGenerationConsentService consentService = new JaideTestGenerationConsentService();
 
     @Override
-    public void actionPerformed(@NotNull AnActionEvent e) {
-        LOG.info("Generate tests selected code action started");
-
-        final JaideEditorContext context = contextExtractor.extract(e);
-
+    public void actionPerformed(@NotNull AnActionEvent event) {
+        LOG.info(ACTION_STARTED_LOG);
+        final JaideEditorContext context = contextExtractor.extract(event);
         if (context == null) {
-            LOG.warn("Generate tests action stopped: no selected code");
-            notificationService.showWarning(e.getProject(), JaideNotificationMessages.SELECT_CODE_FIRST);
+            LOG.warn(NO_SELECTED_CODE_LOG);
+            notificationService.showWarning(event.getProject(), JaideNotificationMessages.SELECT_CODE_FIRST);
+            return;
+        }
+        if (!consentService.confirm(event.getProject())) {
+            LOG.info(CONSENT_REJECTED_LOG);
             return;
         }
 
-        if (!consentService.confirm(e.getProject())) {
-            LOG.info("Generate tests action canceled: data sharing not approved");
-            return;
-        }
+        LOG.info(CONTEXT_EXTRACTED_LOG.formatted(
+                context.fileName(), context.selectedCode().length(), context.lineStart(), context.lineEnd()
+        ));
 
-        LOG.info("Generate tests context extracted, fileName=" + context.fileName() +
-                ", selectedCodeLength=" + context.selectedCode().length() +
-                ", lineStart=" + context.lineStart() +
-                ", lineEnd=" + context.lineEnd());
-
-        new Task.Backgroundable(e.getProject(), JaideConstants.GENERATE_TESTS_TASK_TITLE, false) {
+        new Task.Backgroundable(event.getProject(), JaideConstants.GENERATE_TESTS_TASK_TITLE, false) {
             @Override
             public void run(@NotNull ProgressIndicator indicator) {
-                try {
-                    LOG.info("Extracting structural context");
-
-                    final String structuralContext = structuralContextExtractor.extract(
-                            e.getProject(),
-                            context.document(),
-                            context.selectionStart(),
-                            context.selectionEnd()
-                    );
-
-                    LOG.info("Structural context extracted, length=" +
-                            structuralContext.length());
-
-                    LOG.info("Creating test generation request");
-
-                    final JaideTestGenerationRequest request =
-                            requestFactory.create(context, structuralContext);
-                    LOG.info("Sending test generation request");
-
-                    final JaideTestGenerationResponse response =
-                            JaideBackendClient.getInstance().generateTests(request);
-                    final JaideTestGenerationResult result = response.testResult();
-
-                    final boolean blankTestCode =
-                            result == null || validationService.isBlankTestCode(result.testCode());
-
-                    if (!response.success() || blankTestCode) {
-                        LOG.warn("Generate tests action stopped: responseSuccess=" +
-                                response.success() + ", blankTestCode=" + blankTestCode);
-
-                        notificationService.showWarning(
-                                e.getProject(),
-                                response.success() ?
-                                        JaideNotificationMessages.EMPTY_GENERATED_TEST_RECEIVED :
-                                        JaideNotificationMessages.TEST_GENERATION_RESPONSE_NOT_STRUCTURED
-                        );
-                        return;
-                    }
-
-                    if (validationService.hasMarkdownCodeFence(result.testCode())) {
-                        LOG.warn("Generate tests action stopped: generated test code contains markdown formatting");
-
-                        notificationService.showWarning(
-                                e.getProject(),
-                                JaideNotificationMessages.INVALID_GENERATED_TEST_FORMAT
-                        );
-
-                        return;
-                    }
-
-                    if (sourceValidationService.hasSyntaxErrors(
-                            e.getProject(),
-                            context.sourceLanguage(),
-                            result.testCode()
-                    )) {
-                        LOG.warn("Generate tests action stopped: generated Java test code contains syntax errors");
-
-                        notificationService.showWarning(
-                                e.getProject(),
-                                JaideNotificationMessages.INVALID_GENERATED_TEST_SYNTAX
-                        );
-
-                        return;
-                    }
-
-                    if (sourceValidationService.hasStructuralErrors(
-                            e.getProject(),
-                            context.sourceLanguage(),
-                            result.testCode()
-                    )) {
-                        LOG.warn(
-                                "Generate tests action stopped: generated Java test code has no top-level type " +
-                                        "declaration");
-
-                        notificationService.showWarning(
-                                e.getProject(),
-                                JaideNotificationMessages.INVALID_GENERATED_TEST_STRUCTURE
-                        );
-
-                        return;
-                    }
-
-                    if (sourceValidationService.hasSelectedClassReferenceErrors(
-                            e.getProject(),
-                            context.document(),
-                            context.selectionStart(),
-                            context.sourceLanguage(),
-                            result.testCode()
-                    )) {
-                        LOG.warn(
-                                "Generate tests action stopped: generated Java test code contains an invalid " +
-                                        "selected-class reference"
-                        );
-
-                        notificationService.showWarning(
-                                e.getProject(),
-                                JaideNotificationMessages.INVALID_GENERATED_TEST_REFERENCE
-                        );
-
-                        return;
-                    }
-
-                    final Project project = e.getProject();
-                    if (project == null || project.isDisposed()) {
-                        return;
-                    }
-
-                    JaideTestGenerationState.getInstance(project).setLatestGeneratedTest(
-                            new JaideLastGeneratedTest(result.testCode())
-                    );
-
-                    LOG.info("Test generation response processed, testCodeLength=" +
-                            getLength(result.testCode()));
-
-                    toolWindowService.open(e.getProject());
-                    JaideToolWindowFactory.updateTestGeneration(
-                            e.getProject(),
-                            result
-                    );
-
-                } catch (Exception ex) {
-                    LOG.warn("Generate tests action failed: " + ex.getMessage(), ex);
-
-                    notificationService.showError(
-                            e.getProject(),
-                            errorMessageBuilder.build(ex)
-                    );
-                }
+                executeTestGeneration(event, context);
             }
         }.queue();
     }
 
-    private int getLength(String value) {
+    private void executeTestGeneration(AnActionEvent event, JaideEditorContext context) {
+        try {
+            final JaideTestGenerationResponse response = requestGeneratedTests(event, context);
+            final JaideTestGenerationResult result = response.testResult();
+            final boolean blankTestCode = result == null || validationService.isBlankTestCode(result.testCode());
+
+            if (!response.success() || blankTestCode) {
+                LOG.warn(INVALID_RESPONSE_LOG.formatted(response.success(), blankTestCode));
+                notificationService.showWarning(
+                        event.getProject(),
+                        response.success() ? JaideNotificationMessages.EMPTY_GENERATED_TEST_RECEIVED :
+                                JaideNotificationMessages.TEST_GENERATION_RESPONSE_NOT_STRUCTURED
+                );
+                return;
+            }
+
+            if (rejectInvalidTest(event, context, result.testCode())) {
+                return;
+            }
+
+            storeAndShowGeneratedTest(event, result);
+        } catch (Exception ex) {
+            LOG.warn(ACTION_FAILED_LOG.formatted(ex.getMessage()), ex);
+            notificationService.showError(event.getProject(), errorMessageBuilder.build(ex));
+        }
+    }
+
+    private JaideTestGenerationResponse requestGeneratedTests(
+            AnActionEvent event,
+            JaideEditorContext context
+    ) throws IOException, InterruptedException {
+
+        LOG.info(EXTRACTING_CONTEXT_LOG);
+        final String structuralContext = structuralContextExtractor.extract(
+                event.getProject(), context.document(), context.selectionStart(), context.selectionEnd()
+        );
+        LOG.info(STRUCTURAL_CONTEXT_LOG.formatted(structuralContext.length()));
+        LOG.info(CREATING_REQUEST_LOG);
+        final JaideTestGenerationRequest request = requestFactory.create(context, structuralContext);
+        LOG.info(SENDING_REQUEST_LOG);
+        return JaideBackendClient.getInstance().generateTests(request);
+    }
+
+    private boolean rejectInvalidTest(AnActionEvent event, JaideEditorContext context, String testCode) {
+        if (validationService.hasMarkdownCodeFence(testCode)) {
+            notifyRejectedTest(event, MARKDOWN_FENCE_LOG, JaideNotificationMessages.INVALID_GENERATED_TEST_FORMAT);
+            return true;
+        }
+
+        if (sourceValidationService.hasSyntaxErrors(event.getProject(), context.sourceLanguage(), testCode)) {
+            notifyRejectedTest(event, SYNTAX_ERROR_LOG, JaideNotificationMessages.INVALID_GENERATED_TEST_SYNTAX);
+            return true;
+        }
+
+        if (sourceValidationService.hasStructuralErrors(event.getProject(), context.sourceLanguage(), testCode)) {
+            notifyRejectedTest(event, STRUCTURAL_ERROR_LOG, JaideNotificationMessages.INVALID_GENERATED_TEST_STRUCTURE);
+            return true;
+        }
+
+        if (sourceValidationService.hasSelectedClassReferenceErrors(
+                event.getProject(), context.document(), context.selectionStart(), context.sourceLanguage(), testCode
+        )) {
+            notifyRejectedTest(event, REFERENCE_ERROR_LOG, JaideNotificationMessages.INVALID_GENERATED_TEST_REFERENCE);
+            return true;
+        }
+        return false;
+    }
+
+    private void notifyRejectedTest(AnActionEvent event, String logMessage, String notificationMessage) {
+        LOG.warn(logMessage);
+        notificationService.showWarning(event.getProject(), notificationMessage);
+    }
+
+    private void storeAndShowGeneratedTest(AnActionEvent event, JaideTestGenerationResult result) {
+        final Project project = event.getProject();
+        if (project == null || project.isDisposed()) {
+            return;
+        }
+
+        JaideTestGenerationState.getInstance(project).setLatestGeneratedTest(
+                new JaideLastGeneratedTest(result.testCode())
+        );
+        LOG.info(RESPONSE_PROCESSED_LOG.formatted(getLength(result.testCode())));
+        toolWindowService.open(event.getProject());
+        JaideToolWindowFactory.updateTestGeneration(event.getProject(), result);
+    }
+
+    private static int getLength(String value) {
         return value == null ? 0 : value.length();
     }
 }
