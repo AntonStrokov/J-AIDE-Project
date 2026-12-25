@@ -3,6 +3,12 @@ package com.antonstrokov.jaide.plugin.factory.error;
 import com.antonstrokov.jaide.plugin.dto.error.JaideErrorExplainRequest;
 import org.junit.jupiter.api.Test;
 
+import static com.antonstrokov.jaide.plugin.util.TestConstants.CONNECTION_REFUSED_MESSAGE;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.IDE_VERSION_2025_1;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.KOTLIN_FILE_NAME;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.KOTLIN_LANGUAGE;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.MODULE_NAME;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.PROJECT_NAME;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class JaideBackendErrorExplainRequestFactoryTest {
@@ -16,33 +22,33 @@ class JaideBackendErrorExplainRequestFactoryTest {
                 "java.lang.IllegalStateException",
                 "runtime_error",
                 null,
-                "Example.kt",
+                KOTLIN_FILE_NAME,
                 10,
                 12,
-                "demo-project",
+                PROJECT_NAME,
                 null,
-                "2025.1",
+                IDE_VERSION_2025_1,
                 "0.1.2",
-                "demo-module"
+                MODULE_NAME
         );
 
         final JaideErrorExplainRequest backendRequest = factory.create(request);
 
-        assertEquals("kotlin", backendRequest.language());
+        assertEquals(KOTLIN_LANGUAGE, backendRequest.language());
     }
 
     @Test
     void shouldUsePlainTextWhenFileNameIsMissing() {
         final JaideErrorExplainRequest request = new JaideErrorExplainRequest(
-                "Connection refused",
+                CONNECTION_REFUSED_MESSAGE,
                 "runtime_error",
                 null,
                 null,
                 null,
                 null,
-                "demo-project",
+                PROJECT_NAME,
                 null,
-                "2025.1",
+                IDE_VERSION_2025_1,
                 "0.1.2",
                 null
         );

@@ -5,6 +5,10 @@ import com.antonstrokov.jaide.plugin.model.JaideRuntimeErrorInput;
 import com.antonstrokov.jaide.plugin.model.JaideRuntimeErrorInputSource;
 import org.junit.jupiter.api.Test;
 
+import static com.antonstrokov.jaide.plugin.util.TestConstants.IDE_VERSION_2025_1;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.JAVA_FILE_NAME;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.MODULE_NAME;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.PROJECT_NAME;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -17,21 +21,21 @@ class JaideErrorExplainRequestFactoryTest {
     void shouldPreserveSourceMetadataForEditorSelection() {
         final JaideRuntimeErrorInput input = new JaideRuntimeErrorInput(
                 "java.lang.NullPointerException",
-                "Example.java",
+                JAVA_FILE_NAME,
                 10,
                 12,
-                "demo-project",
-                "2025.1",
-                "demo-module",
+                PROJECT_NAME,
+                IDE_VERSION_2025_1,
+                MODULE_NAME,
                 JaideRuntimeErrorInputSource.EDITOR_SELECTION
         );
 
         final JaideErrorExplainRequest request = factory.create(input);
 
-        assertEquals("Example.java", request.fileName());
+        assertEquals(JAVA_FILE_NAME, request.fileName());
         assertEquals(10, request.lineStart());
         assertEquals(12, request.lineEnd());
-        assertEquals("demo-module", request.moduleName());
+        assertEquals(MODULE_NAME, request.moduleName());
     }
 
     @Test
@@ -41,8 +45,8 @@ class JaideErrorExplainRequestFactoryTest {
                 null,
                 1,
                 2,
-                "demo-project",
-                "2025.1",
+                PROJECT_NAME,
+                IDE_VERSION_2025_1,
                 null,
                 JaideRuntimeErrorInputSource.CONSOLE_SELECTION
         );
@@ -53,6 +57,6 @@ class JaideErrorExplainRequestFactoryTest {
         assertNull(request.lineStart());
         assertNull(request.lineEnd());
         assertNull(request.moduleName());
-        assertEquals("demo-project", request.projectName());
+        assertEquals(PROJECT_NAME, request.projectName());
     }
 }

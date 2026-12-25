@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static com.antonstrokov.jaide.plugin.util.TestConstants.TEMP_DIRECTORY_PROPERTY;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -16,7 +17,7 @@ class JaideTestGenerationConsentServiceTest
 
     @Override
     protected String getTestDataPath() {
-        return System.getProperty("java.io.tmpdir");
+        return System.getProperty(TEMP_DIRECTORY_PROPERTY);
     }
 
     @Test

@@ -3,6 +3,10 @@ package com.antonstrokov.jaide.plugin.dto.improve;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
+import static com.antonstrokov.jaide.plugin.util.TestConstants.IMPROVED_METHOD_NAME;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.METHOD_SYMBOL_KIND;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.ORIGINAL_METHOD_NAME;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.RENAME_OPERATION;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -52,10 +56,10 @@ class JaideImproveResponseDeserializationTest {
         final JaideImproveChangeFact changeFact =
                 response.improvement().changeFacts().getFirst();
 
-        assertEquals("rename", changeFact.operation());
-        assertEquals("method", changeFact.symbolKind());
-        assertEquals("main", changeFact.before());
-        assertEquals("executeProgram", changeFact.after());
+        assertEquals(RENAME_OPERATION, changeFact.operation());
+        assertEquals(METHOD_SYMBOL_KIND, changeFact.symbolKind());
+        assertEquals(ORIGINAL_METHOD_NAME, changeFact.before());
+        assertEquals(IMPROVED_METHOD_NAME, changeFact.after());
     }
 
     @Test

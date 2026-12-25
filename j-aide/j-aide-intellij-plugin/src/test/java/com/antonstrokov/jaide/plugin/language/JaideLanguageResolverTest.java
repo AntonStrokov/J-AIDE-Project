@@ -2,6 +2,9 @@ package com.antonstrokov.jaide.plugin.language;
 
 import org.junit.jupiter.api.Test;
 
+import static com.antonstrokov.jaide.plugin.util.TestConstants.JAVA_LANGUAGE;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.KOTLIN_FILE_NAME;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.KOTLIN_LANGUAGE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class JaideLanguageResolverTest {
@@ -9,12 +12,12 @@ class JaideLanguageResolverTest {
 
     @Test
     void prefersKnownPsiLanguageOverFileExtension() {
-        assertEquals("java", resolver.resolve("JAVA", "Example.kt"));
+        assertEquals(JAVA_LANGUAGE, resolver.resolve("JAVA", KOTLIN_FILE_NAME));
     }
 
     @Test
     void fallsBackToFileExtensionWhenPsiLanguageIsUnavailable() {
-        assertEquals("kotlin", resolver.resolve(null, "Example.kt"));
+        assertEquals(KOTLIN_LANGUAGE, resolver.resolve(null, KOTLIN_FILE_NAME));
         assertEquals("sql", resolver.resolve("TEXT", "query.sql"));
     }
 }

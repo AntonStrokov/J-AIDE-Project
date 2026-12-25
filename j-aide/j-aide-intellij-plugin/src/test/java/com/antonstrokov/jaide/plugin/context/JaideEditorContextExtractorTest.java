@@ -13,6 +13,8 @@ import com.intellij.testFramework.EdtTestUtil;
 import com.intellij.testFramework.fixtures.LightJavaCodeInsightFixtureTestCase5;
 import org.junit.jupiter.api.Test;
 
+import static com.antonstrokov.jaide.plugin.util.TestConstants.JAVA_FILE_NAME;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.TEMP_DIRECTORY_PROPERTY;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -28,14 +30,14 @@ class JaideEditorContextExtractorTest
 
     @Override
     protected String getTestDataPath() {
-        return System.getProperty("java.io.tmpdir");
+        return System.getProperty(TEMP_DIRECTORY_PROPERTY);
     }
 
     @Test
     void shouldExcludeNextLineWhenSelectionEndsAtItsStart() {
         EdtTestUtil.runInEdtAndWait(() -> {
             final PsiFile psiFile = getFixture().configureByText(
-                    "Example.java",
+                    JAVA_FILE_NAME,
                     SOURCE
             );
             final Editor editor = getFixture().getEditor();
@@ -65,7 +67,7 @@ class JaideEditorContextExtractorTest
     void shouldKeepEndLineWhenSelectionEndsBeforeLineBreak() {
         EdtTestUtil.runInEdtAndWait(() -> {
             final PsiFile psiFile = getFixture().configureByText(
-                    "Example.java",
+                    JAVA_FILE_NAME,
                     SOURCE
             );
             final Editor editor = getFixture().getEditor();
@@ -92,7 +94,7 @@ class JaideEditorContextExtractorTest
     void shouldIncludeNextLineWhenItsFirstCharacterIsSelected() {
         EdtTestUtil.runInEdtAndWait(() -> {
             final PsiFile psiFile = getFixture().configureByText(
-                    "Example.java",
+                    JAVA_FILE_NAME,
                     SOURCE
             );
             final Editor editor = getFixture().getEditor();

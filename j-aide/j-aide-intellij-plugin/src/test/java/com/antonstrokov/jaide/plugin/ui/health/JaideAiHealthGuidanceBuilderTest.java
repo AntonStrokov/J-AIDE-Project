@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static com.antonstrokov.jaide.plugin.util.TestConstants.FUTURE_DIAGNOSTIC_CODE;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.MODEL_NOT_FOUND_CODE;
 import static com.antonstrokov.jaide.plugin.dto.health.JaideHealthStatus.FAILED;
 import static com.antonstrokov.jaide.plugin.dto.health.JaideHealthStatus.READY;
 import static com.antonstrokov.jaide.plugin.dto.health.JaideHealthStatus.UNKNOWN;
@@ -30,7 +32,7 @@ class JaideAiHealthGuidanceBuilderTest {
                 "test-version",
                 12L,
                 "Human-readable wording can change.",
-                "MODEL_NOT_FOUND",
+                MODEL_NOT_FOUND_CODE,
                 MODEL
         );
 
@@ -61,7 +63,7 @@ class JaideAiHealthGuidanceBuilderTest {
                 "NONE",
                 "PROVIDER_UNREACHABLE",
                 "INVALID_PROVIDER_RESPONSE",
-                "FUTURE_DIAGNOSTIC_CODE"
+                FUTURE_DIAGNOSTIC_CODE
         };
 
         for (String diagnosticCode : diagnosticCodes) {
@@ -89,7 +91,7 @@ class JaideAiHealthGuidanceBuilderTest {
                     READY,
                     READY,
                     FAILED,
-                    "MODEL_NOT_FOUND",
+                    MODEL_NOT_FOUND_CODE,
                     modelName
             );
 
@@ -104,10 +106,10 @@ class JaideAiHealthGuidanceBuilderTest {
     @Test
     void shouldNotOfferDownloadForContradictoryStatuses() {
         final List<JaideHealthResponse> responses = List.of(
-                healthResponse(FAILED, READY, FAILED, "MODEL_NOT_FOUND", MODEL),
-                healthResponse(READY, FAILED, FAILED, "MODEL_NOT_FOUND", MODEL),
-                healthResponse(READY, READY, READY, "MODEL_NOT_FOUND", MODEL),
-                healthResponse(READY, READY, UNKNOWN, "MODEL_NOT_FOUND", MODEL)
+                healthResponse(FAILED, READY, FAILED, MODEL_NOT_FOUND_CODE, MODEL),
+                healthResponse(READY, FAILED, FAILED, MODEL_NOT_FOUND_CODE, MODEL),
+                healthResponse(READY, READY, READY, MODEL_NOT_FOUND_CODE, MODEL),
+                healthResponse(READY, READY, UNKNOWN, MODEL_NOT_FOUND_CODE, MODEL)
         );
 
         for (JaideHealthResponse response : responses) {
@@ -173,10 +175,10 @@ class JaideAiHealthGuidanceBuilderTest {
                 null,
                 "",
                 "NONE",
-                "MODEL_NOT_FOUND",
+                MODEL_NOT_FOUND_CODE,
                 "MODEL_TRIAL_FAILED",
                 "INVALID_PROVIDER_RESPONSE",
-                "FUTURE_DIAGNOSTIC_CODE"
+                FUTURE_DIAGNOSTIC_CODE
         };
 
         for (String diagnosticCode : diagnosticCodes) {

@@ -3,6 +3,7 @@ package com.antonstrokov.jaide.plugin.service;
 import com.intellij.testFramework.fixtures.LightJavaCodeInsightFixtureTestCase5;
 import org.junit.jupiter.api.Test;
 
+import static com.antonstrokov.jaide.plugin.util.TestConstants.TEMP_DIRECTORY_PROPERTY;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -11,7 +12,7 @@ class JaideJavaTestSourceValidationServiceTest
 
     @Override
     protected String getTestDataPath() {
-        return System.getProperty("java.io.tmpdir");
+        return System.getProperty(TEMP_DIRECTORY_PROPERTY);
     }
 
     @Test

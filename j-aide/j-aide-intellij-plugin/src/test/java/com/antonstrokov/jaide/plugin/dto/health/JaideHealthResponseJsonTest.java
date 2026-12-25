@@ -4,6 +4,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
+import static com.antonstrokov.jaide.plugin.util.TestConstants.FUTURE_DIAGNOSTIC_CODE;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.MODEL_NOT_FOUND_CODE;
 import static com.antonstrokov.jaide.plugin.dto.health.JaideHealthStatus.FAILED;
 import static com.antonstrokov.jaide.plugin.dto.health.JaideHealthStatus.READY;
 import static com.antonstrokov.jaide.plugin.dto.health.JaideHealthStatus.UNKNOWN;
@@ -36,7 +38,7 @@ class JaideHealthResponseJsonTest {
         assertEquals(READY, response.backendStatus());
         assertEquals(READY, response.providerStatus());
         assertEquals(FAILED, response.modelStatus());
-        assertEquals("MODEL_NOT_FOUND", response.diagnosticCode());
+        assertEquals(MODEL_NOT_FOUND_CODE, response.diagnosticCode());
         assertEquals("qwen2.5-coder:7b", response.configuredModel());
     }
 
@@ -87,7 +89,7 @@ class JaideHealthResponseJsonTest {
                 objectMapper.readValue(json, JaideHealthResponse.class);
 
         assertEquals(UNKNOWN, response.modelStatus());
-        assertEquals("FUTURE_DIAGNOSTIC_CODE", response.diagnosticCode());
+        assertEquals(FUTURE_DIAGNOSTIC_CODE, response.diagnosticCode());
         assertEquals("qwen2.5-coder:7b", response.configuredModel());
     }
 }

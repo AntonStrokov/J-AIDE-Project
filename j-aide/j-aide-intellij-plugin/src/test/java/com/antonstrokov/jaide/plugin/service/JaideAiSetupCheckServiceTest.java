@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static com.antonstrokov.jaide.plugin.util.TestConstants.CONNECTION_REFUSED_MESSAGE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -52,7 +53,7 @@ class JaideAiSetupCheckServiceTest {
 
         service.runCheck(
                 () -> {
-                    throw new IOException("Connection refused");
+                    throw new IOException(CONNECTION_REFUSED_MESSAGE);
                 },
                 ignored -> resultCount.incrementAndGet(),
                 errorMessages::add

@@ -5,6 +5,11 @@ import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 
 import java.util.List;
 
+import static com.antonstrokov.jaide.plugin.util.TestConstants.IMPROVED_METHOD_NAME;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.METHOD_SYMBOL_KIND;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.ORIGINAL_METHOD_NAME;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.RENAME_OPERATION;
+
 public class JaideImprovementSemanticValidationServiceTest
         extends BasePlatformTestCase {
 
@@ -31,8 +36,8 @@ public class JaideImprovementSemanticValidationServiceTest
                         getProject(),
                         originalCode,
                         improvedCode,
-                        "main",
-                        "executeProgram"
+                        ORIGINAL_METHOD_NAME,
+                        IMPROVED_METHOD_NAME
                 );
 
         assertEquals(
@@ -66,8 +71,8 @@ public class JaideImprovementSemanticValidationServiceTest
                         getProject(),
                         originalCode,
                         improvedCode,
-                        "main",
-                        "executeProgram"
+                        ORIGINAL_METHOD_NAME,
+                        IMPROVED_METHOD_NAME
                 );
 
         assertEquals(
@@ -105,8 +110,8 @@ public class JaideImprovementSemanticValidationServiceTest
                         getProject(),
                         originalCode,
                         improvedCode,
-                        "main",
-                        "executeProgram"
+                        ORIGINAL_METHOD_NAME,
+                        IMPROVED_METHOD_NAME
                 );
 
         assertEquals(
@@ -140,10 +145,10 @@ public class JaideImprovementSemanticValidationServiceTest
                         improvedCode,
                         List.of(
                                 new JaideImproveChangeFact(
-                                        "rename",
-                                        "method",
-                                        "main",
-                                        "executeProgram"
+                                        RENAME_OPERATION,
+                                        METHOD_SYMBOL_KIND,
+                                        ORIGINAL_METHOD_NAME,
+                                        IMPROVED_METHOD_NAME
                                 )
                         )
                 );
@@ -187,14 +192,14 @@ public class JaideImprovementSemanticValidationServiceTest
                         improvedCode,
                         List.of(
                                 new JaideImproveChangeFact(
-                                        "rename",
-                                        "method",
-                                        "main",
-                                        "executeProgram"
+                                        RENAME_OPERATION,
+                                        METHOD_SYMBOL_KIND,
+                                        ORIGINAL_METHOD_NAME,
+                                        IMPROVED_METHOD_NAME
                                 ),
                                 new JaideImproveChangeFact(
-                                        "rename",
-                                        "method",
+                                        RENAME_OPERATION,
+                                        METHOD_SYMBOL_KIND,
                                         "load",
                                         "loadData"
                                 )
@@ -240,14 +245,14 @@ public class JaideImprovementSemanticValidationServiceTest
                         improvedCode,
                         List.of(
                                 new JaideImproveChangeFact(
-                                        "rename",
-                                        "method",
-                                        "main",
-                                        "executeProgram"
+                                        RENAME_OPERATION,
+                                        METHOD_SYMBOL_KIND,
+                                        ORIGINAL_METHOD_NAME,
+                                        IMPROVED_METHOD_NAME
                                 ),
                                 new JaideImproveChangeFact(
-                                        "rename",
-                                        "method",
+                                        RENAME_OPERATION,
+                                        METHOD_SYMBOL_KIND,
                                         "load",
                                         "loadData"
                                 )
@@ -286,9 +291,9 @@ public class JaideImprovementSemanticValidationServiceTest
                         List.of(
                                 new JaideImproveChangeFact(
                                         "move",
-                                        "method",
-                                        "main",
-                                        "executeProgram"
+                                        METHOD_SYMBOL_KIND,
+                                        ORIGINAL_METHOD_NAME,
+                                        IMPROVED_METHOD_NAME
                                 )
                         )
                 );

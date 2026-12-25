@@ -5,6 +5,12 @@ import com.intellij.psi.PsiFile;
 import com.intellij.testFramework.fixtures.LightJavaCodeInsightFixtureTestCase5;
 import org.junit.jupiter.api.Test;
 
+import static com.antonstrokov.jaide.plugin.util.TestConstants.CALCULATOR_CLASS_DECLARATION;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.CALCULATOR_JAVA_FILE_NAME;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.JAVA_ADD_METHOD_SIGNATURE;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.JAVA_LANGUAGE;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.KOTLIN_LANGUAGE;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.TEMP_DIRECTORY_PROPERTY;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -13,7 +19,7 @@ class JaideTestGenerationSourceValidationServiceTest
 
     @Override
     protected String getTestDataPath() {
-        return System.getProperty("java.io.tmpdir");
+        return System.getProperty(TEMP_DIRECTORY_PROPERTY);
     }
 
     @Test
@@ -32,7 +38,7 @@ class JaideTestGenerationSourceValidationServiceTest
         assertTrue(
                 validationService.hasSyntaxErrors(
                         getFixture().getProject(),
-                        "java",
+                        JAVA_LANGUAGE,
                         testCode
                 )
         );
@@ -52,7 +58,7 @@ class JaideTestGenerationSourceValidationServiceTest
         assertFalse(
                 validationService.hasSyntaxErrors(
                         getFixture().getProject(),
-                        "kotlin",
+                        KOTLIN_LANGUAGE,
                         testCode
                 )
         );
@@ -72,7 +78,7 @@ class JaideTestGenerationSourceValidationServiceTest
         assertTrue(
                 validationService.hasStructuralErrors(
                         getFixture().getProject(),
-                        "java",
+                        JAVA_LANGUAGE,
                         testCode
                 )
         );
@@ -91,14 +97,14 @@ class JaideTestGenerationSourceValidationServiceTest
                 """;
 
         final PsiFile sourceFile = getFixture().configureByText(
-                "Calculator.java",
+                CALCULATOR_JAVA_FILE_NAME,
                 source
         );
 
         final Document sourceDocument = getFixture().getDocument(sourceFile);
 
         final int selectionStart =
-                source.indexOf("int add(int a, int b)");
+                source.indexOf(JAVA_ADD_METHOD_SIGNATURE);
 
         final String testCode = """
                 package com.tests;
@@ -118,7 +124,7 @@ class JaideTestGenerationSourceValidationServiceTest
                         getFixture().getProject(),
                         sourceDocument,
                         selectionStart,
-                        "java",
+                        JAVA_LANGUAGE,
                         testCode
                 )
         );
@@ -137,7 +143,7 @@ class JaideTestGenerationSourceValidationServiceTest
                 """;
 
         final PsiFile sourceFile = getFixture().configureByText(
-                "Calculator.java",
+                CALCULATOR_JAVA_FILE_NAME,
                 source
         );
 
@@ -166,7 +172,7 @@ class JaideTestGenerationSourceValidationServiceTest
                         getFixture().getProject(),
                         sourceDocument,
                         selectionStart,
-                        "java",
+                        JAVA_LANGUAGE,
                         testCode
                 )
         );
@@ -185,14 +191,14 @@ class JaideTestGenerationSourceValidationServiceTest
                 """;
 
         final PsiFile sourceFile = getFixture().configureByText(
-                "Calculator.java",
+                CALCULATOR_JAVA_FILE_NAME,
                 source
         );
 
         final Document sourceDocument = getFixture().getDocument(sourceFile);
 
         final int selectionStart =
-                source.indexOf("int add(int a, int b)");
+                source.indexOf(JAVA_ADD_METHOD_SIGNATURE);
 
         final String testCode = """
                 package com.tests;
@@ -211,7 +217,7 @@ class JaideTestGenerationSourceValidationServiceTest
                         getFixture().getProject(),
                         sourceDocument,
                         selectionStart,
-                        "java",
+                        JAVA_LANGUAGE,
                         testCode
                 )
         );
@@ -230,14 +236,14 @@ class JaideTestGenerationSourceValidationServiceTest
                 """;
 
         final PsiFile sourceFile = getFixture().configureByText(
-                "Calculator.java",
+                CALCULATOR_JAVA_FILE_NAME,
                 source
         );
 
         final Document sourceDocument = getFixture().getDocument(sourceFile);
 
         final int selectionStart =
-                source.indexOf("int add(int a, int b)");
+                source.indexOf(JAVA_ADD_METHOD_SIGNATURE);
 
         final String testCode = """
                 package com.tests;
@@ -260,7 +266,7 @@ class JaideTestGenerationSourceValidationServiceTest
                         getFixture().getProject(),
                         sourceDocument,
                         selectionStart,
-                        "java",
+                        JAVA_LANGUAGE,
                         testCode
                 )
         );
@@ -304,7 +310,7 @@ class JaideTestGenerationSourceValidationServiceTest
                         getFixture().getProject(),
                         sourceDocument,
                         source.indexOf("public int add(int a, int b)"),
-                        "java",
+                        JAVA_LANGUAGE,
                         testCode
                 )
         );
@@ -313,8 +319,8 @@ class JaideTestGenerationSourceValidationServiceTest
                 validationService.hasSelectedClassReferenceErrors(
                         getFixture().getProject(),
                         sourceDocument,
-                        source.indexOf("public class Calculator"),
-                        "java",
+                        source.indexOf(CALCULATOR_CLASS_DECLARATION),
+                        JAVA_LANGUAGE,
                         testCode
                 )
         );

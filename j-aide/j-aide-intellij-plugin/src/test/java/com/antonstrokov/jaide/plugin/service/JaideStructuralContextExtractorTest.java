@@ -6,6 +6,11 @@ import com.intellij.psi.PsiFile;
 import com.intellij.testFramework.fixtures.LightJavaCodeInsightFixtureTestCase5;
 import org.junit.jupiter.api.Test;
 
+import static com.antonstrokov.jaide.plugin.util.TestConstants.CALCULATOR_CLASS_DECLARATION;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.CALCULATOR_JAVA_FILE_NAME;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.CALCULATOR_KOTLIN_FILE_NAME;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.JAVA_ADD_METHOD_SIGNATURE;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.TEMP_DIRECTORY_PROPERTY;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -16,7 +21,7 @@ class JaideStructuralContextExtractorTest
 
     @Override
     protected String getTestDataPath() {
-        return System.getProperty("java.io.tmpdir");
+        return System.getProperty(TEMP_DIRECTORY_PROPERTY);
     }
 
     @Test
@@ -36,14 +41,14 @@ class JaideStructuralContextExtractorTest
                 """;
 
         final PsiFile psiFile = getFixture().configureByText(
-                "Calculator.java",
+                CALCULATOR_JAVA_FILE_NAME,
                 source
         );
         final Document document = getFixture().getDocument(psiFile);
 
         final int methodStart = findRequiredOffset(
                 source,
-                "int add(int a, int b)",
+                JAVA_ADD_METHOD_SIGNATURE,
                 0
         );
 
@@ -86,14 +91,14 @@ class JaideStructuralContextExtractorTest
                 """;
 
         final PsiFile psiFile = getFixture().configureByText(
-                "Calculator.java",
+                CALCULATOR_JAVA_FILE_NAME,
                 source
         );
         final Document document = getFixture().getDocument(psiFile);
 
         final int methodStart = findRequiredOffset(
                 source,
-                "int add(int a, int b)",
+                JAVA_ADD_METHOD_SIGNATURE,
                 0
         );
 
@@ -150,7 +155,7 @@ class JaideStructuralContextExtractorTest
 
         final int methodStart = findRequiredOffset(
                 source,
-                "int add(int a, int b)",
+                JAVA_ADD_METHOD_SIGNATURE,
                 0
         );
 
@@ -204,14 +209,14 @@ class JaideStructuralContextExtractorTest
                 """;
 
         final PsiFile psiFile = getFixture().configureByText(
-                "Calculator.java",
+                CALCULATOR_JAVA_FILE_NAME,
                 source
         );
         final Document document = getFixture().getDocument(psiFile);
 
         final int methodStart = findRequiredOffset(
                 source,
-                "int add(int a, int b)",
+                JAVA_ADD_METHOD_SIGNATURE,
                 0
         );
 
@@ -295,14 +300,14 @@ class JaideStructuralContextExtractorTest
                 """;
 
         final PsiFile psiFile = getFixture().configureByText(
-                "Calculator.java",
+                CALCULATOR_JAVA_FILE_NAME,
                 source
         );
         final Document document = getFixture().getDocument(psiFile);
 
         final int methodStart = findRequiredOffset(
                 source,
-                "int add(int a, int b)",
+                JAVA_ADD_METHOD_SIGNATURE,
                 0
         );
 
@@ -384,7 +389,7 @@ class JaideStructuralContextExtractorTest
                 """;
 
         final PsiFile psiFile = getFixture().configureByText(
-                "Calculator.kt",
+                CALCULATOR_KOTLIN_FILE_NAME,
                 source
         );
         final Document document = getFixture().getDocument(psiFile);
@@ -437,7 +442,7 @@ class JaideStructuralContextExtractorTest
                 """;
 
         final PsiFile psiFile = getFixture().configureByText(
-                "Calculator.java",
+                CALCULATOR_JAVA_FILE_NAME,
                 source
         );
         final Document document = getFixture().getDocument(psiFile);
@@ -449,7 +454,7 @@ class JaideStructuralContextExtractorTest
 
         final int methodStart = findRequiredOffset(
                 source,
-                "int add(int a, int b)",
+                JAVA_ADD_METHOD_SIGNATURE,
                 0
         );
 
@@ -502,13 +507,13 @@ class JaideStructuralContextExtractorTest
                 """;
 
         final PsiFile psiFile = getFixture().configureByText(
-                "Calculator.java",
+                CALCULATOR_JAVA_FILE_NAME,
                 source
         );
         final Document document = getFixture().getDocument(psiFile);
         final int classStart = findRequiredOffset(
                 source,
-                "public class Calculator",
+                CALCULATOR_CLASS_DECLARATION,
                 0
         );
 

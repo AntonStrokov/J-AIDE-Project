@@ -5,6 +5,14 @@ import com.antonstrokov.jaide.plugin.dto.tests.JaideTestGenerationRequest;
 import com.antonstrokov.jaide.plugin.model.JaideExplainMode;
 import org.junit.jupiter.api.Test;
 
+import static com.antonstrokov.jaide.plugin.util.TestConstants.CALCULATOR_KOTLIN_FILE_NAME;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.IDE_VERSION_2026_2;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.JAVA_FILE_NAME;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.JAVA_LANGUAGE;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.KOTLIN_ADD_FUNCTION;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.KOTLIN_LANGUAGE;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.MODULE_NAME;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.PROJECT_NAME;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class JaideBackendTestGenerationRequestFactoryTest {
@@ -19,18 +27,18 @@ class JaideBackendTestGenerationRequestFactoryTest {
                 "",
                 "",
                 JaideExplainMode.SMART,
-                "Example.java",
-                "kotlin",
+                JAVA_FILE_NAME,
+                KOTLIN_LANGUAGE,
                 1,
                 1,
-                "demo-project",
-                "demo-module",
-                "2026.2"
+                PROJECT_NAME,
+                MODULE_NAME,
+                IDE_VERSION_2026_2
         );
 
         final JaideBackendTestGenerationRequest backendRequest = factory.create(request);
 
-        assertEquals("kotlin", backendRequest.language());
+        assertEquals(KOTLIN_LANGUAGE, backendRequest.language());
     }
 
     @Test
@@ -40,18 +48,18 @@ class JaideBackendTestGenerationRequestFactoryTest {
                 "",
                 "",
                 JaideExplainMode.SMART,
-                "Example.java",
-                "java",
+                JAVA_FILE_NAME,
+                JAVA_LANGUAGE,
                 1,
                 1,
-                "demo-project",
-                "demo-module",
-                "2026.2"
+                PROJECT_NAME,
+                MODULE_NAME,
+                IDE_VERSION_2026_2
         );
 
         final JaideBackendTestGenerationRequest backendRequest = factory.create(request);
 
-        assertEquals("java", backendRequest.language());
+        assertEquals(JAVA_LANGUAGE, backendRequest.language());
     }
 
     @Test
@@ -63,17 +71,17 @@ class JaideBackendTestGenerationRequestFactoryTest {
                 """;
 
         final JaideTestGenerationRequest request = new JaideTestGenerationRequest(
-                "fun add(a: Int, b: Int): Int = a + b",
+                KOTLIN_ADD_FUNCTION,
                 "",
                 surroundingContext,
                 JaideExplainMode.SMART,
-                "Calculator.kt",
-                "kotlin",
+                CALCULATOR_KOTLIN_FILE_NAME,
+                KOTLIN_LANGUAGE,
                 1,
                 1,
-                "demo-project",
-                "demo-module",
-                "2026.2"
+                PROJECT_NAME,
+                MODULE_NAME,
+                IDE_VERSION_2026_2
         );
 
         final JaideBackendTestGenerationRequest backendRequest = factory.create(request);
@@ -90,17 +98,17 @@ class JaideBackendTestGenerationRequestFactoryTest {
                 """;
 
         final JaideTestGenerationRequest request = new JaideTestGenerationRequest(
-                "fun add(a: Int, b: Int): Int = a + b",
+                KOTLIN_ADD_FUNCTION,
                 structuralContext,
                 "",
                 JaideExplainMode.SMART,
-                "Calculator.kt",
-                "kotlin",
+                CALCULATOR_KOTLIN_FILE_NAME,
+                KOTLIN_LANGUAGE,
                 1,
                 1,
-                "demo-project",
-                "demo-module",
-                "2026.2"
+                PROJECT_NAME,
+                MODULE_NAME,
+                IDE_VERSION_2026_2
         );
 
         final JaideBackendTestGenerationRequest backendRequest = factory.create(request);

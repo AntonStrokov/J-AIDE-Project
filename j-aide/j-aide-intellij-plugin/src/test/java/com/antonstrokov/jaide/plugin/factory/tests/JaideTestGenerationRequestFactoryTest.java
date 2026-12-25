@@ -4,6 +4,12 @@ import com.antonstrokov.jaide.plugin.context.JaideEditorContext;
 import com.antonstrokov.jaide.plugin.dto.tests.JaideTestGenerationRequest;
 import org.junit.jupiter.api.Test;
 
+import static com.antonstrokov.jaide.plugin.util.TestConstants.CALCULATOR_KOTLIN_FILE_NAME;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.IDE_VERSION_2026_2;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.KOTLIN_ADD_FUNCTION;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.KOTLIN_LANGUAGE;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.MODULE_NAME;
+import static com.antonstrokov.jaide.plugin.util.TestConstants.PROJECT_NAME;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class JaideTestGenerationRequestFactoryTest {
@@ -14,16 +20,16 @@ class JaideTestGenerationRequestFactoryTest {
     @Test
     void shouldUseProvidedStructuralContext() {
         final JaideEditorContext context = new JaideEditorContext(
-                "fun add(a: Int, b: Int): Int = a + b",
-                "Calculator.kt",
-                "kotlin",
+                KOTLIN_ADD_FUNCTION,
+                CALCULATOR_KOTLIN_FILE_NAME,
+                KOTLIN_LANGUAGE,
                 2,
                 2,
                 20,
                 57,
-                "demo-project",
-                "demo-module",
-                "2026.2",
+                PROJECT_NAME,
+                MODULE_NAME,
+                IDE_VERSION_2026_2,
                 null
         );
 

@@ -10,6 +10,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 
+import static com.antonstrokov.jaide.plugin.util.TestConstants.TRACE_ID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -66,7 +67,7 @@ class JaideBackendTransportTest {
         final HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/error", exchange -> {
             try {
-                exchange.getResponseHeaders().set("X-Trace-Id", "test-trace-id");
+                exchange.getResponseHeaders().set("X-Trace-Id", TRACE_ID);
                 exchange.sendResponseHeaders(400, -1);
             } finally {
                 exchange.close();
@@ -82,7 +83,7 @@ class JaideBackendTransportTest {
 
             final var exception = assertThrows(JaideBackendException.class, () -> transport.send(request));
             assertEquals(400, exception.statusCode());
-            assertEquals("test-trace-id", exception.traceId());
+            assertEquals(TRACE_ID, exception.traceId());
         } finally {
             server.stop(0);
         }
