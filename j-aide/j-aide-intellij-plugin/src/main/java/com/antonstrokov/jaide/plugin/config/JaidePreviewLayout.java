@@ -32,6 +32,24 @@ public final class JaidePreviewLayout {
     public static final int CODE_LINE_HEIGHT_PADDING = 8;
     public static final int CODE_CONTENT_HEIGHT_PADDING = 24;
 
+    public static final int DIFF_DIALOG_WIDTH = 1100;
+    public static final int DIFF_DIALOG_HEIGHT = 700;
+
+    public static final int EXPLAIN_MODE_HORIZONTAL_GAP = 8;
+    public static final int EXPLAIN_MODE_VERTICAL_GAP = 0;
+    public static final int EXPLAIN_MODE_BOTTOM_PADDING = 8;
+
+    public static final int EMPTY_STATE_SECTION_GAP = 16;
+    public static final int EMPTY_STATE_BUTTON_GAP = 0;
+    public static final int EMPTY_STATE_BUTTON_VERTICAL_PADDING = 8;
+    public static final float EMPTY_STATE_TITLE_FONT_SIZE_DELTA = 6f;
+    public static final int EMPTY_STATE_TITLE_BOTTOM_PADDING = 14;
+    public static final float EMPTY_STATE_SECTION_TITLE_FONT_SIZE_DELTA = 2f;
+    public static final int EMPTY_STATE_SECTION_TITLE_BOTTOM_PADDING = 8;
+    public static final int EMPTY_STATE_BODY_BOTTOM_PADDING = 6;
+    public static final int EMPTY_STATE_ACTION_BOTTOM_PADDING = 4;
+    public static final String LABEL_FONT_KEY = "Label.font";
+
     private JaidePreviewLayout() {
     }
 }

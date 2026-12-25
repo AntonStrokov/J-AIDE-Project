@@ -2,7 +2,6 @@ package com.antonstrokov.jaide.plugin.config;
 
 public final class JaideUiLabels {
 
-    // Button labels
     public static final String SHOW_DIFF_BUTTON = "Show Diff";
     public static final String IMPROVE_DIFF_TITLE = "J-Aide Improve Diff";
     public static final String APPLY_BUTTON = "Apply";
@@ -16,7 +15,6 @@ public final class JaideUiLabels {
             "Revoke Generate Tests Approval";
     public static final String RETRY_BUTTON = "Retry";
 
-    // Preview section labels
     public static final String EMPTY_STATE_TITLE =
             "J-Aide Assistant";
 
@@ -157,6 +155,11 @@ public final class JaideUiLabels {
             Install that exact model on the machine running Ollama,
             then click Retry.
             """;
+
+    public static final String EXPLAIN_MODE_LABEL = "Code explain mode:";
+    public static final String EXPLAIN_MODE_TOOLTIP =
+            "Controls FAST / SMART / DEEP mode for Explain Selected Code only.";
+    public static final String ACTION_LABEL_TEMPLATE = "• %s";
 
     private JaideUiLabels() {
     }

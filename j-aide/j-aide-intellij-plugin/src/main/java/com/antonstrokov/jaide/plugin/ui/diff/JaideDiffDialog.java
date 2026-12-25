@@ -1,5 +1,6 @@
 package com.antonstrokov.jaide.plugin.ui.diff;
 
+import com.antonstrokov.jaide.plugin.config.JaidePreviewLayout;
 import com.antonstrokov.jaide.plugin.config.JaideUiLabels;
 import com.antonstrokov.jaide.plugin.service.JaideApplyImprovementService;
 import com.antonstrokov.jaide.plugin.ui.JaideActionButtonFactory;
@@ -50,7 +51,10 @@ public class JaideDiffDialog extends DialogWrapper {
 
         final JPanel panel = new JPanel(new BorderLayout());
         panel.add(diffRequestPanel.getComponent(), BorderLayout.CENTER);
-        panel.setPreferredSize(new Dimension(1100, 700));
+        panel.setPreferredSize(new Dimension(
+                JaidePreviewLayout.DIFF_DIALOG_WIDTH,
+                JaidePreviewLayout.DIFF_DIALOG_HEIGHT
+        ));
 
         return panel;
     }
