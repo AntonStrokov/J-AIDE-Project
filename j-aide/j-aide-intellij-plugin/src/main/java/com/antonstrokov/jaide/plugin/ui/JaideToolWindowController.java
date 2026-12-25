@@ -74,19 +74,19 @@ public final class JaideToolWindowController {
     }
 
     public void bindActionControls(
-            JPanel actionsPanel,
-            JaideExplainModeSelectorPanel explainModeSelectorPanel,
-            JButton showDiffButton,
-            JButton applyButton,
-            JButton copyCodeButton,
-            JButton backToCodeButton
+            JPanel boundActionsPanel,
+            JaideExplainModeSelectorPanel boundExplainModeSelectorPanel,
+            JButton boundShowDiffButton,
+            JButton boundApplyButton,
+            JButton boundCopyCodeButton,
+            JButton boundBackToCodeButton
     ) {
-        this.actionsPanel = actionsPanel;
-        this.explainModeSelectorPanel = explainModeSelectorPanel;
-        this.showDiffButton = showDiffButton;
-        this.applyButton = applyButton;
-        this.copyCodeButton = copyCodeButton;
-        this.backToCodeButton = backToCodeButton;
+        actionsPanel = boundActionsPanel;
+        explainModeSelectorPanel = boundExplainModeSelectorPanel;
+        showDiffButton = boundShowDiffButton;
+        applyButton = boundApplyButton;
+        copyCodeButton = boundCopyCodeButton;
+        backToCodeButton = boundBackToCodeButton;
 
         applyCurrentViewState();
     }
@@ -118,19 +118,19 @@ public final class JaideToolWindowController {
     }
 
     public void bindPreviewControls(
-            JPanel previewContainer,
-            JaideImprovePreviewPanel improvePreviewPanel,
-            JaideExplanationPreviewPanel explanationPreviewPanel,
-            JaideErrorExplanationPreviewPanel errorExplanationPreviewPanel,
-            JaideTestGenerationPreviewPanel testGenerationPreviewPanel,
-            JaideAiHealthPreviewPanel aiHealthPreviewPanel
+            JPanel boundPreviewContainer,
+            JaideImprovePreviewPanel boundImprovePreviewPanel,
+            JaideExplanationPreviewPanel boundExplanationPreviewPanel,
+            JaideErrorExplanationPreviewPanel boundErrorExplanationPreviewPanel,
+            JaideTestGenerationPreviewPanel boundTestGenerationPreviewPanel,
+            JaideAiHealthPreviewPanel boundAiHealthPreviewPanel
     ) {
-        this.previewContainer = previewContainer;
-        this.improvePreviewPanel = improvePreviewPanel;
-        this.explanationPreviewPanel = explanationPreviewPanel;
-        this.errorExplanationPreviewPanel = errorExplanationPreviewPanel;
-        this.testGenerationPreviewPanel = testGenerationPreviewPanel;
-        this.aiHealthPreviewPanel = aiHealthPreviewPanel;
+        previewContainer = boundPreviewContainer;
+        improvePreviewPanel = boundImprovePreviewPanel;
+        explanationPreviewPanel = boundExplanationPreviewPanel;
+        errorExplanationPreviewPanel = boundErrorExplanationPreviewPanel;
+        testGenerationPreviewPanel = boundTestGenerationPreviewPanel;
+        aiHealthPreviewPanel = boundAiHealthPreviewPanel;
 
         if (currentMode == JaideToolWindowMode.EXPLANATION) {
             renderExplanation();
@@ -334,13 +334,15 @@ public final class JaideToolWindowController {
             return;
         }
 
-        switch (currentMode) {
-            case EXPLANATION -> applyViewState(EXPLANATION_VIEW_STATE);
-            case ERROR_EXPLANATION -> applyViewState(ERROR_EXPLANATION_VIEW_STATE);
-            case IMPROVEMENT -> applyViewState(IMPROVEMENT_VIEW_STATE);
-            case TEST_GENERATION -> applyViewState(TEST_GENERATION_VIEW_STATE);
-            case AI_HEALTH -> applyViewState(AI_HEALTH_VIEW_STATE);
-        }
+        final ViewState viewState = switch (currentMode) {
+            case EXPLANATION -> EXPLANATION_VIEW_STATE;
+            case ERROR_EXPLANATION -> ERROR_EXPLANATION_VIEW_STATE;
+            case IMPROVEMENT -> IMPROVEMENT_VIEW_STATE;
+            case TEST_GENERATION -> TEST_GENERATION_VIEW_STATE;
+            case AI_HEALTH -> AI_HEALTH_VIEW_STATE;
+        };
+
+        applyViewState(viewState);
     }
 
     private record ViewState(
