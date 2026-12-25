@@ -41,86 +41,46 @@ public final class JaideAiHealthPreviewPanel extends JPanel {
         add(new JBScrollPane(contentPanel), BorderLayout.CENTER);
     }
 
-    public void updateHealth(
-            JaideHealthResponse response,
-            Runnable retryAction
-    ) {
+    public void updateHealth(JaideHealthResponse response, Runnable retryAction) {
         contentPanel.removeAll();
-
         addTitle();
-        addStatusSection(
-                JaideUiLabels.BACKEND_STATUS_SECTION,
-                response.backendStatus()
-        );
-        addStatusSection(
-                JaideUiLabels.PROVIDER_STATUS_SECTION,
-                response.providerStatus()
-        );
-        addTextSection(
-                JaideUiLabels.CONFIGURED_MODEL_SECTION,
-                response.configuredModel()
-        );
-        addStatusSection(
-                JaideUiLabels.MODEL_STATUS_SECTION,
-                response.modelStatus()
-        );
-        addTextSection(
-                JaideUiLabels.PROVIDER_VERSION_SECTION,
-                response.providerVersion()
-        );
-        addTextSection(
-                JaideUiLabels.RESPONSE_TIME_SECTION,
-                formatResponseTime(response.responseTimeMs())
-        );
-        addTextSection(
-                JaideUiLabels.HEALTH_MESSAGE_SECTION,
-                response.message()
-        );
-        addTextSection(
-                JaideUiLabels.AI_HEALTH_GUIDANCE_SECTION,
-                guidanceBuilder.build(response)
-        );
+        addHealthDetails(response);
 
         if (!isFullyReady(response)) {
             addRetryButton(retryAction);
         }
 
-        contentPanel.add(Box.createVerticalGlue());
-
-        revalidate();
-        repaint();
+        finishRendering();
     }
 
     public void showLoading() {
         contentPanel.removeAll();
-
         addTitle(JaideUiLabels.AI_HEALTH_LOADING_TITLE);
-        addTextSection(
-                JaideUiLabels.STATUS_SECTION,
-                JaideUiLabels.AI_HEALTH_LOADING_MESSAGE
-        );
-        contentPanel.add(Box.createVerticalGlue());
-
-        revalidate();
-        repaint();
+        addTextSection(JaideUiLabels.STATUS_SECTION, JaideUiLabels.AI_HEALTH_LOADING_MESSAGE);
+        finishRendering();
     }
 
-    public void showError(
-            String message,
-            Runnable retryAction
-    ) {
+    public void showError(String message, Runnable retryAction) {
         contentPanel.removeAll();
-
         addTitle(JaideUiLabels.AI_HEALTH_ERROR_TITLE);
-        addTextSection(
-                JaideUiLabels.AI_HEALTH_ERROR_MESSAGE_SECTION,
-                message
-        );
-
+        addTextSection(JaideUiLabels.AI_HEALTH_ERROR_MESSAGE_SECTION, message);
         addRetryButton(retryAction);
+        finishRendering();
+    }
 
+    private void addHealthDetails(JaideHealthResponse response) {
+        addStatusSection(JaideUiLabels.BACKEND_STATUS_SECTION, response.backendStatus());
+        addStatusSection(JaideUiLabels.PROVIDER_STATUS_SECTION, response.providerStatus());
+        addTextSection(JaideUiLabels.CONFIGURED_MODEL_SECTION, response.configuredModel());
+        addStatusSection(JaideUiLabels.MODEL_STATUS_SECTION, response.modelStatus());
+        addTextSection(JaideUiLabels.PROVIDER_VERSION_SECTION, response.providerVersion());
+        addTextSection(JaideUiLabels.RESPONSE_TIME_SECTION, formatResponseTime(response.responseTimeMs()));
+        addTextSection(JaideUiLabels.HEALTH_MESSAGE_SECTION, response.message());
+        addTextSection(JaideUiLabels.AI_HEALTH_GUIDANCE_SECTION, guidanceBuilder.build(response));
+    }
+
+    private void finishRendering() {
         contentPanel.add(Box.createVerticalGlue());
-
         revalidate();
         repaint();
     }
@@ -281,6 +241,6 @@ public final class JaideAiHealthPreviewPanel extends JPanel {
             return JaideUiLabels.NOT_PROVIDED;
         }
 
-        return responseTimeMs + " ms";
+        return JaideUiLabels.RESPONSE_TIME_TEMPLATE.formatted(responseTimeMs);
     }
 }

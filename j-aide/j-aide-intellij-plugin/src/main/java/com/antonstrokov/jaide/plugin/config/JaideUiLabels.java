@@ -161,6 +161,8 @@ public final class JaideUiLabels {
             "Controls FAST / SMART / DEEP mode for Explain Selected Code only.";
     public static final String ACTION_LABEL_TEMPLATE = "• %s";
 
+    public static final String RESPONSE_TIME_TEMPLATE = "%s ms";
+
     private JaideUiLabels() {
     }
 }
