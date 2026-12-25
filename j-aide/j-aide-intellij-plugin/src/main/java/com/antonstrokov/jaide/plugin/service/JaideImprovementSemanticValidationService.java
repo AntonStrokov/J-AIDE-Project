@@ -18,6 +18,14 @@ import java.util.Objects;
 
 public class JaideImprovementSemanticValidationService {
 
+    private static final String RENAME_OPERATION = "rename";
+    private static final String METHOD_SYMBOL_KIND = "method";
+    private static final String ORIGINAL_FILE_NAME = "Original.java";
+    private static final String IMPROVED_FILE_NAME = "Improved.java";
+    private static final int SINGLE_MATCH_COUNT = 1;
+    private static final int NO_MATCH_COUNT = 0;
+    private static final int FIRST_MATCH_INDEX = 0;
+
     public JaideChangeVerificationResult verifyJavaChangeFacts(
             Project project,
             String originalCode,
@@ -30,27 +38,19 @@ public class JaideImprovementSemanticValidationService {
 
         boolean hasNotVerifiableFact = false;
 
-        for (JaideImproveChangeFact changeFact : changeFacts) {
-            if (changeFact == null ||
-                    !"rename".equals(changeFact.operation()) ||
-                    !"method".equals(changeFact.symbolKind())) {
+        for (final JaideImproveChangeFact changeFact : changeFacts) {
+            if (!isSupportedRename(changeFact)) {
                 hasNotVerifiableFact = true;
                 continue;
             }
 
-            final JaideChangeVerificationResult result =
-                    verifyJavaMethodRename(
-                            project,
-                            originalCode,
-                            improvedCode,
-                            changeFact.before(),
-                            changeFact.after()
-                    );
+            final JaideChangeVerificationResult result = verifyJavaMethodRename(
+                    project, originalCode, improvedCode, changeFact.before(), changeFact.after()
+            );
 
             if (result == JaideChangeVerificationResult.INCONSISTENT) {
                 return JaideChangeVerificationResult.INCONSISTENT;
             }
-
             if (result == JaideChangeVerificationResult.NOT_VERIFIABLE) {
                 hasNotVerifiableFact = true;
             }
@@ -61,6 +61,11 @@ public class JaideImprovementSemanticValidationService {
                 JaideChangeVerificationResult.CONSISTENT;
     }
 
+    private static boolean isSupportedRename(JaideImproveChangeFact changeFact) {
+        return changeFact != null && RENAME_OPERATION.equals(changeFact.operation()) &&
+                METHOD_SYMBOL_KIND.equals(changeFact.symbolKind());
+    }
+
     public JaideChangeVerificationResult verifyJavaMethodRename(
             Project project,
             String originalCode,
@@ -68,150 +73,121 @@ public class JaideImprovementSemanticValidationService {
             String before,
             String after
     ) {
-        if (project == null ||
-                originalCode == null ||
-                originalCode.isBlank() ||
-                improvedCode == null ||
-                improvedCode.isBlank() ||
-                before == null ||
-                before.isBlank() ||
-                after == null ||
-                after.isBlank() ||
-                before.equals(after)) {
+        if (project == null || isMissingText(originalCode) || isMissingText(improvedCode) ||
+                isMissingText(before) || isMissingText(after) || Objects.equals(before, after)) {
             return JaideChangeVerificationResult.NOT_VERIFIABLE;
         }
 
-        return ReadAction.compute(() -> {
-            final PsiJavaFile originalFile = createJavaFile(
-                    project,
-                    "Original.java",
-                    originalCode
-            );
-
-            final PsiJavaFile improvedFile = createJavaFile(
-                    project,
-                    "Improved.java",
-                    improvedCode
-            );
-
-            if (originalFile == null ||
-                    improvedFile == null ||
-                    hasSyntaxErrors(originalFile) ||
-                    hasSyntaxErrors(improvedFile)) {
-                return JaideChangeVerificationResult.NOT_VERIFIABLE;
-            }
-
-            final PsiClass[] originalClasses = originalFile.getClasses();
-            final PsiClass[] improvedClasses = improvedFile.getClasses();
-
-            if (originalClasses.length != 1 || improvedClasses.length != 1) {
-                return JaideChangeVerificationResult.NOT_VERIFIABLE;
-            }
-
-            final PsiClass originalClass = originalClasses[0];
-            final PsiClass improvedClass = improvedClasses[0];
-
-            if (!Objects.equals(
-                    originalClass.getName(),
-                    improvedClass.getName()
-            )) {
-                return JaideChangeVerificationResult.NOT_VERIFIABLE;
-            }
-
-            final PsiMethod[] originalBefore =
-                    originalClass.findMethodsByName(before, false);
-            final PsiMethod[] originalAfter =
-                    originalClass.findMethodsByName(after, false);
-            final PsiMethod[] improvedBefore =
-                    improvedClass.findMethodsByName(before, false);
-            final PsiMethod[] improvedAfter =
-                    improvedClass.findMethodsByName(after, false);
-
-            if (originalBefore.length == 1 &&
-                    originalAfter.length == 0 &&
-                    improvedBefore.length == 1 &&
-                    improvedAfter.length == 0) {
-                return JaideChangeVerificationResult.INCONSISTENT;
-            }
-
-            if (originalBefore.length != 1 ||
-                    originalAfter.length != 0 ||
-                    improvedBefore.length != 0 ||
-                    improvedAfter.length != 1) {
-                return JaideChangeVerificationResult.NOT_VERIFIABLE;
-            }
-
-            if (!hasSameMethodShape(
-                    originalBefore[0],
-                    improvedAfter[0]
-            )) {
-                return JaideChangeVerificationResult.NOT_VERIFIABLE;
-            }
-
-            return JaideChangeVerificationResult.CONSISTENT;
-        });
+        return ReadAction.compute(() -> verifyInsideReadAction(project, originalCode, improvedCode, before, after));
     }
 
-    private PsiJavaFile createJavaFile(
+    private static boolean isMissingText(String value) {
+        return value == null || value.isBlank();
+    }
+
+    private JaideChangeVerificationResult verifyInsideReadAction(
             Project project,
-            String fileName,
-            String code
+            String originalCode,
+            String improvedCode,
+            String before,
+            String after
     ) {
+        final PsiJavaFile originalFile = createJavaFile(project, ORIGINAL_FILE_NAME, originalCode);
+        final PsiJavaFile improvedFile = createJavaFile(project, IMPROVED_FILE_NAME, improvedCode);
+
+        if (originalFile == null || improvedFile == null ||
+                hasSyntaxErrors(originalFile) || hasSyntaxErrors(improvedFile)) {
+            return JaideChangeVerificationResult.NOT_VERIFIABLE;
+        }
+
+        final PsiClass[] originalClasses = originalFile.getClasses();
+        final PsiClass[] improvedClasses = improvedFile.getClasses();
+        if (originalClasses.length != SINGLE_MATCH_COUNT || improvedClasses.length != SINGLE_MATCH_COUNT) {
+            return JaideChangeVerificationResult.NOT_VERIFIABLE;
+        }
+
+        final PsiClass originalClass = originalClasses[FIRST_MATCH_INDEX];
+        final PsiClass improvedClass = improvedClasses[FIRST_MATCH_INDEX];
+        if (!Objects.equals(originalClass.getName(), improvedClass.getName())) {
+            return JaideChangeVerificationResult.NOT_VERIFIABLE;
+        }
+
+        return verifyMethodCandidates(originalClass, improvedClass, before, after);
+    }
+
+    private JaideChangeVerificationResult verifyMethodCandidates(
+            PsiClass originalClass,
+            PsiClass improvedClass,
+            String before,
+            String after
+    ) {
+        final MethodCandidates original = findMethodCandidates(originalClass, before, after);
+        final MethodCandidates improved = findMethodCandidates(improvedClass, before, after);
+
+        if (original.hasOnlyBefore() && improved.hasOnlyBefore()) {
+            return JaideChangeVerificationResult.INCONSISTENT;
+        }
+        if (!original.hasOnlyBefore() || !improved.hasOnlyAfter()) {
+            return JaideChangeVerificationResult.NOT_VERIFIABLE;
+        }
+        if (!hasSameMethodShape(original.before()[FIRST_MATCH_INDEX], improved.after()[FIRST_MATCH_INDEX])) {
+            return JaideChangeVerificationResult.NOT_VERIFIABLE;
+        }
+
+        return JaideChangeVerificationResult.CONSISTENT;
+    }
+
+    private static MethodCandidates findMethodCandidates(PsiClass psiClass, String before, String after) {
+        return new MethodCandidates(
+                psiClass.findMethodsByName(before, false),
+                psiClass.findMethodsByName(after, false)
+        );
+    }
+
+    private static PsiJavaFile createJavaFile(Project project, String fileName, String code) {
         final PsiFile psiFile = PsiFileFactory.getInstance(project)
-                .createFileFromText(
-                        fileName,
-                        JavaFileType.INSTANCE,
-                        code
-                );
+                .createFileFromText(fileName, JavaFileType.INSTANCE, code);
 
         if (psiFile instanceof PsiJavaFile psiJavaFile) {
             return psiJavaFile;
         }
-
         return null;
     }
 
-    private boolean hasSyntaxErrors(PsiJavaFile psiJavaFile) {
-        return PsiTreeUtil.findChildOfType(
-                psiJavaFile,
-                PsiErrorElement.class
-        ) != null;
+    private static boolean hasSyntaxErrors(PsiJavaFile psiJavaFile) {
+        return PsiTreeUtil.findChildOfType(psiJavaFile, PsiErrorElement.class) != null;
     }
 
-    private boolean hasSameMethodShape(
-            PsiMethod originalMethod,
-            PsiMethod improvedMethod
-    ) {
-        if (originalMethod.isConstructor() ||
-                improvedMethod.isConstructor()) {
+    private static boolean hasSameMethodShape(PsiMethod originalMethod, PsiMethod improvedMethod) {
+        if (originalMethod.isConstructor() || improvedMethod.isConstructor()) {
+            return false;
+        }
+        if (!Objects.equals(originalMethod.getReturnType(), improvedMethod.getReturnType())) {
             return false;
         }
 
-        if (!Objects.equals(
-                originalMethod.getReturnType(),
-                improvedMethod.getReturnType()
-        )) {
-            return false;
-        }
-
-        final PsiParameter[] originalParameters =
-                originalMethod.getParameterList().getParameters();
-        final PsiParameter[] improvedParameters =
-                improvedMethod.getParameterList().getParameters();
-
+        final PsiParameter[] originalParameters = originalMethod.getParameterList().getParameters();
+        final PsiParameter[] improvedParameters = improvedMethod.getParameterList().getParameters();
         if (originalParameters.length != improvedParameters.length) {
             return false;
         }
 
         for (int i = 0; i < originalParameters.length; i++) {
-            if (!Objects.equals(
-                    originalParameters[i].getType(),
-                    improvedParameters[i].getType()
-            )) {
+            if (!Objects.equals(originalParameters[i].getType(), improvedParameters[i].getType())) {
                 return false;
             }
         }
-
         return true;
+    }
+
+    private record MethodCandidates(PsiMethod[] before, PsiMethod[] after) {
+
+        private boolean hasOnlyBefore() {
+            return before.length == SINGLE_MATCH_COUNT && after.length == NO_MATCH_COUNT;
+        }
+
+        private boolean hasOnlyAfter() {
+            return before.length == NO_MATCH_COUNT && after.length == SINGLE_MATCH_COUNT;
+        }
     }
 }
