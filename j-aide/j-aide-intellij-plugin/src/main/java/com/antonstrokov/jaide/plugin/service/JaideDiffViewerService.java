@@ -12,80 +12,72 @@ import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.DialogWrapper;
 
 public class JaideDiffViewerService {
+
     private static final Logger LOG = Logger.getInstance(JaideDiffViewerService.class);
-
     private static final JaideApplyImprovementService APPLY_IMPROVEMENT_SERVICE = new JaideApplyImprovementService();
-    private static final JaideToolWindowService TOOL_WINDOW_SERVICE =
-            new JaideToolWindowService();
+    private static final JaideToolWindowService TOOL_WINDOW_SERVICE = new JaideToolWindowService();
 
-    public void showImproveDiff(
-            Project project,
-            String originalCode,
-            String improvedCode,
-            String fileName
-    ) {
-        LOG.info("Show improve diff started, fileName=" + fileName +
-                ", originalCodeLength=" + getLength(originalCode) +
-                ", improvedCodeLength=" + getLength(improvedCode));
+    private static final String ORIGINAL_DIFF_LABEL = "Original";
+    private static final String IMPROVED_DIFF_LABEL = "Improved";
+    private static final String DIFF_TITLE_TEMPLATE = "%s: %s";
+    private static final String DIFF_STARTED_LOG = """
+            Show improve diff started, fileName=%s, originalCodeLength=%s, improvedCodeLength=%s\
+            """;
+    private static final String PROJECT_UNAVAILABLE_LOG = "Show improve diff stopped: project is null";
+    private static final String ORIGINAL_CODE_UNAVAILABLE_LOG = "Show improve diff stopped: original code is null";
+    private static final String IMPROVED_CODE_UNAVAILABLE_LOG = "Show improve diff stopped: improved code is null";
+    private static final String CREATING_DIFF_LOG = "Creating improve diff request on EDT";
+    private static final String OPENING_DIFF_LOG = "Opening improve diff dialog, title=%s";
+    private static final String DIFF_CLOSED_LOG = "Improve diff dialog closed";
+
+    public void showImproveDiff(Project project, String originalCode, String improvedCode, String fileName) {
+        LOG.info(DIFF_STARTED_LOG.formatted(fileName, getLength(originalCode), getLength(improvedCode)));
 
         if (project == null) {
-            LOG.warn("Show improve diff stopped: project is null");
+            LOG.warn(PROJECT_UNAVAILABLE_LOG);
             return;
         }
-
         if (originalCode == null) {
-            LOG.warn("Show improve diff stopped: original code is null");
+            LOG.warn(ORIGINAL_CODE_UNAVAILABLE_LOG);
             return;
         }
-
         if (improvedCode == null) {
-            LOG.warn("Show improve diff stopped: improved code is null");
+            LOG.warn(IMPROVED_CODE_UNAVAILABLE_LOG);
             return;
         }
 
-        ApplicationManager.getApplication().invokeLater(() -> {
-            LOG.info("Creating improve diff request on EDT");
-
-            final DiffContentFactory contentFactory = DiffContentFactory.getInstance();
-
-            final DiffContent originalContent = contentFactory.create(project, originalCode);
-            final DiffContent improvedContent = contentFactory.create(project, improvedCode);
-
-            final SimpleDiffRequest request = new SimpleDiffRequest(
-                    buildTitle(fileName),
-                    originalContent,
-                    improvedContent,
-                    "Original",
-                    "Improved"
-            );
-
-            LOG.info("Opening improve diff dialog, title=" + buildTitle(fileName));
-
-            final JaideDiffDialog dialog = new JaideDiffDialog(
-                    project,
-                    request,
-                    APPLY_IMPROVEMENT_SERVICE
-            );
-
-            dialog.show();
-
-            if (dialog.getExitCode() == DialogWrapper.CANCEL_EXIT_CODE) {
-                TOOL_WINDOW_SERVICE.open(project);
-            }
-
-            LOG.info("Improve diff dialog closed");
-        });
+        ApplicationManager.getApplication().invokeLater(() ->
+                showDiffOnEdt(project, originalCode, improvedCode, fileName));
     }
 
-    private String buildTitle(String fileName) {
+    private static void showDiffOnEdt(Project project, String originalCode, String improvedCode, String fileName) {
+        LOG.info(CREATING_DIFF_LOG);
+        final DiffContentFactory contentFactory = DiffContentFactory.getInstance();
+        final DiffContent originalContent = contentFactory.create(project, originalCode);
+        final DiffContent improvedContent = contentFactory.create(project, improvedCode);
+        final String title = buildTitle(fileName);
+        final SimpleDiffRequest request = new SimpleDiffRequest(
+                title, originalContent, improvedContent, ORIGINAL_DIFF_LABEL, IMPROVED_DIFF_LABEL
+        );
+
+        LOG.info(OPENING_DIFF_LOG.formatted(title));
+        final JaideDiffDialog dialog = new JaideDiffDialog(project, request, APPLY_IMPROVEMENT_SERVICE);
+        dialog.show();
+
+        if (dialog.getExitCode() == DialogWrapper.CANCEL_EXIT_CODE) {
+            TOOL_WINDOW_SERVICE.open(project);
+        }
+        LOG.info(DIFF_CLOSED_LOG);
+    }
+
+    private static String buildTitle(String fileName) {
         if (fileName == null || fileName.isBlank()) {
             return JaideUiLabels.IMPROVE_DIFF_TITLE;
         }
-
-        return JaideUiLabels.IMPROVE_DIFF_TITLE + ": " + fileName;
+        return DIFF_TITLE_TEMPLATE.formatted(JaideUiLabels.IMPROVE_DIFF_TITLE, fileName);
     }
 
-    private int getLength(String value) {
+    private static int getLength(String value) {
         return value == null ? 0 : value.length();
     }
 }
