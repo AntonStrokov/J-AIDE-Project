@@ -11,43 +11,52 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import static com.antonstrokov.j_aide.api.util.Constants.INVALID_REQUEST_BODY_MESSAGE;
+import static com.antonstrokov.j_aide.api.util.Constants.INVALID_REQUEST_LOG;
+import static com.antonstrokov.j_aide.api.util.Constants.OLLAMA_SERVER_ERROR_LOG;
+import static com.antonstrokov.j_aide.api.util.Constants.OLLAMA_SERVER_ERROR_MESSAGE;
+import static com.antonstrokov.j_aide.api.util.Constants.OLLAMA_TIMEOUT_LOG;
+import static com.antonstrokov.j_aide.api.util.Constants.OLLAMA_TIMEOUT_MESSAGE;
+import static com.antonstrokov.j_aide.api.util.Constants.UNEXPECTED_ERROR_MESSAGE;
+import static com.antonstrokov.j_aide.api.util.Constants.UNHANDLED_EXCEPTION_LOG;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    private static final Logger LOG = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleBadRequest(IllegalArgumentException ex) {
-        log.warn("Invalid request: {}", ex.getMessage());
+        LOG.warn(INVALID_REQUEST_LOG, ex.getMessage());
         return ResponseEntity.badRequest().body(new ErrorResponse(ex.getMessage()));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleUnreadableRequestBody() {
         return ResponseEntity.badRequest()
-                .body(new ErrorResponse("Invalid or missing request body"));
+                .body(new ErrorResponse(INVALID_REQUEST_BODY_MESSAGE));
     }
 
     @ExceptionHandler(InternalServerException.class)
     public ResponseEntity<ErrorResponse> handleOllamaServerError(InternalServerException ex) {
-        log.warn("Ollama returned a server error", ex);
+        LOG.warn(OLLAMA_SERVER_ERROR_LOG, ex);
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
-                .body(new ErrorResponse("Ollama returned a server error. Please try again."));
+                .body(new ErrorResponse(OLLAMA_SERVER_ERROR_MESSAGE));
     }
 
     @ExceptionHandler(TimeoutException.class)
     public ResponseEntity<ErrorResponse> handleOllamaTimeout(TimeoutException ex) {
-        log.warn("Ollama did not respond in time", ex);
+        LOG.warn(OLLAMA_TIMEOUT_LOG, ex);
         return ResponseEntity.status(HttpStatus.GATEWAY_TIMEOUT)
-                .body(new ErrorResponse("Ollama did not respond in time. Please try again."));
+                .body(new ErrorResponse(OLLAMA_TIMEOUT_MESSAGE));
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleException(Exception ex) {
-        log.error("Unhandled exception occurred", ex);
+        LOG.error(UNHANDLED_EXCEPTION_LOG, ex);
 
         return ResponseEntity
                 .internalServerError()
-                .body(new ErrorResponse("An unexpected error occurred. Please try again."));
+                .body(new ErrorResponse(UNEXPECTED_ERROR_MESSAGE));
     }
 }

@@ -1,6 +1,13 @@
 package com.antonstrokov.j_aide.api.controller;
 
-import com.antonstrokov.j_aide.api.dto.backend.*;
+import com.antonstrokov.j_aide.api.dto.backend.BackendCapabilities;
+import com.antonstrokov.j_aide.api.dto.backend.BackendDefaults;
+import com.antonstrokov.j_aide.api.dto.backend.BackendEndpoints;
+import com.antonstrokov.j_aide.api.dto.backend.BackendHealthInfo;
+import com.antonstrokov.j_aide.api.dto.backend.BackendHealthStatus;
+import com.antonstrokov.j_aide.api.dto.backend.BackendInfoResponse;
+import com.antonstrokov.j_aide.api.dto.backend.BackendLlmInfo;
+import com.antonstrokov.j_aide.api.dto.backend.BackendMetadata;
 import com.antonstrokov.j_aide.core.config.AiProperties;
 import com.antonstrokov.j_aide.core.config.AppProperties;
 import com.antonstrokov.j_aide.core.dto.common.ExplainMode;
@@ -14,6 +21,17 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Arrays;
+
+import static com.antonstrokov.j_aide.api.util.Constants.AI_HEALTH_ENDPOINT;
+import static com.antonstrokov.j_aide.api.util.Constants.BACKEND_INFO_ENDPOINT;
+import static com.antonstrokov.j_aide.api.util.Constants.BACKEND_STATUS_UP;
+import static com.antonstrokov.j_aide.api.util.Constants.DEFAULT_DIAGNOSTICS;
+import static com.antonstrokov.j_aide.api.util.Constants.DIAGNOSTICS_PARAM;
+import static com.antonstrokov.j_aide.api.util.Constants.EXPLAIN_ENDPOINT;
+import static com.antonstrokov.j_aide.api.util.Constants.EXPLAIN_STATUS_ENDPOINT;
+import static com.antonstrokov.j_aide.api.util.Constants.IMPROVE_ENDPOINT;
+import static com.antonstrokov.j_aide.api.util.Constants.OLLAMA_PROVIDER;
+import static com.antonstrokov.j_aide.api.util.Constants.PING_ENDPOINT;
 
 @RestController
 public class HealthController {
@@ -35,17 +53,17 @@ public class HealthController {
         this.aiProviderHealthService = aiProviderHealthService;
     }
 
-    @GetMapping("/ping")
+    @GetMapping(PING_ENDPOINT)
     public String ping() {
         return healthService.getStatus();
     }
 
-    @GetMapping("/explain")
+    @GetMapping(EXPLAIN_STATUS_ENDPOINT)
     public String explain() {
         return healthService.explainStatus();
     }
 
-    @GetMapping("/backend-info")
+    @GetMapping(BACKEND_INFO_ENDPOINT)
     public BackendInfoResponse backendInfo() {
         final BackendInfoResponse response = new BackendInfoResponse();
 
@@ -73,9 +91,9 @@ public class HealthController {
         return response;
     }
 
-    @GetMapping("/ai/health")
+    @GetMapping(AI_HEALTH_ENDPOINT)
     public BackendHealthInfo aiHealth(
-            @RequestParam(name = "diagnostics", defaultValue = "false")
+            @RequestParam(name = DIAGNOSTICS_PARAM, defaultValue = DEFAULT_DIAGNOSTICS)
             boolean includeDiagnostics
     ) {
         final AiProviderHealthResult healthResult =
@@ -88,7 +106,7 @@ public class HealthController {
         final BackendMetadata metadata = new BackendMetadata();
         metadata.setBackendName(appProperties.name());
         metadata.setBackendVersion(appProperties.version());
-        metadata.setStatus("UP");
+        metadata.setStatus(BACKEND_STATUS_UP);
 
         return metadata;
     }
@@ -103,7 +121,7 @@ public class HealthController {
 
     private BackendLlmInfo buildBackendLlmInfo() {
         final BackendLlmInfo llmInfo = new BackendLlmInfo();
-        llmInfo.setLlmProvider("OLLAMA");
+        llmInfo.setLlmProvider(OLLAMA_PROVIDER);
         llmInfo.setLlmModel(aiProperties.ollama().model());
 
         return llmInfo;
@@ -111,8 +129,8 @@ public class HealthController {
 
     private BackendEndpoints buildBackendEndpoints() {
         final BackendEndpoints endpoints = new BackendEndpoints();
-        endpoints.setExplainEndpoint("/ai/explain");
-        endpoints.setImproveEndpoint("/ai/improve");
+        endpoints.setExplainEndpoint(EXPLAIN_ENDPOINT);
+        endpoints.setImproveEndpoint(IMPROVE_ENDPOINT);
 
         return endpoints;
     }

@@ -1,20 +1,26 @@
 package com.antonstrokov.j_aide.api.util;
 
 import com.antonstrokov.j_aide.api.controller.AiController;
+import com.antonstrokov.j_aide.api.dto.error.ErrorExplainRequest;
+import com.antonstrokov.j_aide.api.dto.explain.ExplainRequest;
 import com.antonstrokov.j_aide.api.dto.improve.ImproveRequest;
 import com.antonstrokov.j_aide.api.dto.tests.TestGenerationRequest;
 import com.antonstrokov.j_aide.api.handler.GlobalExceptionHandler;
 import com.antonstrokov.j_aide.core.config.AppProperties;
+import com.antonstrokov.j_aide.core.dto.error.AiErrorExplainResult;
+import com.antonstrokov.j_aide.core.dto.explain.AiExplainResult;
 import com.antonstrokov.j_aide.core.dto.improve.AiImproveResult;
 import com.antonstrokov.j_aide.core.dto.improve.StructuredImproveChangeFact;
 import com.antonstrokov.j_aide.core.dto.improve.StructuredImproveResponse;
 import com.antonstrokov.j_aide.core.dto.tests.AiTestGenerationResult;
 import com.antonstrokov.j_aide.core.dto.tests.StructuredTestGenerationResponse;
 import com.antonstrokov.j_aide.core.service.AiService;
+import org.slf4j.MDC;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 import static com.antonstrokov.j_aide.api.util.TestConstants.APP_NAME;
 import static com.antonstrokov.j_aide.api.util.TestConstants.EXAMPLE_CODE;
@@ -36,6 +42,7 @@ import static com.antonstrokov.j_aide.api.util.TestConstants.RENAME_OPERATION;
 import static com.antonstrokov.j_aide.api.util.TestConstants.STRUCTURAL_CONTEXT_END_LINE;
 import static com.antonstrokov.j_aide.api.util.TestConstants.STRUCTURAL_CONTEXT_START_LINE;
 import static com.antonstrokov.j_aide.api.util.TestConstants.TEST_GENERATION_VERSION;
+import static com.antonstrokov.j_aide.api.util.TestConstants.TRACE_ID_KEY;
 import static org.mockito.Mockito.when;
 
 public final class TestSupport {
@@ -160,5 +167,65 @@ public final class TestSupport {
 
     private static AiImproveResult wrapImproveResult(StructuredImproveResponse response) {
         return new AiImproveResult(response, null, FAST_MODE, JAVA_LANGUAGE, false);
+    }
+
+    public static ExplainRequest createExplainRequest() {
+        final ExplainRequest request = new ExplainRequest();
+        request.setCode(EXAMPLE_CODE);
+        request.setMode(FAST_MODE);
+        request.setLanguage(JAVA_LANGUAGE);
+        request.setFileName(JAVA_FILE_NAME);
+        request.setLineStart(FIRST_LINE);
+        request.setLineEnd(FIRST_LINE);
+        request.setProjectName(PROJECT_NAME);
+        request.setModuleName(MODULE_NAME);
+        request.setPluginVersion(HTTP_TEST_VERSION);
+        request.setIdeVersion(IDE_VERSION);
+        return request;
+    }
+
+    public static ErrorExplainRequest createErrorExplainRequest(String errorText) {
+        final ErrorExplainRequest request = new ErrorExplainRequest();
+        request.setErrorText(errorText);
+        request.setMode(FAST_MODE);
+        request.setLanguage(JAVA_LANGUAGE);
+        request.setFileName(JAVA_FILE_NAME);
+        request.setLineStart(FIRST_LINE);
+        request.setLineEnd(FIRST_LINE);
+        request.setProjectName(PROJECT_NAME);
+        request.setModuleName(MODULE_NAME);
+        request.setPluginVersion(HTTP_TEST_VERSION);
+        request.setIdeVersion(IDE_VERSION);
+        return request;
+    }
+
+    public static void stubExplain(AiService aiService, ExplainRequest request, AiExplainResult result) {
+        when(aiService.explain(
+                request.getCode(), request.getMode(), request.getLanguage(), request.getFileName(),
+                request.getLineStart(), request.getLineEnd(), request.getProjectName(), request.getModuleName(),
+                request.getPluginVersion(), request.getIdeVersion()
+        )).thenReturn(result);
+    }
+
+    public static void stubErrorExplain(AiService aiService, ErrorExplainRequest request, AiErrorExplainResult result) {
+        when(aiService.explainError(
+                request.getErrorText(), request.getMode(), request.getLanguage(), request.getFileName(),
+                request.getLineStart(), request.getLineEnd(), request.getProjectName(), request.getModuleName(),
+                request.getPluginVersion(), request.getIdeVersion()
+        )).thenReturn(result);
+    }
+
+    public static <T> T withTraceId(String traceId, Supplier<T> action) {
+        final String previousTraceId = MDC.get(TRACE_ID_KEY);
+        MDC.put(TRACE_ID_KEY, traceId);
+        try {
+            return action.get();
+        } finally {
+            if (previousTraceId == null) {
+                MDC.remove(TRACE_ID_KEY);
+            } else {
+                MDC.put(TRACE_ID_KEY, previousTraceId);
+            }
+        }
     }
 }

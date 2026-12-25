@@ -27,6 +27,8 @@ public final class TestConstants {
     public static final int STRUCTURAL_CONTEXT_END_LINE = 7;
     public static final int IMPROVE_METHOD_END_LINE = 5;
 
+    public static final String TRACE_ID_KEY = "traceId";
+
     private TestConstants() {
     }
 }
